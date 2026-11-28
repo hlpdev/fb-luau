@@ -483,8 +483,10 @@ Try doors.Run(source, "@mods/doors/init.luau")
   that requires it gets its one table, frozen through its fields and their metatables, so no mod
   changes it for another. What a module's functions reach by their upvalues, a local table say,
   isn't frozen: it's the module's own state, which its functions change for every script that
-  requires it, so a module shared by mods shouldn't keep a mod's state there. A State that's
-  never frozen freezes at its first `NewScript`. A script's code is loaded on a thread whose
+  requires it, so a module shared by mods shouldn't keep a mod's state there. A State made with
+  `LuauOptions.WritableModules` leaves a module's table as its script made it, for a game whose
+  mods change each other's pieces by requiring a class and putting a function of their own in it;
+  its globals stay frozen. A State that's never frozen freezes at its first `NewScript`. A script's code is loaded on a thread whose
   globals are the script's, as Luau
   resolves a chunk's globals as it loads from the loading thread's, not from the environment it's
   given.

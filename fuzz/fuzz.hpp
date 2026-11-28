@@ -55,7 +55,8 @@ inline fbl_state_options_t fuzz_options() {
         .native_code = FBL_NATIVE_OFF,
         .load_string = true,
         .environments = true,
-        .unused = {},
+        .writable_modules = false,
+        .unused = false,
         .native_memory = 0,
     };
 }

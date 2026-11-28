@@ -401,7 +401,16 @@ folder, so its `./` is beside the folder, and `@self/` is inside it. The program
 through
 `LuauOptions.Modules`, by their paths from the modules' root, so a mod requires only what the
 program gives it, from wherever it keeps them. Each module runs once per State, and its table is
-frozen, as every script that requires it shares it.
+frozen, as every script that requires it shares it. A game whose mods change each other's pieces,
+by requiring a class and putting a function of their own in it, sets
+`LuauOptions.WritableModules`, and a module's table is then left as its script made it, for every
+script that requires it to change; the program's globals stay frozen either way.
+
+Code run on the State itself, by `lua.Run`, sets the State's own globals, which freeze at its
+first `NewScript` or `require`: from then on such code can't set a global, and it's a script's,
+from `lua.NewScript`, that has globals of its own to set. Luau's fast paths for its built-ins,
+like `math.abs`, need globals that can't change, so they're taken in a script, and not in code run
+on the State before it's frozen.
 
 ```vb
 Import std.collections

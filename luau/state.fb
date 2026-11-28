@@ -115,10 +115,18 @@ Public Struct LuauOptions
     /// `root / Path(path)` stays under `root`. Its calls are the program's own file reading, in
     /// the script's call: a require asks for at most four files for its module and a ".luaurc"
     /// for each folder it walks. A module's table is frozen through its fields and their
-    /// metatables, as every script that requires it shares it; what its functions reach by their
-    /// upvalues, a local table say, stays the module's own to change, for every script that
-    /// requires it. Null, the default, gives no modules, and `require` is an error that says so.
+    /// metatables, as every script that requires it shares it, unless WritableModules says
+    /// otherwise; what its functions reach by their upvalues, a local table say, stays the
+    /// module's own to change, for every script that requires it. Null, the default, gives no
+    /// modules, and `require` is an error that says so.
     Public Field Modules: (Func(String): String? Throws Error)? = Null
+    /// Whether a module's table is left as its script made it, for every script that requires
+    /// it to change: False by default, when it's frozen through its fields and their metatables
+    /// as it's first required, so no script changes what another's given. A game whose mods
+    /// change each other's pieces, by requiring a class and putting a function of their own in
+    /// it, wants True; what the program sets as globals stays frozen either way, from the first
+    /// NewScript or require on.
+    Public Field WritableModules: Bool = False
     /// Whether its scripts have the `task` library, Roblox's: True by default.
     Public Field Tasks: Bool = True
     /// What gets an error that ends a thread nothing waits for, one `task.spawn`, `task.defer`, or
@@ -1131,7 +1139,8 @@ Function Made(options: LuauOptions): (UInt64, Int32, String)
                                       collect_garbage: options.CollectGarbage As Int32,
                                       native_code: options.NativeCode As Int32,
                                       load_string: options.LoadString,
-                                      environments: options.Environments, unused: [False, False],
+                                      environments: options.Environments,
+                                      writable_modules: options.WritableModules, unused: False,
                                       native_memory: options.NativeMemory)
     Local status: Int32 = FBL_OK
     Local handle: UInt64

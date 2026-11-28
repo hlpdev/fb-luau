@@ -150,3 +150,27 @@ Function AModulesMetatableIsFrozenWithIt() Throws LuauError
     Expect(through != Null)
     Expect(Try lua.Evaluate<String>(r"return require('./m').greet()", "@main.luau") == "hi")
 End Function
+
+@Test
+Function WritableModulesAreLeftAsTheirScriptsMadeThem() Throws LuauError
+    Local files: Map<String, String> = {
+        "piece.luau": r"local Piece = { Parts = {} } function Piece.Snap() return 1 end return Piece",
+        "a.luau": r"local b = require('./b') export local x = 1",
+        "b.luau": r"local a = require('./a') export local held = a",
+    }
+    Local options = LuauOptions()
+    options.Modules = Function(path: String): String? => files.Get(path)
+    options.WritableModules = True
+    Local lua = Try LuauState(options)
+    Local first = Try lua.NewScript("@mods/first.luau")
+    Local second = Try lua.NewScript("@mods/second.luau")
+    // One mod puts its own function in a class another requires, and a part in its table.
+    Try first.Run(r"local Piece = require('../piece') Piece.Snap = function() return 2 end Piece.Parts.start = 3")
+    Expect(Try second.Evaluate<Int>(
+        r"local Piece = require('../piece') return Piece.Snap() + Piece.Parts.start") == 5)
+    // A module required in a cycle is the one table, writable too.
+    Try first.Run(r"require('../a').x = 9")
+    Expect(Try second.Evaluate<Int>(r"return require('../b').held.x") == 9)
+    // The program's globals stay frozen.
+    Expect(ExpectThrows<LuauError>(first.Run("string.upper = nil")) != Null)
+End Function

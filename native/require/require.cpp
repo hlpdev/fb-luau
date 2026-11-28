@@ -321,8 +321,10 @@ void cleared(lua_State* stack, const char* key) {
 
 // Fills the placeholder for the module `key`, when a cyclic require was given it, from the module's
 // table on top, and puts it in the table's place: here, where a failure clears it, rather than in
-// Luau's require after load, where one partway would leave it half filled and writable.
-void filled(lua_State* stack, const char* key) {
+// Luau's require after load, where one partway would leave it half filled and writable. It's frozen
+// when `frozen`; and Luau's require is told it was given no placeholder, so it caches the filled
+// one as the module's value and doesn't fill it again, which would freeze it.
+void filled(lua_State* stack, const char* key, bool frozen) {
     const int result = lua_gettop(stack);
     lua_getfield(stack, LUA_REGISTRYINDEX, "_CYCLIC_PLACEHOLDER_PROVIDED");
     bool provided = false;
@@ -334,6 +336,10 @@ void filled(lua_State* stack, const char* key) {
     if (!provided) {
         return;
     }
+    lua_getfield(stack, LUA_REGISTRYINDEX, "_CYCLIC_PLACEHOLDER_PROVIDED");
+    lua_pushnil(stack);
+    lua_setfield(stack, -2, key);
+    lua_settop(stack, result);
     lua_getfield(stack, LUA_REGISTRYINDEX, "_MODULES");
     lua_getfield(stack, -1, key);
     const int placeholder = lua_gettop(stack);
@@ -349,16 +355,17 @@ void filled(lua_State* stack, const char* key) {
         lua_pushnil(stack);
     }
     lua_setmetatable(stack, placeholder);
-    lua_setreadonly(stack, placeholder, 1);
+    lua_setreadonly(stack, placeholder, frozen ? 1 : 0);
     lua_replace(stack, result);
     lua_settop(stack, result);
 }
 
-void loaded(lua_State* stack, lua_State* module, const char* loadname, bool placeholder);
+void loaded(const fbl::state_t& state, lua_State* stack, lua_State* module, const char* loadname,
+            bool placeholder);
 
 // Runs a module, on a thread of its own whose globals are an environment of its own, and leaves
-// its one value on the requiring thread's stack, a table frozen through its fields; its errors are
-// the require's.
+// its one value on the requiring thread's stack, a table frozen through its fields unless the State
+// leaves modules writable; its errors are the require's.
 int load(lua_State* stack, void* context, const char* /*path*/, const char* chunkname,
          const char* loadname) {
     fbl::state_t& state = state_of(context);
@@ -400,7 +407,7 @@ int load(lua_State* stack, void* context, const char* /*path*/, const char* chun
     }
     // From here, an error of any kind clears the placeholder, the memory's too.
     try {
-        loaded(stack, module, loadname, placeholder);
+        loaded(state, stack, module, loadname, placeholder);
     } catch (...) {
         if (placeholder) {
             cleared(stack, loadname);
@@ -410,9 +417,10 @@ int load(lua_State* stack, void* context, const char* /*path*/, const char* chun
     return 1;
 }
 
-// Runs the module, and leaves its one value on the requiring thread's stack, frozen, in place of
-// the module's thread.
-void loaded(lua_State* stack, lua_State* module, const char* loadname, bool placeholder) {
+// Runs the module, and leaves its one value on the requiring thread's stack, frozen unless the
+// State leaves modules writable, in place of the module's thread.
+void loaded(const fbl::state_t& state, lua_State* stack, lua_State* module, const char* loadname,
+            bool placeholder) {
     const int status = lua_resume(module, stack, 0);
     if (status == LUA_YIELD) {
         lua_resetthread(module);
@@ -437,11 +445,14 @@ void loaded(lua_State* stack, lua_State* module, const char* loadname, bool plac
                         luaL_typename(stack, -1));
         failed(stack, placeholder, loadname);
     }
-    // What a module gives every script that requires it is frozen, so none changes another's.
+    // What a module gives every script that requires it is frozen, so none changes another's,
+    // unless the State's program wants them to, as a game's mods change each other's pieces.
     if (lua_type(stack, -1) == LUA_TTABLE) {
-        fbl::freeze_tables(stack, lua_gettop(stack));
+        if (!state.writable_modules) {
+            fbl::freeze_tables(stack, lua_gettop(stack));
+        }
         if (placeholder) {
-            filled(stack, loadname);
+            filled(stack, loadname, !state.writable_modules);
         }
     }
     lua_remove(stack, -2);

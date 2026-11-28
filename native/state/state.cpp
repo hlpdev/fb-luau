@@ -784,6 +784,7 @@ uint64_t fbl_state_new(const fbl_state_options_t* options, int32_t* status) try 
         state->native_code = options->native_code;
         state->load_string = options->load_string;
         state->environments = options->environments;
+        state->writable_modules = options->writable_modules;
         state->compile_options.optimizationLevel = options->optimization;
         state->compile_options.debugLevel = options->debug;
         state->compile_options.coverageLevel = options->coverage;

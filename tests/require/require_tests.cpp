@@ -275,6 +275,37 @@ TEST_CASE("a module's table is frozen through its fields for every script") {
     CHECK(lua.run("assert(require('./util').check() == false)", "@main.luau") == FBL_OK);
 }
 
+TEST_CASE("a State with writable modules leaves a module's table as its script made it") {
+    files_of() = {
+        { "util.luau", "return { check = function() return false end, inner = {} }" },
+        { "a.luau", "local b = require('./b') export local x = 1" },
+        { "b.luau", "local a = require('./a') export local held = a" },
+    };
+    fbl_state_options_t options = default_options();
+    options.writable_modules = true;
+    const require_state_t lua(true, options);
+    CHECK(lua.run("require('./util').check = function() return true end", "@main.luau") == FBL_OK);
+    CHECK(lua.run("require('./util').inner.x = 1", "@main.luau") == FBL_OK);
+    CHECK(lua.run("assert(require('./util').check() and require('./util').inner.x == 1)",
+                  "@main.luau") == FBL_OK);
+    // The placeholder a cyclic require filled is the module's one table, and isn't frozen.
+    CHECK(lua.run("require('./a').x = 9", "@main.luau") == FBL_OK);
+    CHECK(lua.run("assert(require('./b').held.x == 9 and require('./b').held == require('./a'))",
+                  "@main.luau") == FBL_OK);
+    CHECK(lua.run("assert(not table.isfrozen(require('./a')))", "@main.luau") == FBL_OK);
+}
+
+TEST_CASE("a module required in a cycle is the one table, frozen") {
+    files_of() = {
+        { "a.luau", "local b = require('./b') export local x = 1" },
+        { "b.luau", "local a = require('./a') export local held = a" },
+    };
+    const require_state_t lua;
+    CHECK(lua.run("assert(require('./b').held == require('./a'))", "@main.luau") == FBL_OK);
+    CHECK(lua.run("assert(table.isfrozen(require('./a')))", "@main.luau") == FBL_OK);
+    CHECK(lua.run("require('./a').x = 9", "@main.luau") == FBL_RUNTIME);
+}
+
 TEST_CASE("the modules aren't forgotten while one loads") {
     files_of() = {
         { "forgetful.luau", "local ok = pcall(forget) assert(not ok) export local x = 1" },

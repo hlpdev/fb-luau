@@ -22,8 +22,10 @@ extern "C" {
 // keep to the time budget. A module "lib/doors" is "lib/doors.luau",
 // "lib/doors.lua", "lib/doors/init.luau", or "lib/doors/init.lua", and two of them are an error.
 // A chunk named "@path" requires from that path; one of any other name, from the root. With no
-// reader, `reader_slot` -1, require is an error saying the program gives no modules. The State's
-// first module freezes it, as a script's environment does. A status.
+// reader, `reader_slot` -1, require is an error saying the program gives no modules. A module's
+// table is frozen through its fields and their metatables as it's first required, unless the
+// State was made with writable_modules, when it's left as the module made it. The State's first
+// module freezes its globals, as a script's environment does. A status.
 FBL_API int32_t fbl_require_open(uint64_t state, int32_t frame, int32_t reader_slot);
 
 // Forgets every module's value, so the next require of each runs it again. A status: FBL_RUNTIME

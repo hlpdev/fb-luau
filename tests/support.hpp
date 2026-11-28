@@ -23,7 +23,8 @@ inline fbl_state_options_t default_options() {
         .native_code = FBL_NATIVE_OFF,
         .load_string = false,
         .environments = false,
-        .unused = {},
+        .writable_modules = false,
+        .unused = false,
         .native_memory = 0,
     };
 }

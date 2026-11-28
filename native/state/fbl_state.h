@@ -62,7 +62,10 @@ typedef struct fbl_state_options_t {
     // setfenv, which reach other functions' environments.
     bool load_string;
     bool environments;
-    bool unused[2];
+    // Whether a module's table is left as its script made it, not frozen through its fields as
+    // it's first required.
+    bool writable_modules;
+    bool unused;
     // The most bytes its native code may take, when it has any, which isn't the VM's and doesn't
     // count to its memory limit: past it, what's compiled from there runs in Luau's interpreter.
     // 0 for Luau's own cap.

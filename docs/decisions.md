@@ -689,3 +689,20 @@ Written while the PC was kept free for the user: none of it built or run until t
   os.time with each field at both ends of an int and os.date at a year past an int's, and
   another pair calls each of the others, each twice for the same answer; the crash input is in
   the load fuzzer's corpus. Telling Luau's maintainers is the user's to decide, as with 139.
+
+## 0.2.0, the game's rework, L10: writable modules (2026-11-27)
+
+- SCP:CBX's rework makes every piece of the game a Luau script, and the agreed way for one mod
+  to change another's piece is to require its class and put a function of its own in it, which a
+  frozen module refuses. Freezing stays the default, the right trade for most programs, and
+  `LuauOptions.WritableModules` (the library's `writable_modules`, in the options' spare byte)
+  leaves a module's table as its script made it. The program's globals stay frozen either way,
+  from the first NewScript or require on, so the kit's libraries are still no mod's to replace.
+- A module required in a cycle is the placeholder Luau's require gave the cyclic requirer,
+  filled by the shim. Luau's require would fill it again after load, and freeze it, so the shim
+  now clears the placeholder's "provided" mark as it fills it: Luau caches the filled one as the
+  module's value and leaves it as the shim did, frozen or not. A test fails without that.
+- What the lane also saw, "a chunk can't set a global in a State given Modules", is the design:
+  code run on the State itself sets the State's globals, which freeze at the first NewScript or
+  require; a script's own globals are writable. The guide now says so, and why Luau's fast paths
+  for built-ins are a script's and not code's run on an unfrozen State.

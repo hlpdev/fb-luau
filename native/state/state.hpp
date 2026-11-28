@@ -84,6 +84,7 @@ struct state_t {
     int32_t collect_garbage = 0;
     bool load_string = false;
     bool environments = false;
+    bool writable_modules = false;
     bool frozen = false;
     // For the tests: whether the next resume throws as it starts, as Luau's can.
     bool failing_resume = false;

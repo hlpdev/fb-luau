@@ -31,7 +31,8 @@ Package Const FBL_NATIVE_ALL: Int32 = 2
     Public Field native_code: Int32
     Public Field load_string: Bool
     Public Field environments: Bool
-    Public Field unused: Bool[2]
+    Public Field writable_modules: Bool
+    Public Field unused: Bool
     Public Field native_memory: Int64
 End Struct
 
