@@ -30,8 +30,19 @@ std::chrono::steady_clock::time_point budget_now() noexcept;
 // is none, a deadline that never comes.
 int64_t watch_ticks(std::chrono::steady_clock::time_point deadline) noexcept;
 
+// What the watchdog has, for the tests: the watches it holds, the deadline it waits for, and how
+// many times it's looked; all 0 before it's made.
+struct watchdog_stats_t {
+    size_t watches = 0;
+    int64_t waiting_for = 0;
+    int64_t wakes = 0;
+};
+watchdog_stats_t watchdog_stats() noexcept;
+
 // A new watch, which the watchdog watches until it's let go, starting the watchdog's thread the
-// first time. It throws std::bad_alloc, or std::system_error.
+// first time, which runs ahead of the program's, as far as the system lets it, and pins the
+// library, so it's never unloaded from under the thread. It throws std::bad_alloc, or
+// std::system_error.
 std::shared_ptr<watch_t> new_watch();
 
 // Says the State's call runs until `deadline`, a watch_ticks, waking the watchdog when it's

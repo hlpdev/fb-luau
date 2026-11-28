@@ -325,6 +325,28 @@ bool fbl_frame_number(uint64_t state, int32_t frame, int32_t slot, double* value
     return false;
 }
 
+int32_t fbl_frame_to_number(uint64_t state, int32_t frame, int32_t slot, double* value) try {
+    const found_t found = find(state, frame);
+    const int index = found ? fbl::slot_index(*found.frame, slot) : 0;
+    if (index == 0 || value == nullptr) {
+        return -1;
+    }
+    lua_State* thread = found.frame->thread;
+    switch (lua_type(thread, index)) {
+    case LUA_TNUMBER:
+        *value = lua_tonumber(thread, index);
+        return FBL_TYPE_NUMBER;
+    case LUA_TINTEGER:
+        *value = static_cast<double>(lua_tointeger64(thread, index, nullptr));
+        return FBL_TYPE_INTEGER;
+    default:
+        return fbl_frame_type(state, frame, slot);
+    }
+} catch (...) {
+    fbl::escaped();
+    return -1;
+}
+
 bool fbl_frame_integer(uint64_t state, int32_t frame, int32_t slot, int64_t* value) try {
     const found_t found = find(state, frame);
     const int index = found ? fbl::slot_index(*found.frame, slot) : 0;

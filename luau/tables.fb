@@ -347,13 +347,13 @@ Public Class LuauTable Implements LuauType
         Try slots.PushRef(fields.Mine(Owner))
         Try slots.Owner.Check(fbl_table_get_fields(slots.Owner.Handle, slots.Frame, 0, 1, raw))
         Local values: T[] = []
-        For index = 0 Until fields.Names.Count
+        For index = 0 Until fields.Kept.Count
             Try
                 values.Add(Try T.FromLuau(slots, (index + 2) As Int32))
             Catch error As LuauError
                 If error.Kind != LuauErrorKind.CONVERSION Then Throw error
                 Throw LuauError(LuauErrorKind.CONVERSION,
-                                "field '{fields.Names[index]}': {error.Message}")
+                                "field '{fields.Kept[index]}': {error.Message}")
             End Try
         End For
         Return values
@@ -362,8 +362,8 @@ Public Class LuauTable Implements LuauType
     /// Sets its fields of `fields`' names, raw or not.
     @PanicsAtCaller
     Method FieldsSet<T: LuauType>(fields: LuauFields, values: T[], raw: Int32) Throws LuauError
-        If values.Count != fields.Names.Count
-            Panic("{values.Count} values for {fields.Names.Count} fields")
+        If values.Count != fields.Kept.Count
+            Panic("{values.Count} values for {fields.Kept.Count} fields")
         End If
         Local slots = Try Opened()
         Defer slots.Owner.Closed(slots.Frame)
@@ -411,14 +411,20 @@ Public Class LuauFields
     ReadOnly Field owner: Weak<LuauState>
     /// The State's reference to the table of its names, from 1.
     Package ReadOnly Field Ref: Int32
-    /// Its names, in their order.
-    Public ReadOnly Field Names: String[]
+    /// Its names, in their order, its own, as they are in Luau's table: an array is a reference,
+    /// so what it's made from, and what Names gives, are copies.
+    Package ReadOnly Field Kept: String[]
 
     Package New(owner: LuauState, ref: Int32, names: String[])
         Self.owner = owner
         Ref = ref
-        Names = names
+        Kept = names.Clone()
     End New
+
+    /// Its names, in their order, as a new array.
+    Public Property Names: String[]
+        Get => Kept.Clone()
+    End Property
 
     Method Destroy()
         Local held: LuauState? = owner

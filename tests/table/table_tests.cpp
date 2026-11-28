@@ -214,3 +214,38 @@ TEST_CASE("a frozen table's fields aren't set, and a raising __index is the erro
     CHECK(lua.error_message().contains("no"));
     CHECK(fbl_frame_close(lua.handle, frame));
 }
+
+TEST_CASE("a set of fields past its most names, or values past the frame's slots, is refused") {
+    const test_state_t lua;
+    REQUIRE(lua.run("thing = {} names = {} for i = 1, 5000 do names[i] = 'f' .. i end "
+                    "few = { 'a', 'b' }") == FBL_OK);
+    const int32_t frame = with_global(lua, "thing");
+    REQUIRE(fbl_frame_get_global(lua.handle, frame, bytes_of("names"), 5) == FBL_OK);
+    CHECK(fbl_table_get_fields(lua.handle, frame, 0, 1, 1) == FBL_MISUSE);
+    CHECK(std::string_view(fbl_core_error()).contains("past the 4096"));
+    CHECK(fbl_table_set_fields(lua.handle, frame, 0, 1, 2, 1) == FBL_MISUSE);
+    REQUIRE(fbl_frame_truncate(lua.handle, frame, 1));
+    REQUIRE(fbl_frame_get_global(lua.handle, frame, bytes_of("few"), 3) == FBL_OK);
+    CHECK(fbl_table_set_fields(lua.handle, frame, 0, 1, INT32_MAX, 1) == FBL_MISUSE);
+    CHECK(std::string_view(fbl_core_error()).contains("aren't in the frame"));
+    CHECK(fbl_frame_close(lua.handle, frame));
+}
+
+TEST_CASE("a slot's number is read with its type, and sets no error for another") {
+    const test_state_t lua;
+    const int32_t frame = fbl_frame_open(lua.handle);
+    REQUIRE(fbl_frame_push_number(lua.handle, frame, 2.5) == FBL_OK);
+    REQUIRE(fbl_frame_push_integer(lua.handle, frame, -7) == FBL_OK);
+    REQUIRE(fbl_frame_push_string(lua.handle, frame, bytes_of("x"), 1) == FBL_OK);
+    double value = 0;
+    CHECK(fbl_frame_to_number(lua.handle, frame, 0, &value) == FBL_TYPE_NUMBER);
+    CHECK(value == 2.5);
+    CHECK(fbl_frame_to_number(lua.handle, frame, 1, &value) == FBL_TYPE_INTEGER);
+    CHECK(value == -7);
+    CHECK(fbl_frame_type(lua.handle, frame, 9) == -1);
+    const std::string before = fbl_core_error();
+    CHECK(fbl_frame_to_number(lua.handle, frame, 2, &value) == FBL_TYPE_STRING);
+    CHECK(fbl_core_error() == before);
+    CHECK(fbl_frame_to_number(lua.handle, frame, 3, &value) == -1);
+    CHECK(fbl_frame_close(lua.handle, frame));
+}

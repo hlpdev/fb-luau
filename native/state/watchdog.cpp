@@ -21,6 +21,10 @@
 #define NOMINMAX
 #endif
 #include <windows.h>
+#else
+#include <dlfcn.h>
+#include <pthread.h>
+#include <sched.h>
 #endif
 
 namespace {
@@ -58,6 +62,8 @@ struct watchdog_t {
     std::mutex mutex;
     std::vector<std::weak_ptr<fbl::watch_t>> watches;
     std::atomic<int64_t> waiting_for{ fbl::watch_t::none };
+    // How many times its thread has looked, for the tests.
+    std::atomic<int64_t> wakes{ 0 };
     bool started = false;
 #ifdef _WIN32
     waiter_t waiter;
@@ -113,24 +119,44 @@ int64_t looked(watchdog_t& dog) {
     return then;
 }
 
+// The longest the watchdog waits at once, an hour, so a deadline years away is a wait the system
+// takes, not one it refuses.
+constexpr int64_t longest_wait = int64_t{ 3600 } * 1000000000;
+
+// Runs the watchdog's thread ahead of the program's, as far as the system lets it, so a busy
+// processor, every core of it a program's work, doesn't keep it from marking a deadline: Windows'
+// time-critical priority, and elsewhere the most of SCHED_FIFO, which Linux gives only a process
+// that may have it, leaving the thread as it was.
+void raise_priority() noexcept {
+#ifdef _WIN32
+    SetThreadPriority(GetCurrentThread(), THREAD_PRIORITY_TIME_CRITICAL);
+#else
+    sched_param parameters{};
+    parameters.sched_priority = sched_get_priority_max(SCHED_FIFO);
+    pthread_setschedparam(pthread_self(), SCHED_FIFO, &parameters);
+#endif
+}
+
 // The watchdog's thread: it marks what's past, then waits for the soonest deadline, or to be
 // woken for a sooner one.
 void watch_over(watchdog_t& dog) {
+    raise_priority();
 #ifdef _WIN32
     for (;;) {
         int64_t then = fbl::watch_t::none;
         {
             const std::scoped_lock lock(dog.mutex);
             then = looked(dog);
+            dog.wakes.fetch_add(1, std::memory_order_relaxed);
         }
         if (then == fbl::watch_t::none) {
             WaitForSingleObject(dog.waiter.woken, INFINITE);
             continue;
         }
-        // Relative, in 100 ns, at least one.
+        // Relative, in 100 ns, at least one, and at most the longest wait.
         const int64_t now = fbl::watch_ticks(fbl::budget_now());
         LARGE_INTEGER due{};
-        due.QuadPart = -std::max<int64_t>((then - now) / 100, 1);
+        due.QuadPart = -std::clamp<int64_t>((then - now) / 100, 1, longest_wait / 100);
         if (SetWaitableTimer(dog.waiter.timer, &due, 0, nullptr, nullptr, FALSE) == 0) {
             Sleep(1);
             continue;
@@ -142,13 +168,34 @@ void watch_over(watchdog_t& dog) {
     std::unique_lock lock(dog.mutex);
     for (;;) {
         const int64_t then = looked(dog);
+        dog.wakes.fetch_add(1, std::memory_order_relaxed);
         if (then == fbl::watch_t::none) {
             dog.woken.wait(lock);
         } else {
+            const int64_t now = fbl::watch_ticks(fbl::budget_now());
+            const int64_t until = then - now > longest_wait ? now + longest_wait : then;
             dog.woken.wait_until(
                 lock, steady_t::time_point(std::chrono::duration_cast<steady_t::duration>(
-                          std::chrono::nanoseconds(then))));
+                          std::chrono::nanoseconds(until))));
         }
+    }
+#endif
+}
+
+// Keeps the library loaded for the process's life, as the watchdog's thread runs in it until the
+// process ends: unloading it would leave the thread in code that's gone.
+void pin_library() noexcept {
+#ifdef _WIN32
+    HMODULE module = nullptr;
+    // NOLINTNEXTLINE(cppcoreguidelines-pro-type-reinterpret-cast): an address in the library.
+    GetModuleHandleExW(GET_MODULE_HANDLE_EX_FLAG_FROM_ADDRESS | GET_MODULE_HANDLE_EX_FLAG_PIN,
+                       reinterpret_cast<LPCWSTR>(&watch_over), &module);
+#else
+    Dl_info found{};
+    // NOLINTNEXTLINE(cppcoreguidelines-pro-type-reinterpret-cast): an address in the library.
+    if (dladdr(reinterpret_cast<void*>(&watch_over), &found) != 0 && found.dli_fname != nullptr) {
+        // A handle never closed, which RTLD_NODELETE makes the library's for good.
+        dlopen(found.dli_fname, RTLD_NOW | RTLD_NOLOAD | RTLD_NODELETE);
     }
 #endif
 }
@@ -182,6 +229,23 @@ std::chrono::steady_clock::time_point budget_now() noexcept {
 #endif
 }
 
+watchdog_stats_t watchdog_stats() noexcept {
+    watchdog_t* const dog = made_watchdog.load();
+    if (dog == nullptr) {
+        return {};
+    }
+    try {
+        const std::scoped_lock lock(dog->mutex);
+        return {
+            .watches = dog->watches.size(),
+            .waiting_for = dog->waiting_for.load(),
+            .wakes = dog->wakes.load(),
+        };
+    } catch (const std::exception&) {
+        return {};
+    }
+}
+
 int64_t watch_ticks(std::chrono::steady_clock::time_point deadline) noexcept {
     if (deadline == std::chrono::steady_clock::time_point::max()) {
         return watch_t::none;
@@ -195,8 +259,12 @@ std::shared_ptr<watch_t> new_watch() {
     watchdog_t& dog = the_watchdog();
     auto watch = std::make_shared<watch_t>();
     const std::scoped_lock lock(dog.mutex);
+    // Those whose States closed go as one's added, so a program that makes and closes States that
+    // never run a call doesn't heap them up while the watchdog has nothing to wake for.
+    std::erase_if(dog.watches, [](const std::weak_ptr<watch_t>& weak) { return weak.expired(); });
     dog.watches.emplace_back(watch);
     if (!dog.started) {
+        pin_library();
         std::thread(watch_over, std::ref(dog)).detach();
         dog.started = true;
     }

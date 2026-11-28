@@ -28,9 +28,13 @@ FBL_API int32_t fbl_table_raw_get(uint64_t state, int32_t frame, int32_t table, 
 FBL_API int32_t fbl_table_raw_set(uint64_t state, int32_t frame, int32_t table, int32_t key_slot,
                                   int32_t value_slot);
 
-// Adds the table's field of each name in the table at `names_slot`, an array of strings from 1, to
-// the frame, in their order: read raw, as rawget reads them, when `raw` isn't 0, which needs no
-// protection, and through the metatable otherwise, as `table[name]` reads them. A status.
+// The most names a set of fields has, which a call's room on Luau's stack holds.
+#define FBL_MOST_FIELDS 4096
+
+// Adds the table's field of each name in the table at `names_slot`, an array of strings from 1, at
+// most FBL_MOST_FIELDS, to the frame, in their order: read raw, as rawget reads them, when `raw`
+// isn't 0, which needs no protection, and through the metatable otherwise, as `table[name]` reads
+// them. A status.
 FBL_API int32_t fbl_table_get_fields(uint64_t state, int32_t frame, int32_t table,
                                      int32_t names_slot, int32_t raw);
 

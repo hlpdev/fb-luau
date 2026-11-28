@@ -82,6 +82,10 @@ FBL_API int32_t fbl_frame_push_copy(uint64_t state, int32_t frame, int32_t slot)
 // A slot's value, of the type its function names, into `value`; false for one of another type.
 FBL_API bool fbl_frame_boolean(uint64_t state, int32_t frame, int32_t slot, bool* value);
 FBL_API bool fbl_frame_number(uint64_t state, int32_t frame, int32_t slot, double* value);
+
+// A slot's type, an FBL_TYPE_, and for a number or a Luau integer, its value as a double into
+// `value`, in one call, which sets no error for a slot of another type; -1 for no such slot.
+FBL_API int32_t fbl_frame_to_number(uint64_t state, int32_t frame, int32_t slot, double* value);
 FBL_API bool fbl_frame_integer(uint64_t state, int32_t frame, int32_t slot, int64_t* value);
 FBL_API bool fbl_frame_vector(uint64_t state, int32_t frame, int32_t slot, fbl_vector_t* value);
 

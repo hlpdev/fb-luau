@@ -80,3 +80,15 @@ Function AValueOfTheProgramsIsMadeALuauValue() Throws LuauError
     Expect(ExpectThrows<LuauError>(LuauValue.Of(lua, 9007199254740993 As Int64))?.Kind ==
            LuauErrorKind.CONVERSION)
 End Function
+
+@Test
+Function ALuauIntegerReadAsANumberSetsNoError() Throws LuauError
+    Local lua = LuauState()
+    Try lua.SetFunction("half", Function(n: Float64) => n / 2)
+    Try lua.SetFunction("scale", Function(by: Float64, n: Float64) => n * by)
+    // A failure of its own first, at slot 0, so one at slot 1 shows.
+    Expect(ExpectThrows<LuauError>(lua.Run("half('x')")) != Null)
+    Local before = LastError()
+    Expect(Try lua.Evaluate<Float64>("return scale(2, integer.create(8))") == 16.0)
+    Expect(LastError() == before, LastError())
+End Function

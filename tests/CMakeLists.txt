@@ -89,6 +89,17 @@ if(FBL_SH)
                        PASS_REGULAR_EXPRESSION "exports more than its fbl_ functions")
 endif()
 
+# The library stays loaded once its watchdog's thread runs in it, however it's let go of.
+add_executable(fbl_unload_tests tools/unload.cpp)
+target_include_directories(fbl_unload_tests PRIVATE "${PROJECT_SOURCE_DIR}/native")
+fbl_set_warnings(fbl_unload_tests)
+if(CMAKE_SYSTEM_NAME MATCHES "Linux|Darwin")
+  target_link_libraries(fbl_unload_tests PRIVATE ${CMAKE_DL_LIBS})
+endif()
+add_dependencies(fbl_unload_tests luau_native)
+add_test(NAME tools.library_stays_loaded
+         COMMAND fbl_unload_tests "$<TARGET_FILE:luau_native>")
+
 # The notices name every library the library links, as the build links it, and that check fails
 # as it should. The link graph is CMake's file API's codemodel, which this asks for, and CMake
 # answers as it generates.
@@ -123,6 +134,7 @@ if(FBL_FB_TESTS)
       "other-state-handle=a LuauTable of another Luau State"
       "buffer-write-past-end=3 bytes at 2 aren't within a buffer of 4"
       "fields-count=1 values for 2 fields"
+      "fields-too-many=5000 fields are past the 4096 a set may have"
       "fields-of-another-state=LuauFields of another Luau State"
       "dropped-state=the Luau State is closed"
       "unregistered=Door isn't registered"
