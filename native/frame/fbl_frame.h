@@ -42,6 +42,16 @@ FBL_API int32_t fbl_frame_open(uint64_t state);
 // Closes the State's newest frame, and takes its values away.
 FBL_API bool fbl_frame_close(uint64_t state, int32_t frame);
 
+// What fbl_frame_end says is waiting for the program: numbers of functions, or of objects, Luau
+// has collected, which fbl_callback_released and fbl_udata_released give.
+#define FBL_PENDING_FUNCTIONS 1
+#define FBL_PENDING_OBJECTS   2
+
+// Closes the State's newest frame, as fbl_frame_close does, and says what's waiting for the
+// program, FBL_PENDING_ bits, so the program asks only for what there is; -1 when it can't close
+// it.
+FBL_API int32_t fbl_frame_end(uint64_t state, int32_t frame);
+
 // How many values the frame has, or -1.
 FBL_API int32_t fbl_frame_count(uint64_t state, int32_t frame);
 

@@ -83,6 +83,21 @@ bool fbl_frame_close(uint64_t state, int32_t frame) try {
     return false;
 }
 
+int32_t fbl_frame_end(uint64_t state, int32_t frame) try {
+    const found_t found = find(state, frame);
+    if (!found) {
+        return -1;
+    }
+    lua_settop(found.frame->thread, found.frame->base);
+    found.state->frames.pop_back();
+    const bool functions = !found.state->released.empty();
+    const bool objects = !found.state->released_objects.empty();
+    return (functions ? FBL_PENDING_FUNCTIONS : 0) + (objects ? FBL_PENDING_OBJECTS : 0);
+} catch (...) {
+    fbl::escaped();
+    return -1;
+}
+
 int32_t fbl_frame_count(uint64_t state, int32_t frame) try {
     const found_t found = find(state, frame);
     return found ? lua_gettop(found.frame->thread) - found.frame->base : -1;

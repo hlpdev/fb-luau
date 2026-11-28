@@ -763,3 +763,21 @@ Written while the PC was kept free for the user: none of it built or run until t
   of the program's 56 and 38. The program's own calls went with it: a script's function of two
   called 333 and 240, a table's field 444 and 360, a buffer's number 249 and 175, which L3, L4,
   and L5 take further.
+
+## 0.2.0, the game's rework, L5 and L4 in part: a buffer's bytes reached directly, fewer calls a crossing (2026-11-27)
+
+- L5: a LuauBuffer wrote a number by making an array of its bytes, opening a frame, pushing the
+  buffer by its reference, and copying them in: 249 ns, 175 after L1. Luau never moves a buffer
+  nor changes its length, so `fbl_buffer_data` gives where its bytes are, once, as the handle's
+  made, and the handle reads and writes them there, a view of them, asking only that its State is
+  open, as every use did: 18.6 ns. The handle's reference keeps the buffer alive meanwhile.
+- L4, in part: closing the outermost frame asked the library twice what Luau had collected, each
+  time; `fbl_frame_end` closes it and says, in FBL_PENDING_ bits, so the program asks only when
+  there's something; and a number's read is one call, its type asked only for what isn't one. A
+  script's function of two, called from the program: 240 ns after L1, 161 with a budget and 130
+  with none.
+- What's left of L4's (C++, straight on the library: 122 ns with a budget, 92 with none): the
+  call's resume of a runner coroutine, which lets a call's code meet a yield as an error and
+  keeps a call's globals the main thread's, and its reset, about 60 ns; and the clock read that
+  starts a call's deadline, about 30 ns with its atomic store (steady_clock costs 22 ns on this
+  PC; QueryPerformanceCounter 15; rdtsc 7). Each is a design of its own, for after L3.

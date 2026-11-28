@@ -54,3 +54,22 @@ Function ABufferOfBytesAndBackIsTheSame() Throws LuauError
     Expect(made.ToArray() == [104 As UInt8, 101, 121])
     Expect((Try lua.NewBuffer(0)).Count == 0)
 End Function
+
+@Test
+Function ABuffersBytesAreTheScriptsEachWay() Throws LuauError
+    Local lua = LuauState()
+    Local empty = Try lua.NewBuffer(0)
+    Expect(empty.Count == 0 && empty.Read(0, 0).Count == 0)
+    Local data = Try lua.NewBuffer(16)
+    Try lua.Set("data", data)
+    For index = 0 Until 4
+        data.WriteFloat32(index * 4, (index As Float32) + 0.5)
+    End For
+    Expect(Try lua.Evaluate<Float64>("return buffer.readf32(data, 12)") == 3.5)
+    Try lua.Run("buffer.writei16(data, 2, -2)")
+    Expect(data.ReadInt16(2) == -2 && data.ReadUInt8(2) == 254)
+    // A handle the script gave back is the same bytes.
+    Local again = Try lua.Get<LuauBuffer>("data")
+    again.WriteUInt8(0, 9)
+    Expect(data.ReadUInt8(0) == 9 && again.Count == 16)
+End Function

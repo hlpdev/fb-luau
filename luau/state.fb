@@ -813,13 +813,20 @@ Public Class LuauState
     /// run each thread that waits on its own.
     Package Method Closed(frame: Int32)
         If Handle == 0 Then Return
-        fbl_frame_close(Handle, frame)
-        If frame != 0 Then Return
-        Raised.Clear()
-        RaisedOrder.Clear()
+        If frame != 0
+            fbl_frame_close(Handle, frame)
+            Return
+        End If
+        // The library says what Luau has collected, so it's asked for only when there's some.
+        Local pending = fbl_frame_end(Handle, frame)
+        If Raised.Count > 0
+            Raised.Clear()
+            RaisedOrder.Clear()
+        End If
         Report()
+        If pending <= 0 || Handle == 0 Then Return
         Local taken: Int64[64]
-        While True
+        While (pending & FBL_PENDING_FUNCTIONS) != 0
             Local count: Int32
             Unsafe
                 count = fbl_callback_released(Handle, AddressOf(taken[0]), 64)
@@ -829,7 +836,7 @@ Public Class LuauState
             End For
             If count < 64 Then Break
         End While
-        While True
+        While (pending & FBL_PENDING_OBJECTS) != 0
             Local count: Int32
             Unsafe
                 count = fbl_udata_released(Handle, AddressOf(taken[0]), 64)

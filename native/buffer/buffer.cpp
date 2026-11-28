@@ -40,6 +40,18 @@ bool within(int64_t offset, int64_t count, int64_t length) noexcept {
 
 } // namespace
 
+uint8_t* fbl_buffer_data(uint64_t state, int32_t frame, int32_t slot, int64_t* length) try {
+    if (length == nullptr) {
+        fbl::fail("a buffer's length needs somewhere to go");
+        return nullptr;
+    }
+    *length = -1;
+    return buffer_at(state, frame, slot, length);
+} catch (...) {
+    fbl::escaped();
+    return nullptr;
+}
+
 int32_t fbl_buffer_new(uint64_t state, int32_t frame, int64_t size) try {
     fbl::state_t* found = fbl::find_state(state);
     const fbl::frame_t* in = found == nullptr ? nullptr : fbl::find_frame(*found, frame);

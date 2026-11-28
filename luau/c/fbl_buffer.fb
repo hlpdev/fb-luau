@@ -8,4 +8,6 @@ Package Extern "C" Lib "luau_native"
                              bytes: Ptr<UInt8>, count: Int64): Bool
     Function fbl_buffer_write(state: UInt64, frame: Int32, slot: Int32, offset: Int64,
                               bytes: Ptr<UInt8>, count: Int64): Bool
+    Function fbl_buffer_data(state: UInt64, frame: Int32, slot: Int32,
+                             length: Ptr<Int64>): Ptr<UInt8>
 End Extern

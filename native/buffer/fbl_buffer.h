@@ -27,6 +27,12 @@ FBL_API bool fbl_buffer_read(uint64_t state, int32_t frame, int32_t slot, int64_
 FBL_API bool fbl_buffer_write(uint64_t state, int32_t frame, int32_t slot, int64_t offset,
                               const uint8_t* bytes, int64_t count);
 
+// Where a buffer's bytes are, and its length into `length`: Luau never moves a buffer, nor
+// changes its length, so they're there while the buffer lives, which a reference to it keeps it,
+// and the State is open. Null for a slot that isn't one; a buffer of no bytes may be null too, as
+// `length` says.
+FBL_API uint8_t* fbl_buffer_data(uint64_t state, int32_t frame, int32_t slot, int64_t* length);
+
 #ifdef __cplusplus
 }
 #endif

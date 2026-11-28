@@ -67,3 +67,25 @@ TEST_CASE("a vector crosses as its 3 floats") {
     CHECK(fbl_frame_push_vector(lua.handle, frame, nullptr) == FBL_MISUSE);
     CHECK(fbl_frame_close(lua.handle, frame));
 }
+
+TEST_CASE("a buffer's bytes are where Luau keeps them, which a script sees") {
+    const test_state_t lua;
+    REQUIRE(lua.run("data = buffer.create(4)") == FBL_OK);
+    const int32_t frame = fbl_frame_open(lua.handle);
+    REQUIRE(fbl_frame_get_global(lua.handle, frame, bytes_of("data"), 4) == FBL_OK);
+    int64_t length = 0;
+    uint8_t* bytes = fbl_buffer_data(lua.handle, frame, 0, &length);
+    REQUIRE(bytes != nullptr);
+    CHECK(length == 4);
+    // NOLINTNEXTLINE(cppcoreguidelines-pro-bounds-pointer-arithmetic): within its 4 bytes.
+    bytes[2] = 7;
+    CHECK(lua.run("assert(buffer.readu8(data, 2) == 7) buffer.writeu8(data, 3, 9)") == FBL_OK);
+    // NOLINTNEXTLINE(cppcoreguidelines-pro-bounds-pointer-arithmetic): within its 4 bytes.
+    CHECK(bytes[3] == 9);
+    // What isn't a buffer, or no length to give, is refused.
+    REQUIRE(fbl_frame_push_number(lua.handle, frame, 1) == FBL_OK);
+    CHECK(fbl_buffer_data(lua.handle, frame, 1, &length) == nullptr);
+    CHECK(length == -1);
+    CHECK(fbl_buffer_data(lua.handle, frame, 0, nullptr) == nullptr);
+    CHECK(fbl_frame_close(lua.handle, frame));
+}

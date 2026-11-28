@@ -21,9 +21,13 @@ Package Const FBL_TYPE_OTHER: Int32 = 12
     Public Field z: Float32
 End Struct
 
+Package Const FBL_PENDING_FUNCTIONS: Int32 = 1
+Package Const FBL_PENDING_OBJECTS: Int32 = 2
+
 Package Extern "C" Lib "luau_native"
     Function fbl_frame_open(state: UInt64): Int32
     Function fbl_frame_close(state: UInt64, frame: Int32): Bool
+    Function fbl_frame_end(state: UInt64, frame: Int32): Int32
     Function fbl_frame_count(state: UInt64, frame: Int32): Int32
     Function fbl_frame_truncate(state: UInt64, frame: Int32, count: Int32): Bool
     Function fbl_frame_insert(state: UInt64, frame: Int32, slot: Int32): Bool

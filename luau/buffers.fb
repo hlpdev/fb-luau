@@ -1,7 +1,6 @@
 //! Luau's vectors, which are std.math's Vec3, and its buffers, as handles the program reads and
 //! writes.
 
-Import std.core
 Import std.ffi
 Import std.math
 Import "./c/fbl_buffer"
@@ -9,7 +8,6 @@ Import "./c/fbl_frame"
 Import "./c/fbl_ref"
 Import "./errors"
 Import "./library"
-Import "./shim"
 Import "./state"
 Import "./values"
 
@@ -67,10 +65,18 @@ Public Class LuauBuffer Implements LuauType
     ReadOnly Field owner: Weak<LuauState>
     /// The State's reference to it.
     Package ReadOnly Field Ref: Int32
+    // Its bytes, where Luau keeps them: Luau never moves a buffer, nor changes its length, so
+    // they're there while the reference keeps it, and its State is open, which each use asks.
+    ReadOnly Field bytes: Buffer<UInt8>
+    ReadOnly Field length: Int64
 
-    Package New(owner: LuauState, ref: Int32)
+    Package New(owner: LuauState, ref: Int32, data: Ptr<UInt8>, length: Int64)
         Self.owner = owner
         Ref = ref
+        Self.length = length
+        Unsafe
+            bytes = Buffer<UInt8>.View(data, data == Null ? 0 : length)
+        End Unsafe
     End New
 
     Method Destroy()
@@ -98,19 +104,38 @@ Public Class LuauBuffer Implements LuauType
     /// A handle of a buffer slot's buffer.
     Public Static Method FromLuau(slots: LuauSlots, index: Int32): LuauBuffer Throws LuauError
         If slots.TypeAt(index) != FBL_TYPE_BUFFER Then Throw slots.Wrong("LuauBuffer", index)
-        Return LuauBuffer(slots.Owner, Try slots.RefAt(index))
+        Local length: Int64 = 0
+        Local data: Ptr<UInt8>
+        Unsafe
+            data = fbl_buffer_data(slots.Owner.Live(), slots.Frame, index, AddressOf(length))
+        End Unsafe
+        If length < 0 Then Panic(LastError())
+        Return LuauBuffer(slots.Owner, Try slots.RefAt(index), data, length)
+    End Method
+
+    /// Its bytes in Luau, panicking at the caller once its State is closed, which frees them.
+    @PanicsAtCaller
+    Property Bytes: Buffer<UInt8>
+        Get
+            Local held: LuauState? = owner
+            If held == Null || !held.IsOpen Then Panic("the Luau State is closed")
+            Return bytes
+        End Get
+    End Property
+
+    /// Panics at the caller for `count` bytes at `offset` that aren't all within it.
+    @PanicsAtCaller
+    Method Within(offset: Int64, count: Int64)
+        If count < 0 || offset < 0 || offset > length - count
+            Panic("{count} bytes at {offset} aren't within a buffer of {length}")
+        End If
     End Method
 
     /// How many bytes it has.
     @PanicsAtCaller
     Public Property Count: Int64
         Get
-            Local state = Owner
-            Local frame = state.Opened()
-            Defer state.Closed(frame)
-            LuauSlots(state, frame).PushHeld(Ref)
-            Local length = fbl_buffer_length(state.Handle, frame, 0)
-            If length < 0 Then Panic(LastError())
+            Local _bytes = Bytes
             Return length
         End Get
     End Property
@@ -122,23 +147,10 @@ Public Class LuauBuffer Implements LuauType
     /// For bytes that aren't all within it.
     @PanicsAtCaller
     Public Method Read(offset: Int64, count: Int64): UInt8[]
-        Local state = Owner
-        Local frame = state.Opened()
-        Defer state.Closed(frame)
-        LuauSlots(state, frame).PushHeld(Ref)
-        Local length = fbl_buffer_length(state.Handle, frame, 0)
-        If length < 0 Then Panic(LastError())
+        Local data = Bytes
         // Within it before anything's made for them.
-        If count < 0 || offset < 0 || offset > length - count
-            Panic("{count} bytes at {offset} aren't within a buffer of {length}")
-        End If
-        Local bytes = Buffer<UInt8>(Max(count, 1))
-        Local read: Bool
-        Unsafe
-            read = fbl_buffer_read(state.Handle, frame, 0, offset, bytes.Pointer(), count)
-        End Unsafe
-        If !read Then Panic(LastError())
-        Return bytes.Slice(0, count).ToArray()
+        Within(offset, count)
+        Return data.Slice(offset, offset + count).ToArray()
     End Method
 
     /// Writes `bytes` into it at `offset`.
@@ -148,17 +160,11 @@ Public Class LuauBuffer Implements LuauType
     /// For bytes that wouldn't all be within it.
     @PanicsAtCaller
     Public Method Write(offset: Int64, bytes: UInt8[])
-        Local state = Owner
-        Local frame = state.Opened()
-        Defer state.Closed(frame)
-        LuauSlots(state, frame).PushHeld(Ref)
-        Local kept = bytes
-        Local written: Bool
-        Unsafe
-            written = fbl_buffer_write(state.Handle, frame, 0, offset, PointerOf(ByRef kept),
-                                       kept.Count)
-        End Unsafe
-        If !written Then Panic(LastError())
+        Local data = Bytes
+        Within(offset, bytes.Count)
+        For index = 0 Until bytes.Count
+            data[offset + index] = bytes[index]
+        End For
     End Method
 
     /// All of its bytes, in a new array.
@@ -168,10 +174,11 @@ Public Class LuauBuffer Implements LuauType
     /// The little-endian unsigned integer of `size` bytes at `offset`.
     @PanicsAtCaller
     Method Unsigned(offset: Int64, size: Int64): UInt64
-        Local bytes = Read(offset, size)
+        Local data = Bytes
+        Within(offset, size)
         Local value: UInt64 = 0
         For index = 0 Until size
-            value = value | ((bytes[index] As UInt64) << (8 * index))
+            value = value | ((data[offset + index] As UInt64) << (8 * index))
         End For
         Return value
     End Method
@@ -179,13 +186,13 @@ Public Class LuauBuffer Implements LuauType
     /// Writes `value`'s low `size` bytes, little-endian, at `offset`.
     @PanicsAtCaller
     Method WriteUnsigned(offset: Int64, size: Int64, value: UInt64)
-        Local bytes: UInt8[] = []
+        Local data = Bytes
+        Within(offset, size)
         Local rest = value
         For index = 0 Until size
-            bytes.Add((rest & 0xFF) As UInt8)
+            data[offset + index] = (rest & 0xFF) As UInt8
             rest = rest >> 8
         End For
-        Write(offset, bytes)
     End Method
 
     /// The byte at `offset`, as buffer.readu8 reads it.

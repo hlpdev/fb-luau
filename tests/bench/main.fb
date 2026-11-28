@@ -64,9 +64,10 @@ Function InAScript(budget: Duration, native: Bool, label: String) Throws LuauErr
           "{set - empty} ns, method {call - empty} ns")
 End Function
 
-/// L3, L4, and L5: what the program pays reaching into the State.
-Function FromTheProgram() Throws LuauError
+/// L3, L4, and L5: what the program pays reaching into the State, with `budget`.
+Function FromTheProgram(budget: Duration) Throws LuauError
     Local options = LuauOptions()
+    options.TimeBudget = budget
     Local lua = Try LuauState(options)
     Try lua.Run("data = buffer.create(64); mirror = {{ Idle = 1 }}; " +
                 "function twice(a, b) return a + b end")
@@ -96,7 +97,7 @@ Function FromTheProgram() Throws LuauError
         data.WriteFloat32(0, 1.5)
     End For
     Local write = (Instant.Now() - before).TotalSeconds * each
-    Print("the program: a table's field set {set} ns, read {get} ns; a script's function of " +
+    Print("the program, budget {budget.TotalSeconds} s: a table's field set {set} ns, read {get} ns; a script's function of " +
           "two called {call} ns; a number written in a buffer {write} ns ({sum > 0.0})")
 End Function
 
@@ -123,7 +124,8 @@ Try
     Try InAScript(0.Seconds, False, "no budget, interpreted")
     Try InAScript(10.Seconds, True, "budget 10 s, native")
     Try InAScript(0.Seconds, True, "no budget, native")
-    Try FromTheProgram()
+    Try FromTheProgram(10.Seconds)
+    Try FromTheProgram(0.Seconds)
 Catch error
     PrintError(error.Message)
 End Try

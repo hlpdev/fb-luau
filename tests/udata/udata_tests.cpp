@@ -325,3 +325,22 @@ TEST_CASE("a member is given only to a registered type, of a kind, with what it 
     CHECK(fbl_udata_member(lua.handle, frame, 1, "x", FBL_MEMBER_GET, -1, 1) == FBL_MISUSE);
     REQUIRE(fbl_frame_close(lua.handle, frame));
 }
+
+TEST_CASE("a frame's end says which numbers Luau has collected for the program to take") {
+    const test_state_t lua;
+    register_thing(lua);
+    set_object(lua, "thing", 3);
+    int32_t frame = fbl_frame_open(lua.handle);
+    REQUIRE(fbl_callback_function(lua.handle, frame, 9, "dropped") == FBL_OK);
+    CHECK(fbl_frame_end(lua.handle, frame) == 0);
+    REQUIRE(lua.run("thing = nil") == FBL_OK);
+    REQUIRE(fbl_state_collect(lua.handle) == FBL_OK);
+    frame = fbl_frame_open(lua.handle);
+    CHECK(fbl_frame_end(lua.handle, frame) == (FBL_PENDING_FUNCTIONS + FBL_PENDING_OBJECTS));
+    std::array<int64_t, 8> taken{};
+    CHECK(fbl_callback_released(lua.handle, taken.data(), 8) == 1);
+    CHECK(released_objects(lua) == std::set<int64_t>{ 3 });
+    frame = fbl_frame_open(lua.handle);
+    CHECK(fbl_frame_end(lua.handle, frame) == 0);
+    CHECK(fbl_frame_end(lua.handle, frame) == -1);
+}
