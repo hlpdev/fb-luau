@@ -1,5 +1,6 @@
 Import std.collections
 Import std.core
+Import std.math
 Import std.test
 Import std.text
 Import luau
@@ -201,4 +202,76 @@ Function ARecordIsMadeALuauValue() Throws LuauError
     Expect(Try value.Read<Drop>() == Drop("tail", 0.5))
     Try lua.Set("drop", value)
     Expect(Try lua.Evaluate<String>("return drop.Item") == "tail")
+End Function
+
+/// The options of a stain, as a game's kit takes them: some, or none.
+@RenameAll("snake_case")
+Struct StainOptions Implements LuauRecord
+    Field Size: Float64?
+    Field MaxHealth: Float64?
+    Field HTTPPort: Int?
+    Field Far2Away: Bool?
+    @Rename("normal") Field FacingTo: Vec3?
+    @Skip Field Cache: Int = 0
+End Struct
+
+@RenameAll("camelCase")
+Struct Placed
+    Field AtX: Float64
+    Field AtY: Float64
+End Struct
+
+Struct Light Implements LuauRecord
+    Field Colour: String
+    @Flatten Field Place: Placed
+End Struct
+
+@RenameAll("SCREAMING-KEBAB-CASE")
+Struct Shout Implements LuauRecord
+    Field LoudVoice: Int
+    Field ID: Int
+End Struct
+
+/// The keys `records` declares for `name`, in order.
+Function KeysOf(lua: LuauState, name: String): String[]
+    Local keys: String[] = []
+    For field In lua.DeclaredRecords.Get(name) ?? []
+        keys.Add(field.0)
+    End For
+    Return keys
+End Function
+
+@Test
+Function ARecordIsDeclaredByTheKeysSaveGivesIt() Throws LuauError
+    Local lua = LuauState()
+    Local made = 0
+    Try lua.SetFunction("stain", Function(options: StainOptions): Int
+        made++
+        Return made
+    End Function)
+    Try lua.SetFunction("light", Function(light: Light, shout: Shout) => light.Colour)
+    // Each one's keys are what Save writes.
+    Local stain = StainOptions(1.0, 2.0, 80, True, Vec3(0, 1, 0), 0)
+    Expect(KeysOf(lua, "StainOptions") == Save(stain).Keys(), KeysOf(lua, "StainOptions").Join(" "))
+    Local light = Light("red", Placed(1.0, 2.0))
+    Expect(KeysOf(lua, "Light") == Save(light).Keys(), KeysOf(lua, "Light").Join(" "))
+    Expect(KeysOf(lua, "Shout") == Save(Shout(1, 2)).Keys(), KeysOf(lua, "Shout").Join(" "))
+    Local text = lua.Definitions()
+    Expect(text.Contains(
+        "export type StainOptions = {{\n    size: number?,\n    max_health: number?,\n" +
+        "    http_port: number?,\n    far2_away: boolean?,\n    normal: vector?,\n}}\n"),
+           text)
+    Expect(text.Contains("declare function stain(a1: StainOptions): number"), text)
+    Expect(text.Contains("    [\"LOUD-VOICE\"]: number,"), text)
+    // A checked script is held to the record's fields.
+    Local checker = LuauChecker(Function(path: String): String? => path == "mod.luau" ?
+                                "--!strict\nstain({{ size = 2 }})\nstain({{ size = 'big' }})\n"
+                                                                                      : Null)
+    Try checker.AddDefinitions(text, "game")
+    Local typed: Int[] = []
+    For each In Try checker.Check("mod")
+        If each.Name == "TypeError" Then typed.Add(each.Line)
+    End For
+    Expect(typed == [3], "{typed.Count}")
+    Expect(Try lua.Evaluate<Int>("return stain({{ size = 2 }})") == 1)
 End Function

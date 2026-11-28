@@ -1,6 +1,7 @@
 //! What crosses between a program and Luau by its type: the LuauType Interface, and the types
 //! the package gives it, the numbers, Bool, and String.
 
+Import std.collections
 Import std.ffi
 Import std.core
 Import "./c/fbl_call"
@@ -27,6 +28,10 @@ Public Interface LuauType
     Static Method ToLuau(slots: LuauSlots, value: Self) Throws LuauError
     /// The value in slot `index` of `slots`, as this type.
     Static Method FromLuau(slots: LuauSlots, index: Int32): Self Throws LuauError
+    /// Keeps its own Luau type in `records`, by its name, for Definitions, when it has one to
+    /// declare: a record's fields, by their keys and their types' names. Nothing, for the others.
+    Static Method LuauDeclare(records: Map<String, (String, String)[]>)
+    End Method
 End Interface
 
 /// The values a call between a program and Luau has, which only the package's own code reads

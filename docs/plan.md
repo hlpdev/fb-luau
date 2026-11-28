@@ -654,7 +654,10 @@ End For
   fields, `read` or `write` when it has only one, both when they're of two types, its Methods by
   their types, its arguments named `a1`, `a2`, and so on, as reflection doesn't give a
   parameter's name; each library, a table of functions `SetFunction("Doors.Near", f)` set, as
-  `declare Doors: { Near: (a1: number) -> boolean }`; each global the program set by `Set`,
+  `declare Doors: { Near: (a1: number) -> boolean }`; each record a member or global takes or
+  gives, as `export type Spawn = { name: string, count: number? }`, by the keys std's Save gives
+  its fields (`@Rename`, `@RenameAll`, `@Skip`, and `@Flatten`'s fields in its place); each global
+  the program set by `Set`,
   `SetFunction`, or `SetAsync`, with
   the `task` library when it's open; and each of Luau's globals the State's options turned off,
   loadstring, getfenv and setfenv, collectgarbage, and a library left out, as `nil`, so the

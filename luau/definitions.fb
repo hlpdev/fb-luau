@@ -68,9 +68,9 @@ Function IsLuauName(name: String): Bool
     Return True
 End Function
 
-/// The Luau type of what FutureBlitz names `name`, among the State's registered `objects`: a
-/// number, a string, a table of its elements, a registered type's own name, or `any` for what
-/// Luau has no type of, as a record, whose fields reflection doesn't give by its name.
+/// The Luau type of what FutureBlitz names `name`, among the State's registered `objects` and
+/// declared records: a number, a string, a table of its elements, a registered type's or a
+/// record's own name, or `any` for what Luau has no type of.
 Package Function LuauTypeText(name: String, objects: Map<String, Bool>): String
     If name.EndsWith("?")
         Local inner = LuauTypeText(name.Slice(0, name.Length - 1), objects)
@@ -213,10 +213,11 @@ Extend LuauState
     /// What it gives its scripts, as a Luau definitions file, Luau's `declare` syntax, which
     /// `LuauChecker.AddDefinitions` takes, so a mod is checked against the game's real API, and a
     /// mod's editor knows it: each registered type, its fields and Methods by their types, each
-    /// global the program set, by `Set`, `SetFunction`, or `SetAsync`, and each library, a table
-    /// of functions that `SetFunction("Doors.Near", f)` set, as `declare Doors: {{ Near: ... }}`. A type Luau has no
-    /// type for, like a record, is `any`, as is what a LuauFunction takes and gives; a name Luau's
-    /// definitions can't declare, like one with a space, is left out.
+    /// global the program set, by `Set`, `SetFunction`, or `SetAsync`, each library, a table of
+    /// functions that `SetFunction("Doors.Near", f)` set, as `declare Doors: {{ Near: ... }}`, and
+    /// each record they take or give, as `export type Spawn = {{ name: string, count: number }}`,
+    /// by the keys Save gives its fields. What a LuauFunction takes and gives is `any`; a name
+    /// Luau's definitions can't declare, like one with a space, is left out.
     ///
     /// # Examples
     ///
@@ -232,6 +233,14 @@ Extend LuauState
         For entry In DeclaredTypes
             If IsLuauName(entry.0) Then objects[entry.0] = True
         End For
+        // The records named, each a type of its own, unless a registered type has its name.
+        Local records: String[] = []
+        For entry In DeclaredRecords
+            If IsLuauName(entry.0) && !objects.Contains(entry.0) Then records.Add(entry.0)
+        End For
+        For record In records
+            objects[record] = True
+        End For
         Local text = "-- What the program gives its scripts, for Luau's type checker: made by " +
                      "luau's LuauState.Definitions.\n"
         If TurnedOff.Count > 0
@@ -240,9 +249,17 @@ Extend LuauState
                 text += "declare {name}: nil\n"
             End For
         End If
+        For record In Sorted(records)
+            text += "\nexport type {record} = {{\n"
+            For field In DeclaredRecords[record]
+                Local key = IsLuauName(field.0) ? field.0 : "[\"{field.0}\"]"
+                text += "    {key}: {LuauTypeText(field.1, objects)},\n"
+            End For
+            text += "}}\n"
+        End For
         Local typeNames: String[] = []
-        For entry In objects
-            typeNames.Add(entry.0)
+        For entry In DeclaredTypes
+            If IsLuauName(entry.0) Then typeNames.Add(entry.0)
         End For
         For typeName In Sorted(typeNames)
             text += "\ndeclare extern type {typeName} with\n"

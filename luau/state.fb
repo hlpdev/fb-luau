@@ -225,6 +225,9 @@ Public Class LuauState
     /// kind and name, and the globals the program set, by their names.
     Package Field DeclaredTypes: Map<String, Map<String, LuauDeclared>>
     Package Field DeclaredGlobals: Map<String, LuauDeclared>
+    /// The records its types and globals name, by their names, each its fields' keys and types'
+    /// names, which Definitions declares as types of their own.
+    Package Field DeclaredRecords: Map<String, (String, String)[]>
     /// Luau's globals its options turned off, which Definitions declares nil.
     Package Field TurnedOff: String[]
     /// Whether it has the `task` library, which Definitions declares.
@@ -258,6 +261,7 @@ Public Class LuauState
         Waits = {}
         DeclaredTypes = {}
         DeclaredGlobals = {}
+        DeclaredRecords = {}
         Drivers = {}
         Failures = []
         ThreadError = Function(error: LuauError)
@@ -280,6 +284,7 @@ Public Class LuauState
         Try? Requiring(Null)
         // What it sets for itself is Luau's, or declared on its own.
         DeclaredGlobals.Clear()
+        DeclaredRecords.Clear()
     End New
 
     /// Makes a State with `options`.
@@ -305,6 +310,7 @@ Public Class LuauState
         Waits = {}
         DeclaredTypes = {}
         DeclaredGlobals = {}
+        DeclaredRecords = {}
         Drivers = {}
         Failures = []
         ThreadError = Function(error: LuauError)
@@ -333,6 +339,7 @@ Public Class LuauState
             Throw error
         End Try
         DeclaredGlobals.Clear()
+        DeclaredRecords.Clear()
     End New
 
     Method Destroy()
@@ -371,6 +378,7 @@ Public Class LuauState
         Waits.Clear()
         DeclaredTypes.Clear()
         DeclaredGlobals.Clear()
+        DeclaredRecords.Clear()
         Drivers.Clear()
         Failures.Clear()
         CurrentDriver = 0
@@ -544,6 +552,7 @@ Public Class LuauState
             Try Check(fbl_frame_set_global(Handle, frame, PointerOf(ByRef bytes), bytes.Count, 0))
         End Unsafe
         DeclaredGlobals[name] = LuauDeclared(LuauDeclaredKind.VALUE, name, Null, TypeName<T>())
+        T.LuauDeclare(DeclaredRecords)
     End Method
 
     /// Says global `name` is a function of `arguments`' types that gives `result`'s, or nothing for

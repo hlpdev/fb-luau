@@ -1,6 +1,7 @@
 //! Records: Structs and Classes that cross as tables of their Fields, copied, through std's Load
 //! and Save, so a record has what they have.
 
+Import std.collections
 Import std.core
 Import std.text
 Import "./buffers"
@@ -46,6 +47,11 @@ Public Interface LuauRecord Extends LuauType
         Try PushValue(slots, Save(value))
     End Method
 
+    /// Keeps its fields, by the keys Save gives them, and their types' names, for Definitions.
+    Static Method LuauDeclare(records: Map<String, (String, String)[]>)
+        RecordShape<Self>(records)
+    End Method
+
     /// A table slot's table, read into a new value, as Load reads it.
     Static Method FromLuau(slots: LuauSlots, index: Int32): Self Throws LuauError
         Local name = TypeName<Self>()
@@ -70,6 +76,101 @@ Public Interface LuauRecord Extends LuauType
         Throw LuauError(LuauErrorKind.CONVERSION, "a table isn't a {name}")
     End Method
 End Interface
+
+/// Keeps T's fields in `records`, by T's name: each one's key, as Save writes it, by its @Rename,
+/// its type's @RenameAll, or its name, and its type's name; a @Skip one left out, and a @Flatten
+/// one's own fields in its place.
+Package Function RecordShape<T>(records: Map<String, (String, String)[]>)
+    Local name = TypeName<T>()
+    If records.Contains(name) Then Return
+    Local style = T.Attribute(RenameAll)?.Style
+    Local fields: (String, String)[] = []
+    For Field f: F In T
+        If f.Has(Skip) Then Continue
+        If f.Has(Flatten)
+            FlattenedInto<F>(fields)
+            Continue
+        End If
+        fields.Add((KeyOf(f.Name, f.Attribute(Rename)?.Name, style), TypeName<F>()))
+    End For
+    records[name] = fields
+End Function
+
+/// Adds T's fields to `fields`, as a @Flatten field of type T puts them in its record's.
+Function FlattenedInto<T>(fields: (String, String)[])
+    Local style = T.Attribute(RenameAll)?.Style
+    For Field f: F In T
+        If f.Has(Skip) Then Continue
+        fields.Add((KeyOf(f.Name, f.Attribute(Rename)?.Name, style), TypeName<F>()))
+    End For
+End Function
+
+/// A field's key, as Save gives it: its own @Rename, or its name in its type's @RenameAll's style,
+/// or its name.
+Function KeyOf(name: String, renamed: String?, style: String?): String
+    If renamed != Null Then Return renamed
+    If style == Null Then Return name
+    Return Styled(name, style)
+End Function
+
+/// `name` in a @RenameAll style: its words, which `_`s part, and which start at a capital after a
+/// small letter or a digit, or at the last capital of a run before a small letter, joined as the
+/// style joins them.
+Function Styled(name: String, style: String): String
+    // A field's name is ASCII, so its bytes are its characters.
+    Local words: String[] = []
+    Local start = 0
+    Local bytes = name.Bytes
+    For index = 0 Until bytes.Count
+        Local byte = bytes[index]
+        If byte == 95
+            If index > start Then words.Add(name.Slice(start, index))
+            start = index + 1
+            Continue
+        End If
+        Local upper = byte >= 65 && byte <= 90
+        If upper && index > start
+            Local before = bytes[index - 1]
+            Local afterSmall = (before >= 97 && before <= 122) || (before >= 48 && before <= 57)
+            Local next = index + 1 < bytes.Count ? bytes[index + 1] : (0 As UInt8)
+            Local beforeUpper = before >= 65 && before <= 90
+            Local endsRun = beforeUpper && next >= 97 && next <= 122
+            If afterSmall || endsRun
+                words.Add(name.Slice(start, index))
+                start = index
+            End If
+        End If
+    End For
+    If bytes.Count > start Then words.Add(name.Slice(start, bytes.Count))
+    Local parts: String[] = []
+    For index = 0 Until words.Count
+        Local lower = words[index].ToLower()
+        Select style
+            Case "SCREAMING_SNAKE_CASE", "SCREAMING-KEBAB-CASE", "UPPERCASE"
+                parts.Add(lower.ToUpper())
+            Case "camelCase"
+                parts.Add(index == 0 ? lower : Capitalized(lower))
+            Case "PascalCase"
+                parts.Add(Capitalized(lower))
+            Default
+                parts.Add(lower)
+        End Select
+    End For
+    Select style
+        Case "snake_case", "SCREAMING_SNAKE_CASE"
+            Return parts.Join("_")
+        Case "kebab-case", "SCREAMING-KEBAB-CASE"
+            Return parts.Join("-")
+        Default
+            Return parts.Join("")
+    End Select
+End Function
+
+/// `word` with its first letter a capital.
+Function Capitalized(word: String): String
+    If word.Length == 0 Then Return word
+    Return word.Slice(0, 1).ToUpper() + word.Slice(1, word.Length)
+End Function
 
 /// A slot's value as a std Value, a table's as an Array or an Object, a table deeper each step.
 Package Function ValueAt(slots: LuauSlots, index: Int32): Value Throws LuauError

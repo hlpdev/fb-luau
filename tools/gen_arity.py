@@ -71,6 +71,8 @@ def state_methods(count):
             lines.append("        Try SetNamedFunction(name, Try Wrap(f, name))")
             lines.append("        Local types: String[] = [" + ", ".join(f"TypeName<{name}>()" for name in names) + "]")
             lines.append("        DeclareFunction(name, types, " + ("TypeName<R>()" if gives else "Null") + ")")
+            for name in type_names:
+                lines.append(f"        {name}.LuauDeclare(DeclaredRecords)")
             lines.append("    End Method")
             lines.append("")
             # Wrap.
@@ -129,6 +131,8 @@ def async_methods(count):
             lines.append("        Try SetNamedFunction(name, Try WrapAsync(f, name))")
             lines.append("        Local types: String[] = [" + ", ".join(f"TypeName<{name}>()" for name in names) + "]")
             lines.append("        DeclareFunction(name, types, " + ("TypeName<R>()" if gives else "Null") + ")")
+            for name in type_names:
+                lines.append(f"        {name}.LuauDeclare(DeclaredRecords)")
             lines.append("    End Method")
             lines.append("")
             lines += doc("    ", f"`f`, a function of {counted(count)} {what}, an Async Function's, as a Luau\n"
@@ -294,6 +298,9 @@ def loop(attribute, func, type_names, throws):
         lines.append(f"        Local types: String[] = [{listed}]")
         result = "TypeName<R>()" if "R" in type_names else "Null"
         lines.append(f"        type.Declare(LuauDeclaredKind.METHOD, name, types, {result})")
+    # The records its types are, for Definitions.
+    for name in type_names:
+        lines.append(f"        {name}.LuauDeclare(DeclaredRecords)")
     return lines
 
 

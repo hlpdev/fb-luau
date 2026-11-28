@@ -844,3 +844,20 @@ Written while the PC was kept free for the user: none of it built or run until t
   fb lane's, sent to the coordinator with fbengine-notes/luau/reflect_names/; Definitions keeps
   `a1` and no docs until it can. A function argument's own signature, `(e: HurtEvent) -> ()`,
   needs a typed callback, which the package hasn't: a LuauFunction is any function.
+
+## 0.2.0, the game's rework, L7's records (2026-11-27)
+
+- A record a function or member takes or gives was `any` in Definitions; the kit wants options
+  tables declared, `export type StainOptions = { size: number?, ... }`. LuauType has a static
+  `LuauDeclare(records)`, empty by default, which LuauRecord's answers by For Field: each field's
+  key as std's Save writes it, by its @Rename, its type's @RenameAll (read by `T.Attribute`), or
+  its name, its type's name, a @Skip one left out, and a @Flatten one's fields in its place, one
+  level. Save's keys are the compiler's, with no public way to ask for them, so the package
+  follows @RenameAll's documented rule itself, and a test holds what it declares to
+  `Save(value).Keys()` for a type of each of three styles, names like `HTTPPort` and `Far2Away`
+  among them.
+- SetFunction, SetAsync, Set, and Register's member loops call it for each of their types, and
+  Definitions writes each record as an exported type before the registered ones, a key that isn't
+  a Luau name in brackets. A record that's a field of another is named by its own name, and
+  declared when something else takes or gives it, or is `any`: For Field's Where lines are
+  constraints, not a filter, so a record's fields can't be gone into as records.
