@@ -723,6 +723,9 @@ Written while the PC was kept free for the user: none of it built or run until t
   then reads the watches again, so no deadline's missed between the two. The watches are weak, so
   a State that closes is let go of at the next look; the watchdog itself is never destroyed, as
   its thread waits through the process's end.
+- The watchdog's thread runs at Windows' time-critical priority, and elsewhere at SCHED_FIFO's
+  most when the system lets it (the review's finding 3): with every core of 32 busy, a 20 ms
+  budget ran 41 ms at worst with it, 45 without.
 - Windows' timed waits, a condition variable's too, end at the system timer's 15.6 ms ticks: a
   runaway script with a 20 ms budget ran 31 ms. There the watchdog waits on a high-resolution
   waitable timer (Windows 10 1803 on, a plain one before) and an event a State sets, and a runaway

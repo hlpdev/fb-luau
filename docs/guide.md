@@ -357,7 +357,11 @@ time budget for each call into it, 10 seconds unless it sets one; 0 is none, by 
 choice. `LuauOptions.Sandbox()` is a mod's, tighter: 64 MB, 50 ms a call, and 1,000 waits.
 
 Past the time budget, the script meets a `LuauError` of `TIMEOUT` at every safe point, which its
-own `pcall` can't keep it from, and the call ends. Past the memory limit, the allocation that
+own `pcall` can't keep it from, and the call ends. A thread of the process's watches the budgets,
+at the highest priority the system lets it have, so the timeout comes within about a millisecond
+of the budget; with every core busy, it comes later, as the script's own thread waits for a core
+to reach its next safe point: on a PC of 32 cores, all of them busy, a 20 ms budget ran 41 ms at
+worst, and 45 before the watchdog's priority was raised. Past the memory limit, the allocation that
 went past fails with "not enough memory", which a script's `pcall` does catch, as Luau's does, so
 a script can go on; the call gives a `MEMORY` error only when the script doesn't catch it. And
 the limit is the State's, not a script's: a script that hoards makes every other script's calls
