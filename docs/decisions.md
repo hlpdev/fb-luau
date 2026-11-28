@@ -1007,3 +1007,8 @@ Written while the PC was kept free for the user: none of it built or run until t
   runs, and both constructors hold it around their setup. A test makes 300 States with a
   microsecond's budget and checks print goes to the program's printer; it failed on the code before
   on a quiet WSL.
+- CI's macOS arm64 failed "a check's modules share its time limit" now and then: one check of
+  eight modules against four limits, which a loaded runner's jitter passed. A check given a limit
+  per module takes eight or more, as each module runs to its own; with the one deadline, about
+  two here. The test takes the least of three checks, as load only adds, and holds it to six.
+  With the shared deadline taken out, it took sixteen.

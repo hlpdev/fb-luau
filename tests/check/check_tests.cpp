@@ -1,6 +1,7 @@
 #include "fbl.h"
 #include "support.hpp"
 
+#include <algorithm>
 #include <array>
 #include <atomic>
 #include <catch2/catch_test_macros.hpp>
@@ -9,6 +10,7 @@
 #include <filesystem>
 #include <fstream>
 #include <iterator>
+#include <limits>
 #include <map>
 #include <set>
 #include <string>
@@ -452,8 +454,10 @@ TEST_CASE("a check on one thread and a State's scripts on another each work") {
 
 TEST_CASE("a check's modules share its time limit") {
     // A module whose time is the solver's, its operators' type functions, timed whole on this
-    // machine, then eight of them under half that: given the limit each, as Luau gives it, the
-    // check would take four times its time; with one deadline, about half.
+    // machine, then eight of them under half that. Given the limit each, as Luau gives it, each
+    // module runs to its own, so the check takes eight limits or more; with one deadline, about
+    // one, and what the modules after it take to stop. A busy machine only adds to a check's
+    // time, so it's the least of three that's held to six limits.
     std::string slow = "--!strict\nlocal function g(a, b)\n    local x0 = a\n";
     for (int line = 1; line < 200; line++) {
         slow += "    local x" + std::to_string(line) + " = x" + std::to_string(line - 1) +
@@ -478,13 +482,20 @@ TEST_CASE("a check's modules share its time limit") {
         main += ")\n";
     }
     files["main.luau"] = main;
-    const auto checking = std::chrono::steady_clock::now();
-    const std::vector<diagnostic_t> found = checked(checker, "main", files);
-    const std::chrono::duration<double> took = std::chrono::steady_clock::now() - checking;
+    double least = std::numeric_limits<double>::infinity();
+    std::vector<diagnostic_t> found;
+    for (int again = 0; again < 3; again++) {
+        REQUIRE(fbl_check_forget(checker.handle()) == FBL_OK);
+        const auto checking = std::chrono::steady_clock::now();
+        found = checked(checker, "main", files);
+        const std::chrono::duration<double> took = std::chrono::steady_clock::now() - checking;
+        least = std::min(least, took.count());
+    }
+    INFO("the least of three took " << least << " s, of a limit of " << limit << " s");
+    CHECK(least < limit * 6);
     REQUIRE(found.size() == 1);
     CHECK(found[0].name == "TimeLimit");
     CHECK(found[0].module == "main.luau");
-    CHECK(took.count() < limit * 4);
 }
 
 TEST_CASE("a check that reaches a type function is refused, and none is run") {
