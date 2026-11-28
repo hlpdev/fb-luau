@@ -105,7 +105,7 @@ int64_t marked(watchdog_t& dog, int64_t now) {
 // and then reads the watches again, each in one order of every thread's, so one of them sees the
 // other's: a deadline is never missed.
 int64_t looked(watchdog_t& dog) {
-    const int64_t now = fbl::watch_ticks(steady_t::now());
+    const int64_t now = fbl::watch_ticks(fbl::budget_now());
     const int64_t soonest = marked(dog, now);
     dog.waiting_for.store(soonest);
     const int64_t then = std::min(soonest, marked(dog, now));
@@ -128,7 +128,7 @@ void watch_over(watchdog_t& dog) {
             continue;
         }
         // Relative, in 100 ns, at least one.
-        const int64_t now = fbl::watch_ticks(steady_t::now());
+        const int64_t now = fbl::watch_ticks(fbl::budget_now());
         LARGE_INTEGER due{};
         due.QuadPart = -std::max<int64_t>((then - now) / 100, 1);
         if (SetWaitableTimer(dog.waiter.timer, &due, 0, nullptr, nullptr, FALSE) == 0) {
@@ -156,6 +156,31 @@ void watch_over(watchdog_t& dog) {
 } // namespace
 
 namespace fbl {
+
+std::chrono::steady_clock::time_point budget_now() noexcept {
+#ifdef _WIN32
+    static const int64_t frequency = [] {
+        LARGE_INTEGER counts{};
+        QueryPerformanceFrequency(&counts);
+        return counts.QuadPart;
+    }();
+    LARGE_INTEGER counter{};
+    QueryPerformanceCounter(&counter);
+    constexpr int64_t billion = 1000000000;
+    int64_t nanoseconds = 0;
+    if (frequency == 10000000) {
+        nanoseconds = counter.QuadPart * 100;
+    } else {
+        nanoseconds = ((counter.QuadPart / frequency) * billion) +
+                      ((counter.QuadPart % frequency) * billion / frequency);
+    }
+    return std::chrono::steady_clock::time_point(
+        std::chrono::duration_cast<std::chrono::steady_clock::duration>(
+            std::chrono::nanoseconds(nanoseconds)));
+#else
+    return std::chrono::steady_clock::now();
+#endif
+}
 
 int64_t watch_ticks(std::chrono::steady_clock::time_point deadline) noexcept {
     if (deadline == std::chrono::steady_clock::time_point::max()) {

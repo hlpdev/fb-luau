@@ -5445,8 +5445,8 @@ Extend LuauFunction
     @PanicsAtCaller
     Public Method Call<R: LuauType>(): R Throws LuauError
         Local slots = Try Opened()
-        Defer Owner.Closed(slots.Frame)
-        Try Owner.Check(fbl_call_function(Owner.Handle, slots.Frame, 0, 1))
+        Defer slots.Owner.Closed(slots.Frame)
+        Try slots.Owner.Check(fbl_call_function(slots.Owner.Handle, slots.Frame, 0, 1))
         Return Try R.FromLuau(slots, 0)
     End Method
 
@@ -5458,8 +5458,8 @@ Extend LuauFunction
     @PanicsAtCaller
     Public Method Invoke() Throws LuauError
         Local slots = Try Opened()
-        Defer Owner.Closed(slots.Frame)
-        Try Owner.Check(fbl_call_function(Owner.Handle, slots.Frame, 0, 0))
+        Defer slots.Owner.Closed(slots.Frame)
+        Try slots.Owner.Check(fbl_call_function(slots.Owner.Handle, slots.Frame, 0, 0))
     End Method
 
     /// Calls it with no arguments, and gives its first 2 results, each as its type.
@@ -5473,8 +5473,8 @@ Extend LuauFunction
         Where R1: LuauType
         Where R2: LuauType
         Local slots = Try Opened()
-        Defer Owner.Closed(slots.Frame)
-        Try Owner.Check(fbl_call_function(Owner.Handle, slots.Frame, 0, 2))
+        Defer slots.Owner.Closed(slots.Frame)
+        Try slots.Owner.Check(fbl_call_function(slots.Owner.Handle, slots.Frame, 0, 2))
         Return (Try R1.FromLuau(slots, 0), Try R2.FromLuau(slots, 1))
     End Method
 
@@ -5490,8 +5490,8 @@ Extend LuauFunction
         Where R2: LuauType
         Where R3: LuauType
         Local slots = Try Opened()
-        Defer Owner.Closed(slots.Frame)
-        Try Owner.Check(fbl_call_function(Owner.Handle, slots.Frame, 0, 3))
+        Defer slots.Owner.Closed(slots.Frame)
+        Try slots.Owner.Check(fbl_call_function(slots.Owner.Handle, slots.Frame, 0, 3))
         Return (Try R1.FromLuau(slots, 0), Try R2.FromLuau(slots, 1), Try R3.FromLuau(slots, 2))
     End Method
 
@@ -5503,8 +5503,8 @@ Extend LuauFunction
     @PanicsAtCaller
     Public Method CallAll(): LuauValue[] Throws LuauError
         Local slots = Try Opened()
-        Defer Owner.Closed(slots.Frame)
-        Try Owner.Check(fbl_call_function(Owner.Handle, slots.Frame, 0, -1))
+        Defer slots.Owner.Closed(slots.Frame)
+        Try slots.Owner.Check(fbl_call_function(slots.Owner.Handle, slots.Frame, 0, -1))
         Local results: LuauValue[] = []
         For index = 0 Until slots.Count()
             results.Add(Try LuauValue.FromLuau(slots, index))
@@ -5542,9 +5542,9 @@ Extend LuauFunction
         Where R: LuauType
         Where A1: LuauType
         Local slots = Try Opened()
-        Defer Owner.Closed(slots.Frame)
+        Defer slots.Owner.Closed(slots.Frame)
         Try A1.ToLuau(slots, a1)
-        Try Owner.Check(fbl_call_function(Owner.Handle, slots.Frame, 0, 1))
+        Try slots.Owner.Check(fbl_call_function(slots.Owner.Handle, slots.Frame, 0, 1))
         Return Try R.FromLuau(slots, 0)
     End Method
 
@@ -5556,9 +5556,9 @@ Extend LuauFunction
     @PanicsAtCaller
     Public Method Invoke<A1: LuauType>(a1: A1) Throws LuauError
         Local slots = Try Opened()
-        Defer Owner.Closed(slots.Frame)
+        Defer slots.Owner.Closed(slots.Frame)
         Try A1.ToLuau(slots, a1)
-        Try Owner.Check(fbl_call_function(Owner.Handle, slots.Frame, 0, 0))
+        Try slots.Owner.Check(fbl_call_function(slots.Owner.Handle, slots.Frame, 0, 0))
     End Method
 
     /// Calls it with one argument, and gives its first 2 results, each as its type.
@@ -5573,9 +5573,9 @@ Extend LuauFunction
         Where R2: LuauType
         Where A1: LuauType
         Local slots = Try Opened()
-        Defer Owner.Closed(slots.Frame)
+        Defer slots.Owner.Closed(slots.Frame)
         Try A1.ToLuau(slots, a1)
-        Try Owner.Check(fbl_call_function(Owner.Handle, slots.Frame, 0, 2))
+        Try slots.Owner.Check(fbl_call_function(slots.Owner.Handle, slots.Frame, 0, 2))
         Return (Try R1.FromLuau(slots, 0), Try R2.FromLuau(slots, 1))
     End Method
 
@@ -5592,9 +5592,9 @@ Extend LuauFunction
         Where R3: LuauType
         Where A1: LuauType
         Local slots = Try Opened()
-        Defer Owner.Closed(slots.Frame)
+        Defer slots.Owner.Closed(slots.Frame)
         Try A1.ToLuau(slots, a1)
-        Try Owner.Check(fbl_call_function(Owner.Handle, slots.Frame, 0, 3))
+        Try slots.Owner.Check(fbl_call_function(slots.Owner.Handle, slots.Frame, 0, 3))
         Return (Try R1.FromLuau(slots, 0), Try R2.FromLuau(slots, 1), Try R3.FromLuau(slots, 2))
     End Method
 
@@ -5606,9 +5606,9 @@ Extend LuauFunction
     @PanicsAtCaller
     Public Method CallAll<A1: LuauType>(a1: A1): LuauValue[] Throws LuauError
         Local slots = Try Opened()
-        Defer Owner.Closed(slots.Frame)
+        Defer slots.Owner.Closed(slots.Frame)
         Try A1.ToLuau(slots, a1)
-        Try Owner.Check(fbl_call_function(Owner.Handle, slots.Frame, 0, -1))
+        Try slots.Owner.Check(fbl_call_function(slots.Owner.Handle, slots.Frame, 0, -1))
         Local results: LuauValue[] = []
         For index = 0 Until slots.Count()
             results.Add(Try LuauValue.FromLuau(slots, index))
@@ -5649,10 +5649,10 @@ Extend LuauFunction
         Where A1: LuauType
         Where A2: LuauType
         Local slots = Try Opened()
-        Defer Owner.Closed(slots.Frame)
+        Defer slots.Owner.Closed(slots.Frame)
         Try A1.ToLuau(slots, a1)
         Try A2.ToLuau(slots, a2)
-        Try Owner.Check(fbl_call_function(Owner.Handle, slots.Frame, 0, 1))
+        Try slots.Owner.Check(fbl_call_function(slots.Owner.Handle, slots.Frame, 0, 1))
         Return Try R.FromLuau(slots, 0)
     End Method
 
@@ -5666,10 +5666,10 @@ Extend LuauFunction
         Where A1: LuauType
         Where A2: LuauType
         Local slots = Try Opened()
-        Defer Owner.Closed(slots.Frame)
+        Defer slots.Owner.Closed(slots.Frame)
         Try A1.ToLuau(slots, a1)
         Try A2.ToLuau(slots, a2)
-        Try Owner.Check(fbl_call_function(Owner.Handle, slots.Frame, 0, 0))
+        Try slots.Owner.Check(fbl_call_function(slots.Owner.Handle, slots.Frame, 0, 0))
     End Method
 
     /// Calls it with 2 arguments, and gives its first 2 results, each as its type.
@@ -5685,10 +5685,10 @@ Extend LuauFunction
         Where A1: LuauType
         Where A2: LuauType
         Local slots = Try Opened()
-        Defer Owner.Closed(slots.Frame)
+        Defer slots.Owner.Closed(slots.Frame)
         Try A1.ToLuau(slots, a1)
         Try A2.ToLuau(slots, a2)
-        Try Owner.Check(fbl_call_function(Owner.Handle, slots.Frame, 0, 2))
+        Try slots.Owner.Check(fbl_call_function(slots.Owner.Handle, slots.Frame, 0, 2))
         Return (Try R1.FromLuau(slots, 0), Try R2.FromLuau(slots, 1))
     End Method
 
@@ -5706,10 +5706,10 @@ Extend LuauFunction
         Where A1: LuauType
         Where A2: LuauType
         Local slots = Try Opened()
-        Defer Owner.Closed(slots.Frame)
+        Defer slots.Owner.Closed(slots.Frame)
         Try A1.ToLuau(slots, a1)
         Try A2.ToLuau(slots, a2)
-        Try Owner.Check(fbl_call_function(Owner.Handle, slots.Frame, 0, 3))
+        Try slots.Owner.Check(fbl_call_function(slots.Owner.Handle, slots.Frame, 0, 3))
         Return (Try R1.FromLuau(slots, 0), Try R2.FromLuau(slots, 1), Try R3.FromLuau(slots, 2))
     End Method
 
@@ -5723,10 +5723,10 @@ Extend LuauFunction
         Where A1: LuauType
         Where A2: LuauType
         Local slots = Try Opened()
-        Defer Owner.Closed(slots.Frame)
+        Defer slots.Owner.Closed(slots.Frame)
         Try A1.ToLuau(slots, a1)
         Try A2.ToLuau(slots, a2)
-        Try Owner.Check(fbl_call_function(Owner.Handle, slots.Frame, 0, -1))
+        Try slots.Owner.Check(fbl_call_function(slots.Owner.Handle, slots.Frame, 0, -1))
         Local results: LuauValue[] = []
         For index = 0 Until slots.Count()
             results.Add(Try LuauValue.FromLuau(slots, index))
@@ -5771,11 +5771,11 @@ Extend LuauFunction
         Where A2: LuauType
         Where A3: LuauType
         Local slots = Try Opened()
-        Defer Owner.Closed(slots.Frame)
+        Defer slots.Owner.Closed(slots.Frame)
         Try A1.ToLuau(slots, a1)
         Try A2.ToLuau(slots, a2)
         Try A3.ToLuau(slots, a3)
-        Try Owner.Check(fbl_call_function(Owner.Handle, slots.Frame, 0, 1))
+        Try slots.Owner.Check(fbl_call_function(slots.Owner.Handle, slots.Frame, 0, 1))
         Return Try R.FromLuau(slots, 0)
     End Method
 
@@ -5790,11 +5790,11 @@ Extend LuauFunction
         Where A2: LuauType
         Where A3: LuauType
         Local slots = Try Opened()
-        Defer Owner.Closed(slots.Frame)
+        Defer slots.Owner.Closed(slots.Frame)
         Try A1.ToLuau(slots, a1)
         Try A2.ToLuau(slots, a2)
         Try A3.ToLuau(slots, a3)
-        Try Owner.Check(fbl_call_function(Owner.Handle, slots.Frame, 0, 0))
+        Try slots.Owner.Check(fbl_call_function(slots.Owner.Handle, slots.Frame, 0, 0))
     End Method
 
     /// Calls it with 3 arguments, and gives its first 2 results, each as its type.
@@ -5811,11 +5811,11 @@ Extend LuauFunction
         Where A2: LuauType
         Where A3: LuauType
         Local slots = Try Opened()
-        Defer Owner.Closed(slots.Frame)
+        Defer slots.Owner.Closed(slots.Frame)
         Try A1.ToLuau(slots, a1)
         Try A2.ToLuau(slots, a2)
         Try A3.ToLuau(slots, a3)
-        Try Owner.Check(fbl_call_function(Owner.Handle, slots.Frame, 0, 2))
+        Try slots.Owner.Check(fbl_call_function(slots.Owner.Handle, slots.Frame, 0, 2))
         Return (Try R1.FromLuau(slots, 0), Try R2.FromLuau(slots, 1))
     End Method
 
@@ -5835,11 +5835,11 @@ Extend LuauFunction
         Where A2: LuauType
         Where A3: LuauType
         Local slots = Try Opened()
-        Defer Owner.Closed(slots.Frame)
+        Defer slots.Owner.Closed(slots.Frame)
         Try A1.ToLuau(slots, a1)
         Try A2.ToLuau(slots, a2)
         Try A3.ToLuau(slots, a3)
-        Try Owner.Check(fbl_call_function(Owner.Handle, slots.Frame, 0, 3))
+        Try slots.Owner.Check(fbl_call_function(slots.Owner.Handle, slots.Frame, 0, 3))
         Return (Try R1.FromLuau(slots, 0), Try R2.FromLuau(slots, 1), Try R3.FromLuau(slots, 2))
     End Method
 
@@ -5854,11 +5854,11 @@ Extend LuauFunction
         Where A2: LuauType
         Where A3: LuauType
         Local slots = Try Opened()
-        Defer Owner.Closed(slots.Frame)
+        Defer slots.Owner.Closed(slots.Frame)
         Try A1.ToLuau(slots, a1)
         Try A2.ToLuau(slots, a2)
         Try A3.ToLuau(slots, a3)
-        Try Owner.Check(fbl_call_function(Owner.Handle, slots.Frame, 0, -1))
+        Try slots.Owner.Check(fbl_call_function(slots.Owner.Handle, slots.Frame, 0, -1))
         Local results: LuauValue[] = []
         For index = 0 Until slots.Count()
             results.Add(Try LuauValue.FromLuau(slots, index))
@@ -5906,12 +5906,12 @@ Extend LuauFunction
         Where A3: LuauType
         Where A4: LuauType
         Local slots = Try Opened()
-        Defer Owner.Closed(slots.Frame)
+        Defer slots.Owner.Closed(slots.Frame)
         Try A1.ToLuau(slots, a1)
         Try A2.ToLuau(slots, a2)
         Try A3.ToLuau(slots, a3)
         Try A4.ToLuau(slots, a4)
-        Try Owner.Check(fbl_call_function(Owner.Handle, slots.Frame, 0, 1))
+        Try slots.Owner.Check(fbl_call_function(slots.Owner.Handle, slots.Frame, 0, 1))
         Return Try R.FromLuau(slots, 0)
     End Method
 
@@ -5927,12 +5927,12 @@ Extend LuauFunction
         Where A3: LuauType
         Where A4: LuauType
         Local slots = Try Opened()
-        Defer Owner.Closed(slots.Frame)
+        Defer slots.Owner.Closed(slots.Frame)
         Try A1.ToLuau(slots, a1)
         Try A2.ToLuau(slots, a2)
         Try A3.ToLuau(slots, a3)
         Try A4.ToLuau(slots, a4)
-        Try Owner.Check(fbl_call_function(Owner.Handle, slots.Frame, 0, 0))
+        Try slots.Owner.Check(fbl_call_function(slots.Owner.Handle, slots.Frame, 0, 0))
     End Method
 
     /// Calls it with 4 arguments, and gives its first 2 results, each as its type.
@@ -5951,12 +5951,12 @@ Extend LuauFunction
         Where A3: LuauType
         Where A4: LuauType
         Local slots = Try Opened()
-        Defer Owner.Closed(slots.Frame)
+        Defer slots.Owner.Closed(slots.Frame)
         Try A1.ToLuau(slots, a1)
         Try A2.ToLuau(slots, a2)
         Try A3.ToLuau(slots, a3)
         Try A4.ToLuau(slots, a4)
-        Try Owner.Check(fbl_call_function(Owner.Handle, slots.Frame, 0, 2))
+        Try slots.Owner.Check(fbl_call_function(slots.Owner.Handle, slots.Frame, 0, 2))
         Return (Try R1.FromLuau(slots, 0), Try R2.FromLuau(slots, 1))
     End Method
 
@@ -5977,12 +5977,12 @@ Extend LuauFunction
         Where A3: LuauType
         Where A4: LuauType
         Local slots = Try Opened()
-        Defer Owner.Closed(slots.Frame)
+        Defer slots.Owner.Closed(slots.Frame)
         Try A1.ToLuau(slots, a1)
         Try A2.ToLuau(slots, a2)
         Try A3.ToLuau(slots, a3)
         Try A4.ToLuau(slots, a4)
-        Try Owner.Check(fbl_call_function(Owner.Handle, slots.Frame, 0, 3))
+        Try slots.Owner.Check(fbl_call_function(slots.Owner.Handle, slots.Frame, 0, 3))
         Return (Try R1.FromLuau(slots, 0), Try R2.FromLuau(slots, 1), Try R3.FromLuau(slots, 2))
     End Method
 
@@ -5999,12 +5999,12 @@ Extend LuauFunction
         Where A3: LuauType
         Where A4: LuauType
         Local slots = Try Opened()
-        Defer Owner.Closed(slots.Frame)
+        Defer slots.Owner.Closed(slots.Frame)
         Try A1.ToLuau(slots, a1)
         Try A2.ToLuau(slots, a2)
         Try A3.ToLuau(slots, a3)
         Try A4.ToLuau(slots, a4)
-        Try Owner.Check(fbl_call_function(Owner.Handle, slots.Frame, 0, -1))
+        Try slots.Owner.Check(fbl_call_function(slots.Owner.Handle, slots.Frame, 0, -1))
         Local results: LuauValue[] = []
         For index = 0 Until slots.Count()
             results.Add(Try LuauValue.FromLuau(slots, index))
@@ -6056,13 +6056,13 @@ Extend LuauFunction
         Where A4: LuauType
         Where A5: LuauType
         Local slots = Try Opened()
-        Defer Owner.Closed(slots.Frame)
+        Defer slots.Owner.Closed(slots.Frame)
         Try A1.ToLuau(slots, a1)
         Try A2.ToLuau(slots, a2)
         Try A3.ToLuau(slots, a3)
         Try A4.ToLuau(slots, a4)
         Try A5.ToLuau(slots, a5)
-        Try Owner.Check(fbl_call_function(Owner.Handle, slots.Frame, 0, 1))
+        Try slots.Owner.Check(fbl_call_function(slots.Owner.Handle, slots.Frame, 0, 1))
         Return Try R.FromLuau(slots, 0)
     End Method
 
@@ -6080,13 +6080,13 @@ Extend LuauFunction
         Where A4: LuauType
         Where A5: LuauType
         Local slots = Try Opened()
-        Defer Owner.Closed(slots.Frame)
+        Defer slots.Owner.Closed(slots.Frame)
         Try A1.ToLuau(slots, a1)
         Try A2.ToLuau(slots, a2)
         Try A3.ToLuau(slots, a3)
         Try A4.ToLuau(slots, a4)
         Try A5.ToLuau(slots, a5)
-        Try Owner.Check(fbl_call_function(Owner.Handle, slots.Frame, 0, 0))
+        Try slots.Owner.Check(fbl_call_function(slots.Owner.Handle, slots.Frame, 0, 0))
     End Method
 
     /// Calls it with 5 arguments, and gives its first 2 results, each as its type.
@@ -6106,13 +6106,13 @@ Extend LuauFunction
         Where A4: LuauType
         Where A5: LuauType
         Local slots = Try Opened()
-        Defer Owner.Closed(slots.Frame)
+        Defer slots.Owner.Closed(slots.Frame)
         Try A1.ToLuau(slots, a1)
         Try A2.ToLuau(slots, a2)
         Try A3.ToLuau(slots, a3)
         Try A4.ToLuau(slots, a4)
         Try A5.ToLuau(slots, a5)
-        Try Owner.Check(fbl_call_function(Owner.Handle, slots.Frame, 0, 2))
+        Try slots.Owner.Check(fbl_call_function(slots.Owner.Handle, slots.Frame, 0, 2))
         Return (Try R1.FromLuau(slots, 0), Try R2.FromLuau(slots, 1))
     End Method
 
@@ -6134,13 +6134,13 @@ Extend LuauFunction
         Where A4: LuauType
         Where A5: LuauType
         Local slots = Try Opened()
-        Defer Owner.Closed(slots.Frame)
+        Defer slots.Owner.Closed(slots.Frame)
         Try A1.ToLuau(slots, a1)
         Try A2.ToLuau(slots, a2)
         Try A3.ToLuau(slots, a3)
         Try A4.ToLuau(slots, a4)
         Try A5.ToLuau(slots, a5)
-        Try Owner.Check(fbl_call_function(Owner.Handle, slots.Frame, 0, 3))
+        Try slots.Owner.Check(fbl_call_function(slots.Owner.Handle, slots.Frame, 0, 3))
         Return (Try R1.FromLuau(slots, 0), Try R2.FromLuau(slots, 1), Try R3.FromLuau(slots, 2))
     End Method
 
@@ -6158,13 +6158,13 @@ Extend LuauFunction
         Where A4: LuauType
         Where A5: LuauType
         Local slots = Try Opened()
-        Defer Owner.Closed(slots.Frame)
+        Defer slots.Owner.Closed(slots.Frame)
         Try A1.ToLuau(slots, a1)
         Try A2.ToLuau(slots, a2)
         Try A3.ToLuau(slots, a3)
         Try A4.ToLuau(slots, a4)
         Try A5.ToLuau(slots, a5)
-        Try Owner.Check(fbl_call_function(Owner.Handle, slots.Frame, 0, -1))
+        Try slots.Owner.Check(fbl_call_function(slots.Owner.Handle, slots.Frame, 0, -1))
         Local results: LuauValue[] = []
         For index = 0 Until slots.Count()
             results.Add(Try LuauValue.FromLuau(slots, index))
@@ -6219,14 +6219,14 @@ Extend LuauFunction
         Where A5: LuauType
         Where A6: LuauType
         Local slots = Try Opened()
-        Defer Owner.Closed(slots.Frame)
+        Defer slots.Owner.Closed(slots.Frame)
         Try A1.ToLuau(slots, a1)
         Try A2.ToLuau(slots, a2)
         Try A3.ToLuau(slots, a3)
         Try A4.ToLuau(slots, a4)
         Try A5.ToLuau(slots, a5)
         Try A6.ToLuau(slots, a6)
-        Try Owner.Check(fbl_call_function(Owner.Handle, slots.Frame, 0, 1))
+        Try slots.Owner.Check(fbl_call_function(slots.Owner.Handle, slots.Frame, 0, 1))
         Return Try R.FromLuau(slots, 0)
     End Method
 
@@ -6245,14 +6245,14 @@ Extend LuauFunction
         Where A5: LuauType
         Where A6: LuauType
         Local slots = Try Opened()
-        Defer Owner.Closed(slots.Frame)
+        Defer slots.Owner.Closed(slots.Frame)
         Try A1.ToLuau(slots, a1)
         Try A2.ToLuau(slots, a2)
         Try A3.ToLuau(slots, a3)
         Try A4.ToLuau(slots, a4)
         Try A5.ToLuau(slots, a5)
         Try A6.ToLuau(slots, a6)
-        Try Owner.Check(fbl_call_function(Owner.Handle, slots.Frame, 0, 0))
+        Try slots.Owner.Check(fbl_call_function(slots.Owner.Handle, slots.Frame, 0, 0))
     End Method
 
     /// Calls it with 6 arguments, and gives its first 2 results, each as its type.
@@ -6273,14 +6273,14 @@ Extend LuauFunction
         Where A5: LuauType
         Where A6: LuauType
         Local slots = Try Opened()
-        Defer Owner.Closed(slots.Frame)
+        Defer slots.Owner.Closed(slots.Frame)
         Try A1.ToLuau(slots, a1)
         Try A2.ToLuau(slots, a2)
         Try A3.ToLuau(slots, a3)
         Try A4.ToLuau(slots, a4)
         Try A5.ToLuau(slots, a5)
         Try A6.ToLuau(slots, a6)
-        Try Owner.Check(fbl_call_function(Owner.Handle, slots.Frame, 0, 2))
+        Try slots.Owner.Check(fbl_call_function(slots.Owner.Handle, slots.Frame, 0, 2))
         Return (Try R1.FromLuau(slots, 0), Try R2.FromLuau(slots, 1))
     End Method
 
@@ -6303,14 +6303,14 @@ Extend LuauFunction
         Where A5: LuauType
         Where A6: LuauType
         Local slots = Try Opened()
-        Defer Owner.Closed(slots.Frame)
+        Defer slots.Owner.Closed(slots.Frame)
         Try A1.ToLuau(slots, a1)
         Try A2.ToLuau(slots, a2)
         Try A3.ToLuau(slots, a3)
         Try A4.ToLuau(slots, a4)
         Try A5.ToLuau(slots, a5)
         Try A6.ToLuau(slots, a6)
-        Try Owner.Check(fbl_call_function(Owner.Handle, slots.Frame, 0, 3))
+        Try slots.Owner.Check(fbl_call_function(slots.Owner.Handle, slots.Frame, 0, 3))
         Return (Try R1.FromLuau(slots, 0), Try R2.FromLuau(slots, 1), Try R3.FromLuau(slots, 2))
     End Method
 
@@ -6329,14 +6329,14 @@ Extend LuauFunction
         Where A5: LuauType
         Where A6: LuauType
         Local slots = Try Opened()
-        Defer Owner.Closed(slots.Frame)
+        Defer slots.Owner.Closed(slots.Frame)
         Try A1.ToLuau(slots, a1)
         Try A2.ToLuau(slots, a2)
         Try A3.ToLuau(slots, a3)
         Try A4.ToLuau(slots, a4)
         Try A5.ToLuau(slots, a5)
         Try A6.ToLuau(slots, a6)
-        Try Owner.Check(fbl_call_function(Owner.Handle, slots.Frame, 0, -1))
+        Try slots.Owner.Check(fbl_call_function(slots.Owner.Handle, slots.Frame, 0, -1))
         Local results: LuauValue[] = []
         For index = 0 Until slots.Count()
             results.Add(Try LuauValue.FromLuau(slots, index))
@@ -6396,7 +6396,7 @@ Extend LuauFunction
         Where A6: LuauType
         Where A7: LuauType
         Local slots = Try Opened()
-        Defer Owner.Closed(slots.Frame)
+        Defer slots.Owner.Closed(slots.Frame)
         Try A1.ToLuau(slots, a1)
         Try A2.ToLuau(slots, a2)
         Try A3.ToLuau(slots, a3)
@@ -6404,7 +6404,7 @@ Extend LuauFunction
         Try A5.ToLuau(slots, a5)
         Try A6.ToLuau(slots, a6)
         Try A7.ToLuau(slots, a7)
-        Try Owner.Check(fbl_call_function(Owner.Handle, slots.Frame, 0, 1))
+        Try slots.Owner.Check(fbl_call_function(slots.Owner.Handle, slots.Frame, 0, 1))
         Return Try R.FromLuau(slots, 0)
     End Method
 
@@ -6424,7 +6424,7 @@ Extend LuauFunction
         Where A6: LuauType
         Where A7: LuauType
         Local slots = Try Opened()
-        Defer Owner.Closed(slots.Frame)
+        Defer slots.Owner.Closed(slots.Frame)
         Try A1.ToLuau(slots, a1)
         Try A2.ToLuau(slots, a2)
         Try A3.ToLuau(slots, a3)
@@ -6432,7 +6432,7 @@ Extend LuauFunction
         Try A5.ToLuau(slots, a5)
         Try A6.ToLuau(slots, a6)
         Try A7.ToLuau(slots, a7)
-        Try Owner.Check(fbl_call_function(Owner.Handle, slots.Frame, 0, 0))
+        Try slots.Owner.Check(fbl_call_function(slots.Owner.Handle, slots.Frame, 0, 0))
     End Method
 
     /// Calls it with 7 arguments, and gives its first 2 results, each as its type.
@@ -6455,7 +6455,7 @@ Extend LuauFunction
         Where A6: LuauType
         Where A7: LuauType
         Local slots = Try Opened()
-        Defer Owner.Closed(slots.Frame)
+        Defer slots.Owner.Closed(slots.Frame)
         Try A1.ToLuau(slots, a1)
         Try A2.ToLuau(slots, a2)
         Try A3.ToLuau(slots, a3)
@@ -6463,7 +6463,7 @@ Extend LuauFunction
         Try A5.ToLuau(slots, a5)
         Try A6.ToLuau(slots, a6)
         Try A7.ToLuau(slots, a7)
-        Try Owner.Check(fbl_call_function(Owner.Handle, slots.Frame, 0, 2))
+        Try slots.Owner.Check(fbl_call_function(slots.Owner.Handle, slots.Frame, 0, 2))
         Return (Try R1.FromLuau(slots, 0), Try R2.FromLuau(slots, 1))
     End Method
 
@@ -6489,7 +6489,7 @@ Extend LuauFunction
         Where A6: LuauType
         Where A7: LuauType
         Local slots = Try Opened()
-        Defer Owner.Closed(slots.Frame)
+        Defer slots.Owner.Closed(slots.Frame)
         Try A1.ToLuau(slots, a1)
         Try A2.ToLuau(slots, a2)
         Try A3.ToLuau(slots, a3)
@@ -6497,7 +6497,7 @@ Extend LuauFunction
         Try A5.ToLuau(slots, a5)
         Try A6.ToLuau(slots, a6)
         Try A7.ToLuau(slots, a7)
-        Try Owner.Check(fbl_call_function(Owner.Handle, slots.Frame, 0, 3))
+        Try slots.Owner.Check(fbl_call_function(slots.Owner.Handle, slots.Frame, 0, 3))
         Return (Try R1.FromLuau(slots, 0), Try R2.FromLuau(slots, 1), Try R3.FromLuau(slots, 2))
     End Method
 
@@ -6517,7 +6517,7 @@ Extend LuauFunction
         Where A6: LuauType
         Where A7: LuauType
         Local slots = Try Opened()
-        Defer Owner.Closed(slots.Frame)
+        Defer slots.Owner.Closed(slots.Frame)
         Try A1.ToLuau(slots, a1)
         Try A2.ToLuau(slots, a2)
         Try A3.ToLuau(slots, a3)
@@ -6525,7 +6525,7 @@ Extend LuauFunction
         Try A5.ToLuau(slots, a5)
         Try A6.ToLuau(slots, a6)
         Try A7.ToLuau(slots, a7)
-        Try Owner.Check(fbl_call_function(Owner.Handle, slots.Frame, 0, -1))
+        Try slots.Owner.Check(fbl_call_function(slots.Owner.Handle, slots.Frame, 0, -1))
         Local results: LuauValue[] = []
         For index = 0 Until slots.Count()
             results.Add(Try LuauValue.FromLuau(slots, index))
@@ -6589,7 +6589,7 @@ Extend LuauFunction
         Where A7: LuauType
         Where A8: LuauType
         Local slots = Try Opened()
-        Defer Owner.Closed(slots.Frame)
+        Defer slots.Owner.Closed(slots.Frame)
         Try A1.ToLuau(slots, a1)
         Try A2.ToLuau(slots, a2)
         Try A3.ToLuau(slots, a3)
@@ -6598,7 +6598,7 @@ Extend LuauFunction
         Try A6.ToLuau(slots, a6)
         Try A7.ToLuau(slots, a7)
         Try A8.ToLuau(slots, a8)
-        Try Owner.Check(fbl_call_function(Owner.Handle, slots.Frame, 0, 1))
+        Try slots.Owner.Check(fbl_call_function(slots.Owner.Handle, slots.Frame, 0, 1))
         Return Try R.FromLuau(slots, 0)
     End Method
 
@@ -6619,7 +6619,7 @@ Extend LuauFunction
         Where A7: LuauType
         Where A8: LuauType
         Local slots = Try Opened()
-        Defer Owner.Closed(slots.Frame)
+        Defer slots.Owner.Closed(slots.Frame)
         Try A1.ToLuau(slots, a1)
         Try A2.ToLuau(slots, a2)
         Try A3.ToLuau(slots, a3)
@@ -6628,7 +6628,7 @@ Extend LuauFunction
         Try A6.ToLuau(slots, a6)
         Try A7.ToLuau(slots, a7)
         Try A8.ToLuau(slots, a8)
-        Try Owner.Check(fbl_call_function(Owner.Handle, slots.Frame, 0, 0))
+        Try slots.Owner.Check(fbl_call_function(slots.Owner.Handle, slots.Frame, 0, 0))
     End Method
 
     /// Calls it with 8 arguments, and gives its first 2 results, each as its type.
@@ -6652,7 +6652,7 @@ Extend LuauFunction
         Where A7: LuauType
         Where A8: LuauType
         Local slots = Try Opened()
-        Defer Owner.Closed(slots.Frame)
+        Defer slots.Owner.Closed(slots.Frame)
         Try A1.ToLuau(slots, a1)
         Try A2.ToLuau(slots, a2)
         Try A3.ToLuau(slots, a3)
@@ -6661,7 +6661,7 @@ Extend LuauFunction
         Try A6.ToLuau(slots, a6)
         Try A7.ToLuau(slots, a7)
         Try A8.ToLuau(slots, a8)
-        Try Owner.Check(fbl_call_function(Owner.Handle, slots.Frame, 0, 2))
+        Try slots.Owner.Check(fbl_call_function(slots.Owner.Handle, slots.Frame, 0, 2))
         Return (Try R1.FromLuau(slots, 0), Try R2.FromLuau(slots, 1))
     End Method
 
@@ -6688,7 +6688,7 @@ Extend LuauFunction
         Where A7: LuauType
         Where A8: LuauType
         Local slots = Try Opened()
-        Defer Owner.Closed(slots.Frame)
+        Defer slots.Owner.Closed(slots.Frame)
         Try A1.ToLuau(slots, a1)
         Try A2.ToLuau(slots, a2)
         Try A3.ToLuau(slots, a3)
@@ -6697,7 +6697,7 @@ Extend LuauFunction
         Try A6.ToLuau(slots, a6)
         Try A7.ToLuau(slots, a7)
         Try A8.ToLuau(slots, a8)
-        Try Owner.Check(fbl_call_function(Owner.Handle, slots.Frame, 0, 3))
+        Try slots.Owner.Check(fbl_call_function(slots.Owner.Handle, slots.Frame, 0, 3))
         Return (Try R1.FromLuau(slots, 0), Try R2.FromLuau(slots, 1), Try R3.FromLuau(slots, 2))
     End Method
 
@@ -6719,7 +6719,7 @@ Extend LuauFunction
         Where A7: LuauType
         Where A8: LuauType
         Local slots = Try Opened()
-        Defer Owner.Closed(slots.Frame)
+        Defer slots.Owner.Closed(slots.Frame)
         Try A1.ToLuau(slots, a1)
         Try A2.ToLuau(slots, a2)
         Try A3.ToLuau(slots, a3)
@@ -6728,7 +6728,7 @@ Extend LuauFunction
         Try A6.ToLuau(slots, a6)
         Try A7.ToLuau(slots, a7)
         Try A8.ToLuau(slots, a8)
-        Try Owner.Check(fbl_call_function(Owner.Handle, slots.Frame, 0, -1))
+        Try slots.Owner.Check(fbl_call_function(slots.Owner.Handle, slots.Frame, 0, -1))
         Local results: LuauValue[] = []
         For index = 0 Until slots.Count()
             results.Add(Try LuauValue.FromLuau(slots, index))

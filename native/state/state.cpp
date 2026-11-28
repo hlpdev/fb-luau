@@ -345,7 +345,7 @@ namespace fbl {
 void check_deadline(lua_State* stack) {
     auto* state = static_cast<fbl::state_t*>(lua_callbacks(stack)->userdata);
     if (state == nullptr || state->deadline == std::chrono::steady_clock::time_point{} ||
-        std::chrono::steady_clock::now() < state->deadline) {
+        budget_now() < state->deadline) {
         return;
     }
     state->timed_out = true;
@@ -563,7 +563,7 @@ entered_t::entered_t(state_t& state) noexcept : m_state(state), m_outermost(stat
         // NOLINTNEXTLINE(cppcoreguidelines-pro-type-reinterpret-cast): the stack's place, as a
         // number.
         const auto base = reinterpret_cast<uintptr_t>(__builtin_frame_address(0));
-        uintptr_t floor = fbl::stack_floor(native_stack_reserve);
+        uintptr_t floor = m_state.thread_floor;
         if (floor == 0 || floor >= base) {
             floor = base > most_native_stack ? base - most_native_stack : 1;
         }
@@ -586,7 +586,7 @@ void arm_deadline(state_t& state) noexcept {
     if (state.time_budget.count() <= 0) {
         return;
     }
-    const auto now = std::chrono::steady_clock::now();
+    const auto now = budget_now();
     const auto left = std::chrono::steady_clock::time_point::max() - now;
     const auto budget = std::chrono::duration_cast<std::chrono::steady_clock::duration>(
         std::min(state.time_budget, std::chrono::duration_cast<std::chrono::microseconds>(left)));
@@ -875,6 +875,7 @@ uint64_t fbl_state_new(const fbl_state_options_t* options, int32_t* status) try 
             return 0;
         }
         state->owner = std::this_thread::get_id();
+        state->thread_floor = fbl::stack_floor(fbl::native_stack_reserve);
         state->memory_limit = options->memory_limit;
         state->time_budget = std::chrono::microseconds(options->time_budget);
         state->libraries = static_cast<uint32_t>(options->libraries);
@@ -1057,7 +1058,7 @@ int32_t fbl_state_turn(uint64_t state, int32_t what) try {
         return found->depth != 0 ? 1 : 0;
     case 2:
         return found->turn_open && found->deadline != std::chrono::steady_clock::time_point{} &&
-                       std::chrono::steady_clock::now() >= found->deadline
+                       fbl::budget_now() >= found->deadline
                    ? 1
                    : 0;
     default:

@@ -190,9 +190,10 @@ def function_methods(count):
     lines = []
 
     def call(results, kinds):
-        body = ["        Local slots = Try Opened()", "        Defer Owner.Closed(slots.Frame)"]
+        # The slots hold the State: its handle's taken once, not a weak one each time.
+        body = ["        Local slots = Try Opened()", "        Defer slots.Owner.Closed(slots.Frame)"]
         body += pushes(count)
-        body.append(f"        Try Owner.Check(fbl_call_function(Owner.Handle, slots.Frame, 0, {results}))")
+        body.append(f"        Try slots.Owner.Check(fbl_call_function(slots.Owner.Handle, slots.Frame, 0, {results}))")
         return body
 
     # Call<R>.

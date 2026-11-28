@@ -21,6 +21,11 @@ struct watch_t {
     std::atomic<int64_t> expired{ INT64_MIN };
 };
 
+// The steady clock's now, as the time budget reads it: on Windows, QueryPerformanceCounter's, with
+// no division at its usual 10 MHz, as steady_clock's through winpthreads takes 22 ns on a PC where
+// this takes 15; elsewhere steady_clock's.
+std::chrono::steady_clock::time_point budget_now() noexcept;
+
 // A deadline's nanoseconds of the steady clock, as a watch keeps it; the clock's last time point
 // is none, a deadline that never comes.
 int64_t watch_ticks(std::chrono::steady_clock::time_point deadline) noexcept;

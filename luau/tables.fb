@@ -78,8 +78,8 @@ Public Class LuauTable Implements LuauType
         Where T: LuauType
         Where K: LuauType
         Local slots = Try Pushed(key)
-        Defer Owner.Closed(slots.Frame)
-        Try Owner.Check(fbl_table_get(Owner.Handle, slots.Frame, 0, 1))
+        Defer slots.Owner.Closed(slots.Frame)
+        Try slots.Owner.Check(fbl_table_get(slots.Owner.Handle, slots.Frame, 0, 1))
         Return Try T.FromLuau(slots, 2)
     End Method
 
@@ -93,8 +93,8 @@ Public Class LuauTable Implements LuauType
         Where T: LuauType
         Where K: LuauType
         Local slots = Try Pushed(key)
-        Defer Owner.Closed(slots.Frame)
-        Try Owner.Check(fbl_table_get(Owner.Handle, slots.Frame, 0, 1))
+        Defer slots.Owner.Closed(slots.Frame)
+        Try slots.Owner.Check(fbl_table_get(slots.Owner.Handle, slots.Frame, 0, 1))
         If slots.TypeAt(2) == FBL_TYPE_NIL Then Return Null
         Return Try T.FromLuau(slots, 2)
     End Method
@@ -103,8 +103,8 @@ Public Class LuauTable Implements LuauType
     @PanicsAtCaller
     Public Method Has<K: LuauType>(key: K): Bool Throws LuauError
         Local slots = Try Pushed(key)
-        Defer Owner.Closed(slots.Frame)
-        Try Owner.Check(fbl_table_get(Owner.Handle, slots.Frame, 0, 1))
+        Defer slots.Owner.Closed(slots.Frame)
+        Try slots.Owner.Check(fbl_table_get(slots.Owner.Handle, slots.Frame, 0, 1))
         Return slots.TypeAt(2) != FBL_TYPE_NIL
     End Method
 
@@ -118,9 +118,9 @@ Public Class LuauTable Implements LuauType
         Where K: LuauType
         Where V: LuauType
         Local slots = Try Pushed(key)
-        Defer Owner.Closed(slots.Frame)
+        Defer slots.Owner.Closed(slots.Frame)
         Try V.ToLuau(slots, value)
-        Try Owner.Check(fbl_table_set(Owner.Handle, slots.Frame, 0, 1, 2))
+        Try slots.Owner.Check(fbl_table_set(slots.Owner.Handle, slots.Frame, 0, 1, 2))
     End Method
 
     /// Sets `key` to nil, as `table[key] = nil` does.
@@ -135,8 +135,8 @@ Public Class LuauTable Implements LuauType
         Where T: LuauType
         Where K: LuauType
         Local slots = Try Pushed(key)
-        Defer Owner.Closed(slots.Frame)
-        Try Owner.Check(fbl_table_raw_get(Owner.Handle, slots.Frame, 0, 1))
+        Defer slots.Owner.Closed(slots.Frame)
+        Try slots.Owner.Check(fbl_table_raw_get(slots.Owner.Handle, slots.Frame, 0, 1))
         Return Try T.FromLuau(slots, 2)
     End Method
 
@@ -150,9 +150,9 @@ Public Class LuauTable Implements LuauType
         Where K: LuauType
         Where V: LuauType
         Local slots = Try Pushed(key)
-        Defer Owner.Closed(slots.Frame)
+        Defer slots.Owner.Closed(slots.Frame)
         Try V.ToLuau(slots, value)
-        Try Owner.Check(fbl_table_raw_set(Owner.Handle, slots.Frame, 0, 1, 2))
+        Try slots.Owner.Check(fbl_table_raw_set(slots.Owner.Handle, slots.Frame, 0, 1, 2))
     End Method
 
     /// Its length, raw, as rawlen gives it: the border of its items from 1.
@@ -176,11 +176,11 @@ Public Class LuauTable Implements LuauType
         Where K: LuauType
         Where V: LuauType
         Local slots = Try Opened()
-        Defer Owner.Closed(slots.Frame)
+        Defer slots.Owner.Closed(slots.Frame)
         Local entries: (K, V)[] = []
         Local iterator: Int32 = 0
         While True
-            iterator = fbl_table_next(Owner.Handle, slots.Frame, 0, iterator)
+            iterator = fbl_table_next(slots.Owner.Handle, slots.Frame, 0, iterator)
             If iterator == -1 Then Break
             If iterator < -1 Then Panic(LastError())
             entries.Add((Try K.FromLuau(slots, 1), Try V.FromLuau(slots, 2)))
@@ -197,11 +197,12 @@ Public Class LuauTable Implements LuauType
     @PanicsAtCaller
     Public Method ToArray<T: LuauType>(): T[] Throws LuauError
         Local slots = Try Opened()
-        Defer Owner.Closed(slots.Frame)
-        Local length = fbl_table_length(Owner.Handle, slots.Frame, 0)
+        Defer slots.Owner.Closed(slots.Frame)
+        Local length = fbl_table_length(slots.Owner.Handle, slots.Frame, 0)
         Local items: T[] = []
         For index = 1 To length
-            Try Owner.Check(fbl_table_raw_get_index(Owner.Handle, slots.Frame, 0, index))
+            Try slots.Owner.Check(fbl_table_raw_get_index(slots.Owner.Handle, slots.Frame, 0,
+                                                          index))
             items.Add(Try T.FromLuau(slots, 1))
             slots.Truncate(1)
         End For
@@ -228,8 +229,8 @@ Public Class LuauTable Implements LuauType
     @PanicsAtCaller
     Public Method Metatable(): LuauTable? Throws LuauError
         Local slots = Try Opened()
-        Defer Owner.Closed(slots.Frame)
-        Try Owner.Check(fbl_table_get_metatable(Owner.Handle, slots.Frame, 0))
+        Defer slots.Owner.Closed(slots.Frame)
+        Try slots.Owner.Check(fbl_table_get_metatable(slots.Owner.Handle, slots.Frame, 0))
         If slots.TypeAt(1) == FBL_TYPE_NIL Then Return Null
         Return Try LuauTable.FromLuau(slots, 1)
     End Method
@@ -242,21 +243,21 @@ Public Class LuauTable Implements LuauType
     @PanicsAtCaller
     Public Method SetMetatable(metatable: LuauTable?) Throws LuauError
         Local slots = Try Opened()
-        Defer Owner.Closed(slots.Frame)
+        Defer slots.Owner.Closed(slots.Frame)
         If metatable == Null
             Try LuauNil.ToLuau(slots, LuauNil())
         Else
             Try LuauTable.ToLuau(slots, metatable)
         End If
-        Try Owner.Check(fbl_table_set_metatable(Owner.Handle, slots.Frame, 0, 1))
+        Try slots.Owner.Check(fbl_table_set_metatable(slots.Owner.Handle, slots.Frame, 0, 1))
     End Method
 
     /// Freezes it, as table.freeze does: from then on nothing changes it, a script or the program.
     @PanicsAtCaller
     Public Method Freeze() Throws LuauError
         Local slots = Try Opened()
-        Defer Owner.Closed(slots.Frame)
-        Try Owner.Check(fbl_table_freeze(Owner.Handle, slots.Frame, 0))
+        Defer slots.Owner.Closed(slots.Frame)
+        Try slots.Owner.Check(fbl_table_freeze(slots.Owner.Handle, slots.Frame, 0))
     End Method
 
     /// Whether it's frozen.
@@ -342,9 +343,9 @@ Public Class LuauTable Implements LuauType
     @PanicsAtCaller
     Method Fields<T: LuauType>(fields: LuauFields, raw: Int32): T[] Throws LuauError
         Local slots = Try Opened()
-        Defer Owner.Closed(slots.Frame)
+        Defer slots.Owner.Closed(slots.Frame)
         Try slots.PushRef(fields.Mine(Owner))
-        Try Owner.Check(fbl_table_get_fields(Owner.Handle, slots.Frame, 0, 1, raw))
+        Try slots.Owner.Check(fbl_table_get_fields(slots.Owner.Handle, slots.Frame, 0, 1, raw))
         Local values: T[] = []
         For index = 0 Until fields.Names.Count
             Try
@@ -365,22 +366,23 @@ Public Class LuauTable Implements LuauType
             Panic("{values.Count} values for {fields.Names.Count} fields")
         End If
         Local slots = Try Opened()
-        Defer Owner.Closed(slots.Frame)
+        Defer slots.Owner.Closed(slots.Frame)
         Try slots.PushRef(fields.Mine(Owner))
         For value In values
             Try T.ToLuau(slots, value)
         End For
-        Try Owner.Check(fbl_table_set_fields(Owner.Handle, slots.Frame, 0, 1, 2, raw))
+        Try slots.Owner.Check(fbl_table_set_fields(slots.Owner.Handle, slots.Frame, 0, 1, 2, raw))
     End Method
 
     /// A frame with the table in slot 0, which the caller closes with Owner.Closed.
     @PanicsAtCaller
     Package Method Opened(): LuauSlots Throws LuauError
-        Local slots = LuauSlots(Owner, Owner.Opened())
+        Local state = Owner
+        Local slots = LuauSlots(state, state.Opened())
         Try
             Try slots.PushRef(Ref)
         Catch error As LuauError
-            Owner.Closed(slots.Frame)
+            state.Closed(slots.Frame)
             Throw error
         End Try
         Return slots

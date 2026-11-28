@@ -800,3 +800,28 @@ Written while the PC was kept free for the user: none of it built or run until t
   metatable 52, written raw 34; one at a time, 290 to 300. Most of the 39 is each value's
   conversion in FutureBlitz; a numbers-only read into a Float64 buffer would take it to a few,
   if the game wants it.
+
+## 0.2.0, the game's rework, L4: a program's call of a script's function (2026-11-27)
+
+- Measured from C++ straight on the library, a script's function of two cost 122 ns with a
+  budget, 92 with none, after L1; three things in it were the shim's own, and are gone:
+  - Each outermost call asked where its thread's native stack ends, a thread-local, which
+    MinGW emulates, two calls each time. A State runs only on its own thread, so it keeps its
+    thread's, found as it's made.
+  - A call that ended reset its runner thread, which clears its whole stack, and gives back
+    what a deep call grew the stack and its call frames by, to be grown again the next call. A
+    call that returned has closed its frames and upvalues, and what's above its stack's base no
+    script reaches, and Luau's collector clears it, so the runner is only cut back to its base;
+    one that fails, or yields, is still reset. A test has a deep call's second run need no
+    memory, which fails with the reset.
+  - The budget's clock was steady_clock's, through winpthreads, 22 ns on this PC: on Windows
+    it's QueryPerformanceCounter's now, 15, with no division at its usual 10 MHz, for every
+    deadline, the watchdog's too.
+- And the package took its State from a weak reference four times a call; it takes the slots'.
+- Now, from FutureBlitz (tests/bench): 118 ns with a budget, 105 with none, from 310 at 0.1.2.
+  From C++: 85 and 68. What's left of the budget's, about 17 ns, is the clock read that starts a
+  call's deadline and its store for the watchdog. It could go too, if the watchdog stamped a
+  call's start as it first sees it, ticking at a sixteenth of the budget while calls run: a call
+  would then pay one store, and a runaway one would stop up to two ticks past its budget, not
+  within a millisecond. That trades the budget's precision for 15 ns, so it's the lane's and
+  the coordinator's to ask for; it isn't done.

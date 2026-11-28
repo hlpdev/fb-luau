@@ -179,8 +179,11 @@ int32_t fbl_call_function(uint64_t state, int32_t frame, int32_t slot, int32_t r
     for (int extra = moved; extra < wanted; extra++) {
         lua_pushnil(thread);
     }
-    // Nothing of this call's is left on the runner for the next, another script's, to find.
-    lua_resetthread(co);
+    // Nothing of this call's is left on the runner for the next, another script's, to find: it
+    // returned, so its frames and upvalues are closed, and what's above its stack's base, which
+    // Luau's collector clears, no script reaches. Not reset, which would clear its whole stack and
+    // give back what a deep call grew it by, to grow it again the next call.
+    lua_settop(co, 0);
     return FBL_OK;
 } catch (...) {
     return fbl::escaped();

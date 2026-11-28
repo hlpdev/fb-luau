@@ -74,11 +74,12 @@ Public Class LuauFunction Implements LuauType
     /// A frame with the function in slot 0, which the caller closes with Owner.Closed.
     @PanicsAtCaller
     Package Method Opened(): LuauSlots Throws LuauError
-        Local slots = LuauSlots(Owner, Owner.Opened())
+        Local state = Owner
+        Local slots = LuauSlots(state, state.Opened())
         Try
             Try slots.PushRef(Ref)
         Catch error As LuauError
-            Owner.Closed(slots.Frame)
+            state.Closed(slots.Frame)
             Throw error
         End Try
         Return slots

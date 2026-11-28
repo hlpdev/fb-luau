@@ -86,8 +86,10 @@ struct state_t {
     int64_t native_functions = 0;
     // The bytes the code generator holds, as its allocation callback counts them.
     int64_t native_memory_used = 0;
-    // The lowest the native stack may go in a call, or 0 outside one.
+    // The lowest the native stack may go in a call, or 0 outside one; and its thread's, as the
+    // platform says it, found as the State's made, on the only thread that uses it, or 0.
     uintptr_t stack_floor = 0;
+    uintptr_t thread_floor = 0;
     // For the tests: which allocation from now fails, counting from 0, once, or -1 for none; and
     // which of the shim's failure points from now raises, as an allocation's failing would, since
     // Luau's own pages hold small objects without asking the allocator.

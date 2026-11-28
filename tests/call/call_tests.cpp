@@ -222,3 +222,25 @@ TEST_CASE("work under protection that throws is an error, never an unwinding") {
     CHECK(fbl_frame_count(lua.handle, frame) == 0);
     fbl_frame_close(lua.handle, frame);
 }
+
+TEST_CASE("a call's runner keeps the stack a deep call grew, so the next needs no memory") {
+    const test_state_t lua;
+    REQUIRE(lua.run("function deep(n) if n == 0 then return 0 end return 1 + deep(n - 1) end") ==
+            FBL_OK);
+    fbl::state_t* state = fbl::find_state(lua.handle);
+    REQUIRE(state != nullptr);
+    for (int again = 0; again < 3; again++) {
+        const test_frame_t frame(lua);
+        REQUIRE(fbl_frame_get_global(lua.handle, frame.number, bytes_of("deep"), 4) == FBL_OK);
+        REQUIRE(fbl_frame_push_number(lua.handle, frame.number, 150) == FBL_OK);
+        // The first grows the runner's stack and its call frames; after it, none allocates.
+        if (again > 0) {
+            state->failing_allocation = 0;
+        }
+        const int32_t status = fbl_call_function(lua.handle, frame.number, 0, 1);
+        state->failing_allocation = -1;
+        INFO(lua.error_message());
+        REQUIRE(status == FBL_OK);
+        CHECK(frame.number_at(0) == 150);
+    }
+}
