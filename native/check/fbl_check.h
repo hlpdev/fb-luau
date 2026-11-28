@@ -49,6 +49,11 @@ FBL_API void fbl_check_free(uint64_t checker);
 FBL_API int32_t fbl_check_definitions(uint64_t checker, const uint8_t* text, int64_t length,
                                       const char* name);
 
+// As fbl_check_definitions, but its error's line, from 1, goes into `line`, and the last error is
+// its message alone, so a program that joined several files into one says which file and line.
+FBL_API int32_t fbl_check_definitions_at(uint64_t checker, const uint8_t* text, int64_t length,
+                                         const char* name, int32_t* line);
+
 // Whether the checker's mode and Luau's default lint stand whatever a module's files say, when
 // `enforced` isn't 0: a module's "--!strict", "--!nonstrict", "--!nocheck", and "--!nolint" lines
 // are passed over, and a .luaurc gives only its aliases, not its languageMode, lint, lintErrors,

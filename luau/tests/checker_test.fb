@@ -274,3 +274,55 @@ Function TheStatesOwnGlobalsArentTheProgramsAndTaskIsDeclared() Throws LuauError
     options.Tasks = False
     Expect(!(Try LuauState(options)).Definitions().Contains("declare task"))
 End Function
+
+@Test
+Function ALibraryIsATableOfFunctionsByItsName() Throws LuauError
+    Local lua = LuauState()
+    Local opened: String[] = []
+    Try lua.SetFunction("Doors.Open", Function(name: String)
+        opened.Add(name)
+    End Function)
+    Try lua.SetFunction("Doors.Near", Function(far: Float64): Bool => far < 10.0)
+    Try lua.SetFunction("Doors.Count", Function(): Int => 2)
+    Try lua.Run(
+        "Doors.Open('front') assert(Doors.Near(3) and not Doors.Near(30) and Doors.Count() == 2)")
+    Expect(opened == ["front"])
+    Local text = lua.Definitions()
+    Expect(text.Contains("declare Doors: {{\n    Count: () -> number,\n" +
+                         "    Near: (a1: number) -> boolean,\n    Open: (a1: string) -> (),\n}}\n"),
+           text)
+    // A library's name that holds what isn't a table is an error; one of more parts, a panic.
+    Try lua.Set("Lights", 5)
+    Expect(ExpectThrows<LuauError>(lua.SetFunction("Lights.On", Function(): Int => 1))?.Kind ==
+           LuauErrorKind.CONVERSION)
+    // A checked script calls the library's functions by their types.
+    Local checker = Over({"mod.luau": "--!strict\nlocal near: boolean = Doors.Near('far')\n"})
+    Try checker.AddDefinitions(text, "game")
+    Local found = Try checker.Check("mod")
+    Local typed = 0
+    For each In found
+        If each.Name == "TypeError" && each.Line == 2 Then typed++
+    End For
+    Expect(typed == 1, "{typed} of {found.Count}")
+End Function
+
+@Test
+Function DefinitionFilesAddedAsOneNameEachOthersTypes() Throws LuauError
+    Local doors = "declare function door(): Door\n"
+    Local types = "declare extern type Door with\n    open: boolean\nend\n"
+    // A file at a time, the first can't name what the second declares.
+    Local apart = Over({})
+    Expect(ExpectThrows<LuauError>(apart.AddDefinitions(doors, "doors")) != Null)
+    Local checker = Over({"mod.luau": "--!strict\nlocal open: boolean = door().open\nlocal n: number = door().open\n"})
+    Try checker.AddDefinitions([("doors", doors), ("types", types)])
+    Local typed: Int[] = []
+    For each In Try checker.Check("mod")
+        If each.Name == "TypeError" Then typed.Add(each.Line)
+    End For
+    Expect(typed == [3], "{typed.Count}")
+    // An error is its own file's, at its own line.
+    Local error = ExpectThrows<LuauError>(Over({}).AddDefinitions(
+        [("good", "declare function a(): number\n"),
+         ("bad", "\ndeclare function (\n")]))?.Message ?? ""
+    Expect(error.StartsWith("bad:2: "), error)
+End Function

@@ -2,6 +2,7 @@
 //! checker, its editor support, or a command.
 
 Import std.core
+Import std.text
 Import std.time
 Import "./c/fbl_check"
 Import "./c/fbl_core"
@@ -194,6 +195,58 @@ Public Class LuauChecker
         End Unsafe
         If status == FBL_SYNTAX Then Throw LuauError(LuauErrorKind.SYNTAX, LastError())
         If status == FBL_MEMORY Then Throw LuauError(LuauErrorKind.MEMORY, LastError())
+        If status != FBL_OK Then Panic(LastError())
+    End Method
+
+    /// Adds several definitions files as one, each a name and its text, in their order, so one
+    /// can name a type another declares, an earlier one's or a later one's, as AddDefinitions a
+    /// file at a time can't.
+    ///
+    /// # Errors
+    ///
+    /// A LuauError of SYNTAX for definitions that don't parse or check, saying which file's line.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// # Import luau
+    /// Local checker = LuauChecker(Function(path: String): String? => Null)
+    /// Try checker.AddDefinitions([("doors", "declare function door(): Door\n"),
+    ///                             ("types", "declare extern type Door with\n    Open: boolean\nend\n")])
+    /// ```
+    Public Method AddDefinitions(files: (String, String)[]) Throws LuauError
+        Local text = ""
+        // Each file's first line in the whole, from 1.
+        Local starts: Int[] = []
+        Local line = 1
+        For file In files
+            starts.Add(line)
+            Local part = file.1.EndsWith("\n") ? file.1 : file.1 + "\n"
+            text += part
+            For byte In part.Bytes
+                If byte == 10 Then line++
+            End For
+        End For
+        Local bytes = text.Bytes
+        Local status: Int32 = FBL_OK
+        Local at: Int32 = 0
+        Unsafe
+            status = fbl_check_definitions_at(handle, PointerOf(ByRef bytes), bytes.Count,
+                                              "definitions", AddressOf(at))
+        End Unsafe
+        If status == FBL_MEMORY Then Throw LuauError(LuauErrorKind.MEMORY, LastError())
+        If status == FBL_SYNTAX
+            // The file the line's in, and its own line.
+            Local file = files.Count > 0 ? files[0].0 : "definitions"
+            Local own = at
+            For index = 0 Until starts.Count
+                If at >= starts[index]
+                    file = files[index].0
+                    own = at - starts[index] + 1
+                End If
+            End For
+            Throw LuauError(LuauErrorKind.SYNTAX, "{file}:{own}: {LastError()}")
+        End If
         If status != FBL_OK Then Panic(LastError())
     End Method
 

@@ -63,9 +63,12 @@ def state_methods(count):
             what = ("that gives a result" if gives else "that gives nothing") + (", and throws" if throws else "")
             # SetFunction.
             lines += doc("    ", f"Sets the global `name` to `f`, a function of {counted(count)} {what}, as a Luau\n"
-                                 "function, as [Wrap] makes it.\n\n# Errors\n\nA LuauError of MEMORY.")
+                                 "function, as [Wrap] makes it: for a name of two parts, like `Doors.Near`, `Near` in\n"
+                                 "the global table `Doors`, a library, which is made when there's none.\n\n"
+                                 "# Errors\n\nA LuauError of MEMORY, or of CONVERSION when the library's name is a\n"
+                                 "global that isn't a table.")
             lines += header("    ", "SetFunction", type_names, f"name: String, f: {func}", " Throws LuauError")
-            lines.append("        Try Set(name, Try Wrap(f, name))")
+            lines.append("        Try SetNamedFunction(name, Try Wrap(f, name))")
             lines.append("        Local types: String[] = [" + ", ".join(f"TypeName<{name}>()" for name in names) + "]")
             lines.append("        DeclareFunction(name, types, " + ("TypeName<R>()" if gives else "Null") + ")")
             lines.append("    End Method")
@@ -123,7 +126,7 @@ def async_methods(count):
             lines += doc("    ", f"Sets the global `name` to `f`, a function of {counted(count)} {what}, as a Luau\n"
                                  "function, as [WrapAsync] makes it.\n\n# Errors\n\nA LuauError of MEMORY.")
             lines += header("    ", "SetAsync", type_names, f"name: String, f: {func}", " Throws LuauError")
-            lines.append("        Try Set(name, Try WrapAsync(f, name))")
+            lines.append("        Try SetNamedFunction(name, Try WrapAsync(f, name))")
             lines.append("        Local types: String[] = [" + ", ".join(f"TypeName<{name}>()" for name in names) + "]")
             lines.append("        DeclareFunction(name, types, " + ("TypeName<R>()" if gives else "Null") + ")")
             lines.append("    End Method")

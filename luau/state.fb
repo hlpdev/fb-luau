@@ -547,7 +547,7 @@ Public Class LuauState
     End Method
 
     /// Says global `name` is a function of `arguments`' types that gives `result`'s, or nothing for
-    /// Null, for Definitions.
+    /// Null, for Definitions; a library's, for a name of two parts.
     Package Method DeclareFunction(name: String, arguments: String[], result: String?)
         DeclaredGlobals[name] = LuauDeclared(LuauDeclaredKind.FUNCTION, name, arguments, result)
     End Method

@@ -278,6 +278,25 @@ TEST_CASE("definitions that don't parse are a syntax error") {
     CHECK(std::string_view(fbl_core_error()).starts_with("game:1:"));
 }
 
+TEST_CASE("definitions' error is at its line, apart from its message, when it's asked for") {
+    const checker_t checker;
+    const std::string_view definitions = "declare function a(): number\n\ndeclare function (\n";
+    int32_t line = -1;
+    CHECK(fbl_check_definitions_at(checker.handle(), bytes_of(definitions),
+                                   static_cast<int64_t>(definitions.size()), "game",
+                                   &line) == FBL_SYNTAX);
+    CHECK(line == 3);
+    CHECK_FALSE(std::string_view(fbl_core_error()).starts_with("game"));
+    CHECK(fbl_check_definitions_at(checker.handle(), bytes_of(definitions),
+                                   static_cast<int64_t>(definitions.size()), "game",
+                                   nullptr) == FBL_MISUSE);
+    // A type a later declaration declares is one an earlier one names, in one file.
+    const std::string_view forward =
+        "declare function door(): Door\ndeclare extern type Door with\n    open: boolean\nend\n";
+    CHECK(fbl_check_definitions_at(checker.handle(), bytes_of(forward),
+                                   static_cast<int64_t>(forward.size()), "game", &line) == FBL_OK);
+}
+
 TEST_CASE("a file given again is checked again") {
     const checker_t checker;
     const std::map<std::string, std::string> files = {

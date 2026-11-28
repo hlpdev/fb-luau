@@ -4,9 +4,12 @@
 Import std.collections
 Import std.core
 Import std.text
+Import "./errors"
+Import "./functions"
 Import "./objects"
 Import "./scripts"
 Import "./state"
+Import "./tables"
 
 /// A member of a registered type, or a global the program set, with its types as FutureBlitz names
 /// them, which [LuauState.Definitions] writes as Luau's.
@@ -142,6 +145,26 @@ Function Signature(declared: LuauDeclared, method: Bool, objects: Map<String, Bo
     Return text + ": " + LuauTypeText(result, objects)
 End Function
 
+/// A function's type, as a library's table has it: its parameters, then `->` and what it gives.
+Function FunctionType(declared: LuauDeclared, objects: Map<String, Bool>): String
+    Local parameters: String[] = []
+    Local arguments = declared.Arguments
+    If arguments == Null
+        parameters.Add("...any")
+    Else
+        For index = 0 Until arguments.Count
+            parameters.Add("a{index + 1}: {LuauTypeText(arguments[index], objects)}")
+        End For
+    End If
+    Local text = "(" + parameters.Join(", ") + ") -> "
+    Local result = declared.Result
+    If result == Null Then Return text + "()"
+    If result == "" Then Return text + "...any"
+    Local type = LuauTypeText(result, objects)
+    If type.Contains("->") Then Return text + "({type})"
+    Return text + type
+End Function
+
 /// `names`, sorted, as a definitions file has them, so it's the same each time.
 Function Sorted(names: String[]): String[]
     Local sorted = names.Clone()
@@ -151,10 +174,47 @@ End Function
 
 /// A State's definitions file.
 Extend LuauState
+    /// Sets the global `name` to `function`, as SetFunction does: for a name of two parts, like
+    /// `Doors.Near`, its second is set in the global table of its first, a library, which is made
+    /// when there's none, and which Definitions declares as a table of its functions.
+    ///
+    /// # Errors
+    ///
+    /// A LuauError of MEMORY, or of CONVERSION when the library's name is a global that isn't a
+    /// table.
+    ///
+    /// # Panics
+    ///
+    /// For a name of two parts that aren't each a Luau name, or of more than two.
+    @PanicsAtCaller
+    Package Method SetNamedFunction(name: String, function: LuauFunction) Throws LuauError
+        Local dot = name.Find(".")
+        If dot == Null
+            Try Set(name, function)
+            Return
+        End If
+        Local library = name.Slice(0, dot)
+        Local member = name.Slice(dot + 1, name.Length)
+        If !IsLuauName(library) || !IsLuauName(member)
+            Panic("'{name}' isn't a library's function: two Luau names, with a dot between")
+        End If
+        Local table: LuauTable
+        If Try Has(library)
+            table = Try Get<LuauTable>(library)
+        Else
+            table = Try NewTable()
+            Try Set(library, table)
+        End If
+        Try table.RawSet(member, function)
+        // The library is declared by its functions, not as a table of anything.
+        DeclaredGlobals.Remove(library)
+    End Method
+
     /// What it gives its scripts, as a Luau definitions file, Luau's `declare` syntax, which
     /// `LuauChecker.AddDefinitions` takes, so a mod is checked against the game's real API, and a
-    /// mod's editor knows it: each registered type, its fields and Methods by their types, and
-    /// each global the program set, by `Set`, `SetFunction`, or `SetAsync`. A type Luau has no
+    /// mod's editor knows it: each registered type, its fields and Methods by their types, each
+    /// global the program set, by `Set`, `SetFunction`, or `SetAsync`, and each library, a table
+    /// of functions that `SetFunction("Doors.Near", f)` set, as `declare Doors: {{ Near: ... }}`. A type Luau has no
     /// type for, like a record, is `any`, as is what a LuauFunction takes and gives; a name Luau's
     /// definitions can't declare, like one with a space, is left out.
     ///
@@ -238,8 +298,23 @@ Extend LuauState
         End For
         If HasTasks Then text += TaskDefinitions
         Local globals: String[] = []
+        // Each library's functions, by the library's name, as `Doors.Near` is set.
+        Local libraries: Map<String, String[]> = {}
         For entry In DeclaredGlobals
-            If IsLuauName(entry.0) Then globals.Add(entry.0)
+            If IsLuauName(entry.0)
+                globals.Add(entry.0)
+                Continue
+            End If
+            Local dot = entry.0.Find(".")
+            If dot == Null || entry.1.Kind != LuauDeclaredKind.FUNCTION Then Continue
+            Local library = entry.0.Slice(0, dot)
+            If !IsLuauName(library) || !IsLuauName(entry.0.Slice(dot + 1, entry.0.Length)) Then Continue
+            Local members = libraries.Get(library)
+            If members == Null
+                members = []
+                libraries[library] = members
+            End If
+            members.Add(entry.0)
         End For
         If globals.Count > 0 Then text += "\n"
         For name In Sorted(globals)
@@ -249,6 +324,19 @@ Extend LuauState
             Else
                 text += "declare {name}: {LuauTypeText(declared.Result ?? "", objects)}\n"
             End If
+        End For
+        Local libraryNames: String[] = []
+        For entry In libraries
+            libraryNames.Add(entry.0)
+        End For
+        For library In Sorted(libraryNames)
+            text += "\ndeclare {library}: {{\n"
+            For key In Sorted(libraries[library])
+                Local declared = DeclaredGlobals[key]
+                Local member = key.Slice(library.Length + 1, key.Length)
+                text += "    {member}: {FunctionType(declared, objects)},\n"
+            End For
+            text += "}}\n"
         End For
         Return text
     End Method

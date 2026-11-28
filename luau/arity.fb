@@ -16,14 +16,16 @@ Import "./values"
 /// A State's functions both ways: the program's, given to Luau.
 Extend LuauState
     /// Sets the global `name` to `f`, a function of no arguments that gives a result, as a Luau
-    /// function, as [Wrap] makes it.
+    /// function, as [Wrap] makes it: for a name of two parts, like `Doors.Near`, `Near` in
+    /// the global table `Doors`, a library, which is made when there's none.
     ///
     /// # Errors
     ///
-    /// A LuauError of MEMORY.
+    /// A LuauError of MEMORY, or of CONVERSION when the library's name is a
+    /// global that isn't a table.
     @PanicsAtCaller
     Public Method SetFunction<R: LuauType>(name: String, f: Func(): R) Throws LuauError
-        Try Set(name, Try Wrap(f, name))
+        Try SetNamedFunction(name, Try Wrap(f, name))
         Local types: String[] = []
         DeclareFunction(name, types, TypeName<R>())
     End Method
@@ -52,14 +54,16 @@ Extend LuauState
     End Method
 
     /// Sets the global `name` to `f`, a function of no arguments that gives a result, and throws, as a Luau
-    /// function, as [Wrap] makes it.
+    /// function, as [Wrap] makes it: for a name of two parts, like `Doors.Near`, `Near` in
+    /// the global table `Doors`, a library, which is made when there's none.
     ///
     /// # Errors
     ///
-    /// A LuauError of MEMORY.
+    /// A LuauError of MEMORY, or of CONVERSION when the library's name is a
+    /// global that isn't a table.
     @PanicsAtCaller
     Public Method SetFunction<R: LuauType>(name: String, f: Func(): R Throws Error) Throws LuauError
-        Try Set(name, Try Wrap(f, name))
+        Try SetNamedFunction(name, Try Wrap(f, name))
         Local types: String[] = []
         DeclareFunction(name, types, TypeName<R>())
     End Method
@@ -88,14 +92,16 @@ Extend LuauState
     End Method
 
     /// Sets the global `name` to `f`, a function of no arguments that gives nothing, as a Luau
-    /// function, as [Wrap] makes it.
+    /// function, as [Wrap] makes it: for a name of two parts, like `Doors.Near`, `Near` in
+    /// the global table `Doors`, a library, which is made when there's none.
     ///
     /// # Errors
     ///
-    /// A LuauError of MEMORY.
+    /// A LuauError of MEMORY, or of CONVERSION when the library's name is a
+    /// global that isn't a table.
     @PanicsAtCaller
     Public Method SetFunction(name: String, f: Func()) Throws LuauError
-        Try Set(name, Try Wrap(f, name))
+        Try SetNamedFunction(name, Try Wrap(f, name))
         Local types: String[] = []
         DeclareFunction(name, types, Null)
     End Method
@@ -120,14 +126,16 @@ Extend LuauState
     End Method
 
     /// Sets the global `name` to `f`, a function of no arguments that gives nothing, and throws, as a Luau
-    /// function, as [Wrap] makes it.
+    /// function, as [Wrap] makes it: for a name of two parts, like `Doors.Near`, `Near` in
+    /// the global table `Doors`, a library, which is made when there's none.
     ///
     /// # Errors
     ///
-    /// A LuauError of MEMORY.
+    /// A LuauError of MEMORY, or of CONVERSION when the library's name is a
+    /// global that isn't a table.
     @PanicsAtCaller
     Public Method SetFunction(name: String, f: Func() Throws Error) Throws LuauError
-        Try Set(name, Try Wrap(f, name))
+        Try SetNamedFunction(name, Try Wrap(f, name))
         Local types: String[] = []
         DeclareFunction(name, types, Null)
     End Method
@@ -157,16 +165,18 @@ Extend LuauState
     End Method
 
     /// Sets the global `name` to `f`, a function of one argument that gives a result, as a Luau
-    /// function, as [Wrap] makes it.
+    /// function, as [Wrap] makes it: for a name of two parts, like `Doors.Near`, `Near` in
+    /// the global table `Doors`, a library, which is made when there's none.
     ///
     /// # Errors
     ///
-    /// A LuauError of MEMORY.
+    /// A LuauError of MEMORY, or of CONVERSION when the library's name is a
+    /// global that isn't a table.
     @PanicsAtCaller
     Public Method SetFunction<A1, R>(name: String, f: Func(A1): R) Throws LuauError
         Where A1: LuauType
         Where R: LuauType
-        Try Set(name, Try Wrap(f, name))
+        Try SetNamedFunction(name, Try Wrap(f, name))
         Local types: String[] = [TypeName<A1>()]
         DeclareFunction(name, types, TypeName<R>())
     End Method
@@ -198,16 +208,18 @@ Extend LuauState
     End Method
 
     /// Sets the global `name` to `f`, a function of one argument that gives a result, and throws, as a Luau
-    /// function, as [Wrap] makes it.
+    /// function, as [Wrap] makes it: for a name of two parts, like `Doors.Near`, `Near` in
+    /// the global table `Doors`, a library, which is made when there's none.
     ///
     /// # Errors
     ///
-    /// A LuauError of MEMORY.
+    /// A LuauError of MEMORY, or of CONVERSION when the library's name is a
+    /// global that isn't a table.
     @PanicsAtCaller
     Public Method SetFunction<A1, R>(name: String, f: Func(A1): R Throws Error) Throws LuauError
         Where A1: LuauType
         Where R: LuauType
-        Try Set(name, Try Wrap(f, name))
+        Try SetNamedFunction(name, Try Wrap(f, name))
         Local types: String[] = [TypeName<A1>()]
         DeclareFunction(name, types, TypeName<R>())
     End Method
@@ -239,14 +251,16 @@ Extend LuauState
     End Method
 
     /// Sets the global `name` to `f`, a function of one argument that gives nothing, as a Luau
-    /// function, as [Wrap] makes it.
+    /// function, as [Wrap] makes it: for a name of two parts, like `Doors.Near`, `Near` in
+    /// the global table `Doors`, a library, which is made when there's none.
     ///
     /// # Errors
     ///
-    /// A LuauError of MEMORY.
+    /// A LuauError of MEMORY, or of CONVERSION when the library's name is a
+    /// global that isn't a table.
     @PanicsAtCaller
     Public Method SetFunction<A1: LuauType>(name: String, f: Func(A1)) Throws LuauError
-        Try Set(name, Try Wrap(f, name))
+        Try SetNamedFunction(name, Try Wrap(f, name))
         Local types: String[] = [TypeName<A1>()]
         DeclareFunction(name, types, Null)
     End Method
@@ -277,14 +291,16 @@ Extend LuauState
     End Method
 
     /// Sets the global `name` to `f`, a function of one argument that gives nothing, and throws, as a Luau
-    /// function, as [Wrap] makes it.
+    /// function, as [Wrap] makes it: for a name of two parts, like `Doors.Near`, `Near` in
+    /// the global table `Doors`, a library, which is made when there's none.
     ///
     /// # Errors
     ///
-    /// A LuauError of MEMORY.
+    /// A LuauError of MEMORY, or of CONVERSION when the library's name is a
+    /// global that isn't a table.
     @PanicsAtCaller
     Public Method SetFunction<A1: LuauType>(name: String, f: Func(A1) Throws Error) Throws LuauError
-        Try Set(name, Try Wrap(f, name))
+        Try SetNamedFunction(name, Try Wrap(f, name))
         Local types: String[] = [TypeName<A1>()]
         DeclareFunction(name, types, Null)
     End Method
@@ -315,17 +331,19 @@ Extend LuauState
     End Method
 
     /// Sets the global `name` to `f`, a function of 2 arguments that gives a result, as a Luau
-    /// function, as [Wrap] makes it.
+    /// function, as [Wrap] makes it: for a name of two parts, like `Doors.Near`, `Near` in
+    /// the global table `Doors`, a library, which is made when there's none.
     ///
     /// # Errors
     ///
-    /// A LuauError of MEMORY.
+    /// A LuauError of MEMORY, or of CONVERSION when the library's name is a
+    /// global that isn't a table.
     @PanicsAtCaller
     Public Method SetFunction<A1, A2, R>(name: String, f: Func(A1, A2): R) Throws LuauError
         Where A1: LuauType
         Where A2: LuauType
         Where R: LuauType
-        Try Set(name, Try Wrap(f, name))
+        Try SetNamedFunction(name, Try Wrap(f, name))
         Local types: String[] = [TypeName<A1>(), TypeName<A2>()]
         DeclareFunction(name, types, TypeName<R>())
     End Method
@@ -359,18 +377,20 @@ Extend LuauState
     End Method
 
     /// Sets the global `name` to `f`, a function of 2 arguments that gives a result, and throws, as a Luau
-    /// function, as [Wrap] makes it.
+    /// function, as [Wrap] makes it: for a name of two parts, like `Doors.Near`, `Near` in
+    /// the global table `Doors`, a library, which is made when there's none.
     ///
     /// # Errors
     ///
-    /// A LuauError of MEMORY.
+    /// A LuauError of MEMORY, or of CONVERSION when the library's name is a
+    /// global that isn't a table.
     @PanicsAtCaller
     Public Method SetFunction<A1, A2, R>(name: String,
                                          f: Func(A1, A2): R Throws Error) Throws LuauError
         Where A1: LuauType
         Where A2: LuauType
         Where R: LuauType
-        Try Set(name, Try Wrap(f, name))
+        Try SetNamedFunction(name, Try Wrap(f, name))
         Local types: String[] = [TypeName<A1>(), TypeName<A2>()]
         DeclareFunction(name, types, TypeName<R>())
     End Method
@@ -404,16 +424,18 @@ Extend LuauState
     End Method
 
     /// Sets the global `name` to `f`, a function of 2 arguments that gives nothing, as a Luau
-    /// function, as [Wrap] makes it.
+    /// function, as [Wrap] makes it: for a name of two parts, like `Doors.Near`, `Near` in
+    /// the global table `Doors`, a library, which is made when there's none.
     ///
     /// # Errors
     ///
-    /// A LuauError of MEMORY.
+    /// A LuauError of MEMORY, or of CONVERSION when the library's name is a
+    /// global that isn't a table.
     @PanicsAtCaller
     Public Method SetFunction<A1, A2>(name: String, f: Func(A1, A2)) Throws LuauError
         Where A1: LuauType
         Where A2: LuauType
-        Try Set(name, Try Wrap(f, name))
+        Try SetNamedFunction(name, Try Wrap(f, name))
         Local types: String[] = [TypeName<A1>(), TypeName<A2>()]
         DeclareFunction(name, types, Null)
     End Method
@@ -447,16 +469,18 @@ Extend LuauState
     End Method
 
     /// Sets the global `name` to `f`, a function of 2 arguments that gives nothing, and throws, as a Luau
-    /// function, as [Wrap] makes it.
+    /// function, as [Wrap] makes it: for a name of two parts, like `Doors.Near`, `Near` in
+    /// the global table `Doors`, a library, which is made when there's none.
     ///
     /// # Errors
     ///
-    /// A LuauError of MEMORY.
+    /// A LuauError of MEMORY, or of CONVERSION when the library's name is a
+    /// global that isn't a table.
     @PanicsAtCaller
     Public Method SetFunction<A1, A2>(name: String, f: Func(A1, A2) Throws Error) Throws LuauError
         Where A1: LuauType
         Where A2: LuauType
-        Try Set(name, Try Wrap(f, name))
+        Try SetNamedFunction(name, Try Wrap(f, name))
         Local types: String[] = [TypeName<A1>(), TypeName<A2>()]
         DeclareFunction(name, types, Null)
     End Method
@@ -490,18 +514,20 @@ Extend LuauState
     End Method
 
     /// Sets the global `name` to `f`, a function of 3 arguments that gives a result, as a Luau
-    /// function, as [Wrap] makes it.
+    /// function, as [Wrap] makes it: for a name of two parts, like `Doors.Near`, `Near` in
+    /// the global table `Doors`, a library, which is made when there's none.
     ///
     /// # Errors
     ///
-    /// A LuauError of MEMORY.
+    /// A LuauError of MEMORY, or of CONVERSION when the library's name is a
+    /// global that isn't a table.
     @PanicsAtCaller
     Public Method SetFunction<A1, A2, A3, R>(name: String, f: Func(A1, A2, A3): R) Throws LuauError
         Where A1: LuauType
         Where A2: LuauType
         Where A3: LuauType
         Where R: LuauType
-        Try Set(name, Try Wrap(f, name))
+        Try SetNamedFunction(name, Try Wrap(f, name))
         Local types: String[] = [TypeName<A1>(), TypeName<A2>(), TypeName<A3>()]
         DeclareFunction(name, types, TypeName<R>())
     End Method
@@ -537,11 +563,13 @@ Extend LuauState
     End Method
 
     /// Sets the global `name` to `f`, a function of 3 arguments that gives a result, and throws, as a Luau
-    /// function, as [Wrap] makes it.
+    /// function, as [Wrap] makes it: for a name of two parts, like `Doors.Near`, `Near` in
+    /// the global table `Doors`, a library, which is made when there's none.
     ///
     /// # Errors
     ///
-    /// A LuauError of MEMORY.
+    /// A LuauError of MEMORY, or of CONVERSION when the library's name is a
+    /// global that isn't a table.
     @PanicsAtCaller
     Public Method SetFunction<A1, A2, A3, R>(name: String,
                                              f: Func(A1, A2, A3): R Throws Error) Throws LuauError
@@ -549,7 +577,7 @@ Extend LuauState
         Where A2: LuauType
         Where A3: LuauType
         Where R: LuauType
-        Try Set(name, Try Wrap(f, name))
+        Try SetNamedFunction(name, Try Wrap(f, name))
         Local types: String[] = [TypeName<A1>(), TypeName<A2>(), TypeName<A3>()]
         DeclareFunction(name, types, TypeName<R>())
     End Method
@@ -585,17 +613,19 @@ Extend LuauState
     End Method
 
     /// Sets the global `name` to `f`, a function of 3 arguments that gives nothing, as a Luau
-    /// function, as [Wrap] makes it.
+    /// function, as [Wrap] makes it: for a name of two parts, like `Doors.Near`, `Near` in
+    /// the global table `Doors`, a library, which is made when there's none.
     ///
     /// # Errors
     ///
-    /// A LuauError of MEMORY.
+    /// A LuauError of MEMORY, or of CONVERSION when the library's name is a
+    /// global that isn't a table.
     @PanicsAtCaller
     Public Method SetFunction<A1, A2, A3>(name: String, f: Func(A1, A2, A3)) Throws LuauError
         Where A1: LuauType
         Where A2: LuauType
         Where A3: LuauType
-        Try Set(name, Try Wrap(f, name))
+        Try SetNamedFunction(name, Try Wrap(f, name))
         Local types: String[] = [TypeName<A1>(), TypeName<A2>(), TypeName<A3>()]
         DeclareFunction(name, types, Null)
     End Method
@@ -631,18 +661,20 @@ Extend LuauState
     End Method
 
     /// Sets the global `name` to `f`, a function of 3 arguments that gives nothing, and throws, as a Luau
-    /// function, as [Wrap] makes it.
+    /// function, as [Wrap] makes it: for a name of two parts, like `Doors.Near`, `Near` in
+    /// the global table `Doors`, a library, which is made when there's none.
     ///
     /// # Errors
     ///
-    /// A LuauError of MEMORY.
+    /// A LuauError of MEMORY, or of CONVERSION when the library's name is a
+    /// global that isn't a table.
     @PanicsAtCaller
     Public Method SetFunction<A1, A2, A3>(name: String,
                                           f: Func(A1, A2, A3) Throws Error) Throws LuauError
         Where A1: LuauType
         Where A2: LuauType
         Where A3: LuauType
-        Try Set(name, Try Wrap(f, name))
+        Try SetNamedFunction(name, Try Wrap(f, name))
         Local types: String[] = [TypeName<A1>(), TypeName<A2>(), TypeName<A3>()]
         DeclareFunction(name, types, Null)
     End Method
@@ -678,11 +710,13 @@ Extend LuauState
     End Method
 
     /// Sets the global `name` to `f`, a function of 4 arguments that gives a result, as a Luau
-    /// function, as [Wrap] makes it.
+    /// function, as [Wrap] makes it: for a name of two parts, like `Doors.Near`, `Near` in
+    /// the global table `Doors`, a library, which is made when there's none.
     ///
     /// # Errors
     ///
-    /// A LuauError of MEMORY.
+    /// A LuauError of MEMORY, or of CONVERSION when the library's name is a
+    /// global that isn't a table.
     @PanicsAtCaller
     Public Method SetFunction<A1, A2, A3, A4, R>(name: String,
                                                  f: Func(A1, A2, A3, A4): R) Throws LuauError
@@ -691,7 +725,7 @@ Extend LuauState
         Where A3: LuauType
         Where A4: LuauType
         Where R: LuauType
-        Try Set(name, Try Wrap(f, name))
+        Try SetNamedFunction(name, Try Wrap(f, name))
         Local types: String[] = [TypeName<A1>(), TypeName<A2>(), TypeName<A3>(), TypeName<A4>()]
         DeclareFunction(name, types, TypeName<R>())
     End Method
@@ -729,11 +763,13 @@ Extend LuauState
     End Method
 
     /// Sets the global `name` to `f`, a function of 4 arguments that gives a result, and throws, as a Luau
-    /// function, as [Wrap] makes it.
+    /// function, as [Wrap] makes it: for a name of two parts, like `Doors.Near`, `Near` in
+    /// the global table `Doors`, a library, which is made when there's none.
     ///
     /// # Errors
     ///
-    /// A LuauError of MEMORY.
+    /// A LuauError of MEMORY, or of CONVERSION when the library's name is a
+    /// global that isn't a table.
     @PanicsAtCaller
     Public Method SetFunction<A1, A2, A3, A4, R>(name: String,
                                                  f: Func(A1, A2, A3,
@@ -743,7 +779,7 @@ Extend LuauState
         Where A3: LuauType
         Where A4: LuauType
         Where R: LuauType
-        Try Set(name, Try Wrap(f, name))
+        Try SetNamedFunction(name, Try Wrap(f, name))
         Local types: String[] = [TypeName<A1>(), TypeName<A2>(), TypeName<A3>(), TypeName<A4>()]
         DeclareFunction(name, types, TypeName<R>())
     End Method
@@ -781,11 +817,13 @@ Extend LuauState
     End Method
 
     /// Sets the global `name` to `f`, a function of 4 arguments that gives nothing, as a Luau
-    /// function, as [Wrap] makes it.
+    /// function, as [Wrap] makes it: for a name of two parts, like `Doors.Near`, `Near` in
+    /// the global table `Doors`, a library, which is made when there's none.
     ///
     /// # Errors
     ///
-    /// A LuauError of MEMORY.
+    /// A LuauError of MEMORY, or of CONVERSION when the library's name is a
+    /// global that isn't a table.
     @PanicsAtCaller
     Public Method SetFunction<A1, A2, A3, A4>(name: String,
                                               f: Func(A1, A2, A3, A4)) Throws LuauError
@@ -793,7 +831,7 @@ Extend LuauState
         Where A2: LuauType
         Where A3: LuauType
         Where A4: LuauType
-        Try Set(name, Try Wrap(f, name))
+        Try SetNamedFunction(name, Try Wrap(f, name))
         Local types: String[] = [TypeName<A1>(), TypeName<A2>(), TypeName<A3>(), TypeName<A4>()]
         DeclareFunction(name, types, Null)
     End Method
@@ -831,11 +869,13 @@ Extend LuauState
     End Method
 
     /// Sets the global `name` to `f`, a function of 4 arguments that gives nothing, and throws, as a Luau
-    /// function, as [Wrap] makes it.
+    /// function, as [Wrap] makes it: for a name of two parts, like `Doors.Near`, `Near` in
+    /// the global table `Doors`, a library, which is made when there's none.
     ///
     /// # Errors
     ///
-    /// A LuauError of MEMORY.
+    /// A LuauError of MEMORY, or of CONVERSION when the library's name is a
+    /// global that isn't a table.
     @PanicsAtCaller
     Public Method SetFunction<A1, A2, A3, A4>(name: String,
                                               f: Func(A1, A2, A3, A4) Throws Error) Throws LuauError
@@ -843,7 +883,7 @@ Extend LuauState
         Where A2: LuauType
         Where A3: LuauType
         Where A4: LuauType
-        Try Set(name, Try Wrap(f, name))
+        Try SetNamedFunction(name, Try Wrap(f, name))
         Local types: String[] = [TypeName<A1>(), TypeName<A2>(), TypeName<A3>(), TypeName<A4>()]
         DeclareFunction(name, types, Null)
     End Method
@@ -881,11 +921,13 @@ Extend LuauState
     End Method
 
     /// Sets the global `name` to `f`, a function of 5 arguments that gives a result, as a Luau
-    /// function, as [Wrap] makes it.
+    /// function, as [Wrap] makes it: for a name of two parts, like `Doors.Near`, `Near` in
+    /// the global table `Doors`, a library, which is made when there's none.
     ///
     /// # Errors
     ///
-    /// A LuauError of MEMORY.
+    /// A LuauError of MEMORY, or of CONVERSION when the library's name is a
+    /// global that isn't a table.
     @PanicsAtCaller
     Public Method SetFunction<A1, A2, A3, A4, A5, R>(name: String,
                                                      f: Func(A1, A2, A3, A4,
@@ -896,7 +938,7 @@ Extend LuauState
         Where A4: LuauType
         Where A5: LuauType
         Where R: LuauType
-        Try Set(name, Try Wrap(f, name))
+        Try SetNamedFunction(name, Try Wrap(f, name))
         Local types: String[] = [TypeName<A1>(), TypeName<A2>(), TypeName<A3>(), TypeName<A4>(),
                                  TypeName<A5>()]
         DeclareFunction(name, types, TypeName<R>())
@@ -938,11 +980,13 @@ Extend LuauState
     End Method
 
     /// Sets the global `name` to `f`, a function of 5 arguments that gives a result, and throws, as a Luau
-    /// function, as [Wrap] makes it.
+    /// function, as [Wrap] makes it: for a name of two parts, like `Doors.Near`, `Near` in
+    /// the global table `Doors`, a library, which is made when there's none.
     ///
     /// # Errors
     ///
-    /// A LuauError of MEMORY.
+    /// A LuauError of MEMORY, or of CONVERSION when the library's name is a
+    /// global that isn't a table.
     @PanicsAtCaller
     Public Method SetFunction<A1, A2, A3, A4, A5, R>(name: String,
                                                      f: Func(A1, A2, A3, A4,
@@ -953,7 +997,7 @@ Extend LuauState
         Where A4: LuauType
         Where A5: LuauType
         Where R: LuauType
-        Try Set(name, Try Wrap(f, name))
+        Try SetNamedFunction(name, Try Wrap(f, name))
         Local types: String[] = [TypeName<A1>(), TypeName<A2>(), TypeName<A3>(), TypeName<A4>(),
                                  TypeName<A5>()]
         DeclareFunction(name, types, TypeName<R>())
@@ -995,11 +1039,13 @@ Extend LuauState
     End Method
 
     /// Sets the global `name` to `f`, a function of 5 arguments that gives nothing, as a Luau
-    /// function, as [Wrap] makes it.
+    /// function, as [Wrap] makes it: for a name of two parts, like `Doors.Near`, `Near` in
+    /// the global table `Doors`, a library, which is made when there's none.
     ///
     /// # Errors
     ///
-    /// A LuauError of MEMORY.
+    /// A LuauError of MEMORY, or of CONVERSION when the library's name is a
+    /// global that isn't a table.
     @PanicsAtCaller
     Public Method SetFunction<A1, A2, A3, A4, A5>(name: String,
                                                   f: Func(A1, A2, A3, A4, A5)) Throws LuauError
@@ -1008,7 +1054,7 @@ Extend LuauState
         Where A3: LuauType
         Where A4: LuauType
         Where A5: LuauType
-        Try Set(name, Try Wrap(f, name))
+        Try SetNamedFunction(name, Try Wrap(f, name))
         Local types: String[] = [TypeName<A1>(), TypeName<A2>(), TypeName<A3>(), TypeName<A4>(),
                                  TypeName<A5>()]
         DeclareFunction(name, types, Null)
@@ -1049,11 +1095,13 @@ Extend LuauState
     End Method
 
     /// Sets the global `name` to `f`, a function of 5 arguments that gives nothing, and throws, as a Luau
-    /// function, as [Wrap] makes it.
+    /// function, as [Wrap] makes it: for a name of two parts, like `Doors.Near`, `Near` in
+    /// the global table `Doors`, a library, which is made when there's none.
     ///
     /// # Errors
     ///
-    /// A LuauError of MEMORY.
+    /// A LuauError of MEMORY, or of CONVERSION when the library's name is a
+    /// global that isn't a table.
     @PanicsAtCaller
     Public Method SetFunction<A1, A2, A3, A4, A5>(name: String,
                                                   f: Func(A1, A2, A3, A4,
@@ -1063,7 +1111,7 @@ Extend LuauState
         Where A3: LuauType
         Where A4: LuauType
         Where A5: LuauType
-        Try Set(name, Try Wrap(f, name))
+        Try SetNamedFunction(name, Try Wrap(f, name))
         Local types: String[] = [TypeName<A1>(), TypeName<A2>(), TypeName<A3>(), TypeName<A4>(),
                                  TypeName<A5>()]
         DeclareFunction(name, types, Null)
@@ -1104,11 +1152,13 @@ Extend LuauState
     End Method
 
     /// Sets the global `name` to `f`, a function of 6 arguments that gives a result, as a Luau
-    /// function, as [Wrap] makes it.
+    /// function, as [Wrap] makes it: for a name of two parts, like `Doors.Near`, `Near` in
+    /// the global table `Doors`, a library, which is made when there's none.
     ///
     /// # Errors
     ///
-    /// A LuauError of MEMORY.
+    /// A LuauError of MEMORY, or of CONVERSION when the library's name is a
+    /// global that isn't a table.
     @PanicsAtCaller
     Public Method SetFunction<A1, A2, A3, A4, A5, A6, R>(name: String,
                                                          f: Func(A1, A2, A3, A4, A5,
@@ -1120,7 +1170,7 @@ Extend LuauState
         Where A5: LuauType
         Where A6: LuauType
         Where R: LuauType
-        Try Set(name, Try Wrap(f, name))
+        Try SetNamedFunction(name, Try Wrap(f, name))
         Local types: String[] = [TypeName<A1>(), TypeName<A2>(), TypeName<A3>(), TypeName<A4>(),
                                  TypeName<A5>(), TypeName<A6>()]
         DeclareFunction(name, types, TypeName<R>())
@@ -1164,11 +1214,13 @@ Extend LuauState
     End Method
 
     /// Sets the global `name` to `f`, a function of 6 arguments that gives a result, and throws, as a Luau
-    /// function, as [Wrap] makes it.
+    /// function, as [Wrap] makes it: for a name of two parts, like `Doors.Near`, `Near` in
+    /// the global table `Doors`, a library, which is made when there's none.
     ///
     /// # Errors
     ///
-    /// A LuauError of MEMORY.
+    /// A LuauError of MEMORY, or of CONVERSION when the library's name is a
+    /// global that isn't a table.
     @PanicsAtCaller
     Public Method SetFunction<A1, A2, A3, A4, A5, A6, R>(name: String,
                                                          f: Func(
@@ -1181,7 +1233,7 @@ Extend LuauState
         Where A5: LuauType
         Where A6: LuauType
         Where R: LuauType
-        Try Set(name, Try Wrap(f, name))
+        Try SetNamedFunction(name, Try Wrap(f, name))
         Local types: String[] = [TypeName<A1>(), TypeName<A2>(), TypeName<A3>(), TypeName<A4>(),
                                  TypeName<A5>(), TypeName<A6>()]
         DeclareFunction(name, types, TypeName<R>())
@@ -1225,11 +1277,13 @@ Extend LuauState
     End Method
 
     /// Sets the global `name` to `f`, a function of 6 arguments that gives nothing, as a Luau
-    /// function, as [Wrap] makes it.
+    /// function, as [Wrap] makes it: for a name of two parts, like `Doors.Near`, `Near` in
+    /// the global table `Doors`, a library, which is made when there's none.
     ///
     /// # Errors
     ///
-    /// A LuauError of MEMORY.
+    /// A LuauError of MEMORY, or of CONVERSION when the library's name is a
+    /// global that isn't a table.
     @PanicsAtCaller
     Public Method SetFunction<A1, A2, A3, A4, A5, A6>(name: String,
                                                       f: Func(A1, A2, A3, A4, A5,
@@ -1240,7 +1294,7 @@ Extend LuauState
         Where A4: LuauType
         Where A5: LuauType
         Where A6: LuauType
-        Try Set(name, Try Wrap(f, name))
+        Try SetNamedFunction(name, Try Wrap(f, name))
         Local types: String[] = [TypeName<A1>(), TypeName<A2>(), TypeName<A3>(), TypeName<A4>(),
                                  TypeName<A5>(), TypeName<A6>()]
         DeclareFunction(name, types, Null)
@@ -1284,11 +1338,13 @@ Extend LuauState
     End Method
 
     /// Sets the global `name` to `f`, a function of 6 arguments that gives nothing, and throws, as a Luau
-    /// function, as [Wrap] makes it.
+    /// function, as [Wrap] makes it: for a name of two parts, like `Doors.Near`, `Near` in
+    /// the global table `Doors`, a library, which is made when there's none.
     ///
     /// # Errors
     ///
-    /// A LuauError of MEMORY.
+    /// A LuauError of MEMORY, or of CONVERSION when the library's name is a
+    /// global that isn't a table.
     @PanicsAtCaller
     Public Method SetFunction<A1, A2, A3, A4, A5, A6>(name: String,
                                                       f: Func(A1, A2, A3, A4, A5,
@@ -1299,7 +1355,7 @@ Extend LuauState
         Where A4: LuauType
         Where A5: LuauType
         Where A6: LuauType
-        Try Set(name, Try Wrap(f, name))
+        Try SetNamedFunction(name, Try Wrap(f, name))
         Local types: String[] = [TypeName<A1>(), TypeName<A2>(), TypeName<A3>(), TypeName<A4>(),
                                  TypeName<A5>(), TypeName<A6>()]
         DeclareFunction(name, types, Null)
@@ -1343,11 +1399,13 @@ Extend LuauState
     End Method
 
     /// Sets the global `name` to `f`, a function of 7 arguments that gives a result, as a Luau
-    /// function, as [Wrap] makes it.
+    /// function, as [Wrap] makes it: for a name of two parts, like `Doors.Near`, `Near` in
+    /// the global table `Doors`, a library, which is made when there's none.
     ///
     /// # Errors
     ///
-    /// A LuauError of MEMORY.
+    /// A LuauError of MEMORY, or of CONVERSION when the library's name is a
+    /// global that isn't a table.
     @PanicsAtCaller
     Public Method SetFunction<A1, A2, A3, A4, A5, A6, A7, R>(name: String,
                                                              f: Func(A1, A2, A3, A4, A5, A6,
@@ -1360,7 +1418,7 @@ Extend LuauState
         Where A6: LuauType
         Where A7: LuauType
         Where R: LuauType
-        Try Set(name, Try Wrap(f, name))
+        Try SetNamedFunction(name, Try Wrap(f, name))
         Local types: String[] = [TypeName<A1>(), TypeName<A2>(), TypeName<A3>(), TypeName<A4>(),
                                  TypeName<A5>(), TypeName<A6>(), TypeName<A7>()]
         DeclareFunction(name, types, TypeName<R>())
@@ -1406,11 +1464,13 @@ Extend LuauState
     End Method
 
     /// Sets the global `name` to `f`, a function of 7 arguments that gives a result, and throws, as a Luau
-    /// function, as [Wrap] makes it.
+    /// function, as [Wrap] makes it: for a name of two parts, like `Doors.Near`, `Near` in
+    /// the global table `Doors`, a library, which is made when there's none.
     ///
     /// # Errors
     ///
-    /// A LuauError of MEMORY.
+    /// A LuauError of MEMORY, or of CONVERSION when the library's name is a
+    /// global that isn't a table.
     @PanicsAtCaller
     Public Method SetFunction<A1, A2, A3, A4, A5, A6, A7, R>(
             name: String, f: Func(A1, A2, A3, A4, A5, A6, A7): R Throws Error) Throws LuauError
@@ -1422,7 +1482,7 @@ Extend LuauState
         Where A6: LuauType
         Where A7: LuauType
         Where R: LuauType
-        Try Set(name, Try Wrap(f, name))
+        Try SetNamedFunction(name, Try Wrap(f, name))
         Local types: String[] = [TypeName<A1>(), TypeName<A2>(), TypeName<A3>(), TypeName<A4>(),
                                  TypeName<A5>(), TypeName<A6>(), TypeName<A7>()]
         DeclareFunction(name, types, TypeName<R>())
@@ -1469,11 +1529,13 @@ Extend LuauState
     End Method
 
     /// Sets the global `name` to `f`, a function of 7 arguments that gives nothing, as a Luau
-    /// function, as [Wrap] makes it.
+    /// function, as [Wrap] makes it: for a name of two parts, like `Doors.Near`, `Near` in
+    /// the global table `Doors`, a library, which is made when there's none.
     ///
     /// # Errors
     ///
-    /// A LuauError of MEMORY.
+    /// A LuauError of MEMORY, or of CONVERSION when the library's name is a
+    /// global that isn't a table.
     @PanicsAtCaller
     Public Method SetFunction<A1, A2, A3, A4, A5, A6, A7>(name: String,
                                                           f: Func(A1, A2, A3, A4, A5, A6,
@@ -1485,7 +1547,7 @@ Extend LuauState
         Where A5: LuauType
         Where A6: LuauType
         Where A7: LuauType
-        Try Set(name, Try Wrap(f, name))
+        Try SetNamedFunction(name, Try Wrap(f, name))
         Local types: String[] = [TypeName<A1>(), TypeName<A2>(), TypeName<A3>(), TypeName<A4>(),
                                  TypeName<A5>(), TypeName<A6>(), TypeName<A7>()]
         DeclareFunction(name, types, Null)
@@ -1531,11 +1593,13 @@ Extend LuauState
     End Method
 
     /// Sets the global `name` to `f`, a function of 7 arguments that gives nothing, and throws, as a Luau
-    /// function, as [Wrap] makes it.
+    /// function, as [Wrap] makes it: for a name of two parts, like `Doors.Near`, `Near` in
+    /// the global table `Doors`, a library, which is made when there's none.
     ///
     /// # Errors
     ///
-    /// A LuauError of MEMORY.
+    /// A LuauError of MEMORY, or of CONVERSION when the library's name is a
+    /// global that isn't a table.
     @PanicsAtCaller
     Public Method SetFunction<A1, A2, A3, A4, A5, A6, A7>(name: String,
                                                           f: Func(A1, A2, A3, A4, A5, A6,
@@ -1547,7 +1611,7 @@ Extend LuauState
         Where A5: LuauType
         Where A6: LuauType
         Where A7: LuauType
-        Try Set(name, Try Wrap(f, name))
+        Try SetNamedFunction(name, Try Wrap(f, name))
         Local types: String[] = [TypeName<A1>(), TypeName<A2>(), TypeName<A3>(), TypeName<A4>(),
                                  TypeName<A5>(), TypeName<A6>(), TypeName<A7>()]
         DeclareFunction(name, types, Null)
@@ -1593,11 +1657,13 @@ Extend LuauState
     End Method
 
     /// Sets the global `name` to `f`, a function of 8 arguments that gives a result, as a Luau
-    /// function, as [Wrap] makes it.
+    /// function, as [Wrap] makes it: for a name of two parts, like `Doors.Near`, `Near` in
+    /// the global table `Doors`, a library, which is made when there's none.
     ///
     /// # Errors
     ///
-    /// A LuauError of MEMORY.
+    /// A LuauError of MEMORY, or of CONVERSION when the library's name is a
+    /// global that isn't a table.
     @PanicsAtCaller
     Public Method SetFunction<A1, A2, A3, A4, A5, A6, A7, A8, R>(name: String,
                                                                  f: Func(A1, A2, A3, A4, A5, A6, A7,
@@ -1611,7 +1677,7 @@ Extend LuauState
         Where A7: LuauType
         Where A8: LuauType
         Where R: LuauType
-        Try Set(name, Try Wrap(f, name))
+        Try SetNamedFunction(name, Try Wrap(f, name))
         Local types: String[] = [TypeName<A1>(), TypeName<A2>(), TypeName<A3>(), TypeName<A4>(),
                                  TypeName<A5>(), TypeName<A6>(), TypeName<A7>(), TypeName<A8>()]
         DeclareFunction(name, types, TypeName<R>())
@@ -1660,11 +1726,13 @@ Extend LuauState
     End Method
 
     /// Sets the global `name` to `f`, a function of 8 arguments that gives a result, and throws, as a Luau
-    /// function, as [Wrap] makes it.
+    /// function, as [Wrap] makes it: for a name of two parts, like `Doors.Near`, `Near` in
+    /// the global table `Doors`, a library, which is made when there's none.
     ///
     /// # Errors
     ///
-    /// A LuauError of MEMORY.
+    /// A LuauError of MEMORY, or of CONVERSION when the library's name is a
+    /// global that isn't a table.
     @PanicsAtCaller
     Public Method SetFunction<A1, A2, A3, A4, A5, A6, A7, A8, R>(name: String, f: Func(A1, A2, A3, A4, A5, A6, A7, A8): R Throws Error) Throws LuauError
         Where A1: LuauType
@@ -1676,7 +1744,7 @@ Extend LuauState
         Where A7: LuauType
         Where A8: LuauType
         Where R: LuauType
-        Try Set(name, Try Wrap(f, name))
+        Try SetNamedFunction(name, Try Wrap(f, name))
         Local types: String[] = [TypeName<A1>(), TypeName<A2>(), TypeName<A3>(), TypeName<A4>(),
                                  TypeName<A5>(), TypeName<A6>(), TypeName<A7>(), TypeName<A8>()]
         DeclareFunction(name, types, TypeName<R>())
@@ -1725,11 +1793,13 @@ Extend LuauState
     End Method
 
     /// Sets the global `name` to `f`, a function of 8 arguments that gives nothing, as a Luau
-    /// function, as [Wrap] makes it.
+    /// function, as [Wrap] makes it: for a name of two parts, like `Doors.Near`, `Near` in
+    /// the global table `Doors`, a library, which is made when there's none.
     ///
     /// # Errors
     ///
-    /// A LuauError of MEMORY.
+    /// A LuauError of MEMORY, or of CONVERSION when the library's name is a
+    /// global that isn't a table.
     @PanicsAtCaller
     Public Method SetFunction<A1, A2, A3, A4, A5, A6, A7, A8>(name: String,
                                                               f: Func(A1, A2, A3, A4, A5, A6, A7,
@@ -1742,7 +1812,7 @@ Extend LuauState
         Where A6: LuauType
         Where A7: LuauType
         Where A8: LuauType
-        Try Set(name, Try Wrap(f, name))
+        Try SetNamedFunction(name, Try Wrap(f, name))
         Local types: String[] = [TypeName<A1>(), TypeName<A2>(), TypeName<A3>(), TypeName<A4>(),
                                  TypeName<A5>(), TypeName<A6>(), TypeName<A7>(), TypeName<A8>()]
         DeclareFunction(name, types, Null)
@@ -1790,11 +1860,13 @@ Extend LuauState
     End Method
 
     /// Sets the global `name` to `f`, a function of 8 arguments that gives nothing, and throws, as a Luau
-    /// function, as [Wrap] makes it.
+    /// function, as [Wrap] makes it: for a name of two parts, like `Doors.Near`, `Near` in
+    /// the global table `Doors`, a library, which is made when there's none.
     ///
     /// # Errors
     ///
-    /// A LuauError of MEMORY.
+    /// A LuauError of MEMORY, or of CONVERSION when the library's name is a
+    /// global that isn't a table.
     @PanicsAtCaller
     Public Method SetFunction<A1, A2, A3, A4, A5, A6, A7, A8>(name: String,
                                                               f: Func(
@@ -1808,7 +1880,7 @@ Extend LuauState
         Where A6: LuauType
         Where A7: LuauType
         Where A8: LuauType
-        Try Set(name, Try Wrap(f, name))
+        Try SetNamedFunction(name, Try Wrap(f, name))
         Local types: String[] = [TypeName<A1>(), TypeName<A2>(), TypeName<A3>(), TypeName<A4>(),
                                  TypeName<A5>(), TypeName<A6>(), TypeName<A7>(), TypeName<A8>()]
         DeclareFunction(name, types, Null)
@@ -1864,7 +1936,7 @@ Extend LuauState
     /// A LuauError of MEMORY.
     @PanicsAtCaller
     Public Method SetAsync<R: LuauType>(name: String, f: Func(): Task<R>) Throws LuauError
-        Try Set(name, Try WrapAsync(f, name))
+        Try SetNamedFunction(name, Try WrapAsync(f, name))
         Local types: String[] = []
         DeclareFunction(name, types, TypeName<R>())
     End Method
@@ -1901,7 +1973,7 @@ Extend LuauState
     @PanicsAtCaller
     Public Method SetAsync<R: LuauType>(name: String,
                                         f: Func(): (Task<R> Throws Error)) Throws LuauError
-        Try Set(name, Try WrapAsync(f, name))
+        Try SetNamedFunction(name, Try WrapAsync(f, name))
         Local types: String[] = []
         DeclareFunction(name, types, TypeName<R>())
     End Method
@@ -1938,7 +2010,7 @@ Extend LuauState
     /// A LuauError of MEMORY.
     @PanicsAtCaller
     Public Method SetAsync(name: String, f: Func(): Task) Throws LuauError
-        Try Set(name, Try WrapAsync(f, name))
+        Try SetNamedFunction(name, Try WrapAsync(f, name))
         Local types: String[] = []
         DeclareFunction(name, types, Null)
     End Method
@@ -1974,7 +2046,7 @@ Extend LuauState
     /// A LuauError of MEMORY.
     @PanicsAtCaller
     Public Method SetAsync(name: String, f: Func(): (Task Throws Error)) Throws LuauError
-        Try Set(name, Try WrapAsync(f, name))
+        Try SetNamedFunction(name, Try WrapAsync(f, name))
         Local types: String[] = []
         DeclareFunction(name, types, Null)
     End Method
@@ -2013,7 +2085,7 @@ Extend LuauState
     Public Method SetAsync<A1, R>(name: String, f: Func(A1): Task<R>) Throws LuauError
         Where A1: LuauType
         Where R: LuauType
-        Try Set(name, Try WrapAsync(f, name))
+        Try SetNamedFunction(name, Try WrapAsync(f, name))
         Local types: String[] = [TypeName<A1>()]
         DeclareFunction(name, types, TypeName<R>())
     End Method
@@ -2055,7 +2127,7 @@ Extend LuauState
                                   f: Func(A1): (Task<R> Throws Error)) Throws LuauError
         Where A1: LuauType
         Where R: LuauType
-        Try Set(name, Try WrapAsync(f, name))
+        Try SetNamedFunction(name, Try WrapAsync(f, name))
         Local types: String[] = [TypeName<A1>()]
         DeclareFunction(name, types, TypeName<R>())
     End Method
@@ -2095,7 +2167,7 @@ Extend LuauState
     /// A LuauError of MEMORY.
     @PanicsAtCaller
     Public Method SetAsync<A1: LuauType>(name: String, f: Func(A1): Task) Throws LuauError
-        Try Set(name, Try WrapAsync(f, name))
+        Try SetNamedFunction(name, Try WrapAsync(f, name))
         Local types: String[] = [TypeName<A1>()]
         DeclareFunction(name, types, Null)
     End Method
@@ -2133,7 +2205,7 @@ Extend LuauState
     @PanicsAtCaller
     Public Method SetAsync<A1: LuauType>(name: String,
                                          f: Func(A1): (Task Throws Error)) Throws LuauError
-        Try Set(name, Try WrapAsync(f, name))
+        Try SetNamedFunction(name, Try WrapAsync(f, name))
         Local types: String[] = [TypeName<A1>()]
         DeclareFunction(name, types, Null)
     End Method
@@ -2174,7 +2246,7 @@ Extend LuauState
         Where A1: LuauType
         Where A2: LuauType
         Where R: LuauType
-        Try Set(name, Try WrapAsync(f, name))
+        Try SetNamedFunction(name, Try WrapAsync(f, name))
         Local types: String[] = [TypeName<A1>(), TypeName<A2>()]
         DeclareFunction(name, types, TypeName<R>())
     End Method
@@ -2219,7 +2291,7 @@ Extend LuauState
         Where A1: LuauType
         Where A2: LuauType
         Where R: LuauType
-        Try Set(name, Try WrapAsync(f, name))
+        Try SetNamedFunction(name, Try WrapAsync(f, name))
         Local types: String[] = [TypeName<A1>(), TypeName<A2>()]
         DeclareFunction(name, types, TypeName<R>())
     End Method
@@ -2263,7 +2335,7 @@ Extend LuauState
     Public Method SetAsync<A1, A2>(name: String, f: Func(A1, A2): Task) Throws LuauError
         Where A1: LuauType
         Where A2: LuauType
-        Try Set(name, Try WrapAsync(f, name))
+        Try SetNamedFunction(name, Try WrapAsync(f, name))
         Local types: String[] = [TypeName<A1>(), TypeName<A2>()]
         DeclareFunction(name, types, Null)
     End Method
@@ -2306,7 +2378,7 @@ Extend LuauState
                                    f: Func(A1, A2): (Task Throws Error)) Throws LuauError
         Where A1: LuauType
         Where A2: LuauType
-        Try Set(name, Try WrapAsync(f, name))
+        Try SetNamedFunction(name, Try WrapAsync(f, name))
         Local types: String[] = [TypeName<A1>(), TypeName<A2>()]
         DeclareFunction(name, types, Null)
     End Method
@@ -2352,7 +2424,7 @@ Extend LuauState
         Where A2: LuauType
         Where A3: LuauType
         Where R: LuauType
-        Try Set(name, Try WrapAsync(f, name))
+        Try SetNamedFunction(name, Try WrapAsync(f, name))
         Local types: String[] = [TypeName<A1>(), TypeName<A2>(), TypeName<A3>()]
         DeclareFunction(name, types, TypeName<R>())
     End Method
@@ -2401,7 +2473,7 @@ Extend LuauState
         Where A2: LuauType
         Where A3: LuauType
         Where R: LuauType
-        Try Set(name, Try WrapAsync(f, name))
+        Try SetNamedFunction(name, Try WrapAsync(f, name))
         Local types: String[] = [TypeName<A1>(), TypeName<A2>(), TypeName<A3>()]
         DeclareFunction(name, types, TypeName<R>())
     End Method
@@ -2448,7 +2520,7 @@ Extend LuauState
         Where A1: LuauType
         Where A2: LuauType
         Where A3: LuauType
-        Try Set(name, Try WrapAsync(f, name))
+        Try SetNamedFunction(name, Try WrapAsync(f, name))
         Local types: String[] = [TypeName<A1>(), TypeName<A2>(), TypeName<A3>()]
         DeclareFunction(name, types, Null)
     End Method
@@ -2494,7 +2566,7 @@ Extend LuauState
         Where A1: LuauType
         Where A2: LuauType
         Where A3: LuauType
-        Try Set(name, Try WrapAsync(f, name))
+        Try SetNamedFunction(name, Try WrapAsync(f, name))
         Local types: String[] = [TypeName<A1>(), TypeName<A2>(), TypeName<A3>()]
         DeclareFunction(name, types, Null)
     End Method
@@ -2543,7 +2615,7 @@ Extend LuauState
         Where A3: LuauType
         Where A4: LuauType
         Where R: LuauType
-        Try Set(name, Try WrapAsync(f, name))
+        Try SetNamedFunction(name, Try WrapAsync(f, name))
         Local types: String[] = [TypeName<A1>(), TypeName<A2>(), TypeName<A3>(), TypeName<A4>()]
         DeclareFunction(name, types, TypeName<R>())
     End Method
@@ -2596,7 +2668,7 @@ Extend LuauState
         Where A3: LuauType
         Where A4: LuauType
         Where R: LuauType
-        Try Set(name, Try WrapAsync(f, name))
+        Try SetNamedFunction(name, Try WrapAsync(f, name))
         Local types: String[] = [TypeName<A1>(), TypeName<A2>(), TypeName<A3>(), TypeName<A4>()]
         DeclareFunction(name, types, TypeName<R>())
     End Method
@@ -2648,7 +2720,7 @@ Extend LuauState
         Where A2: LuauType
         Where A3: LuauType
         Where A4: LuauType
-        Try Set(name, Try WrapAsync(f, name))
+        Try SetNamedFunction(name, Try WrapAsync(f, name))
         Local types: String[] = [TypeName<A1>(), TypeName<A2>(), TypeName<A3>(), TypeName<A4>()]
         DeclareFunction(name, types, Null)
     End Method
@@ -2699,7 +2771,7 @@ Extend LuauState
         Where A2: LuauType
         Where A3: LuauType
         Where A4: LuauType
-        Try Set(name, Try WrapAsync(f, name))
+        Try SetNamedFunction(name, Try WrapAsync(f, name))
         Local types: String[] = [TypeName<A1>(), TypeName<A2>(), TypeName<A3>(), TypeName<A4>()]
         DeclareFunction(name, types, Null)
     End Method
@@ -2753,7 +2825,7 @@ Extend LuauState
         Where A4: LuauType
         Where A5: LuauType
         Where R: LuauType
-        Try Set(name, Try WrapAsync(f, name))
+        Try SetNamedFunction(name, Try WrapAsync(f, name))
         Local types: String[] = [TypeName<A1>(), TypeName<A2>(), TypeName<A3>(), TypeName<A4>(),
                                  TypeName<A5>()]
         DeclareFunction(name, types, TypeName<R>())
@@ -2810,7 +2882,7 @@ Extend LuauState
         Where A4: LuauType
         Where A5: LuauType
         Where R: LuauType
-        Try Set(name, Try WrapAsync(f, name))
+        Try SetNamedFunction(name, Try WrapAsync(f, name))
         Local types: String[] = [TypeName<A1>(), TypeName<A2>(), TypeName<A3>(), TypeName<A4>(),
                                  TypeName<A5>()]
         DeclareFunction(name, types, TypeName<R>())
@@ -2867,7 +2939,7 @@ Extend LuauState
         Where A3: LuauType
         Where A4: LuauType
         Where A5: LuauType
-        Try Set(name, Try WrapAsync(f, name))
+        Try SetNamedFunction(name, Try WrapAsync(f, name))
         Local types: String[] = [TypeName<A1>(), TypeName<A2>(), TypeName<A3>(), TypeName<A4>(),
                                  TypeName<A5>()]
         DeclareFunction(name, types, Null)
@@ -2922,7 +2994,7 @@ Extend LuauState
         Where A3: LuauType
         Where A4: LuauType
         Where A5: LuauType
-        Try Set(name, Try WrapAsync(f, name))
+        Try SetNamedFunction(name, Try WrapAsync(f, name))
         Local types: String[] = [TypeName<A1>(), TypeName<A2>(), TypeName<A3>(), TypeName<A4>(),
                                  TypeName<A5>()]
         DeclareFunction(name, types, Null)
@@ -2980,7 +3052,7 @@ Extend LuauState
         Where A5: LuauType
         Where A6: LuauType
         Where R: LuauType
-        Try Set(name, Try WrapAsync(f, name))
+        Try SetNamedFunction(name, Try WrapAsync(f, name))
         Local types: String[] = [TypeName<A1>(), TypeName<A2>(), TypeName<A3>(), TypeName<A4>(),
                                  TypeName<A5>(), TypeName<A6>()]
         DeclareFunction(name, types, TypeName<R>())
@@ -3040,7 +3112,7 @@ Extend LuauState
         Where A5: LuauType
         Where A6: LuauType
         Where R: LuauType
-        Try Set(name, Try WrapAsync(f, name))
+        Try SetNamedFunction(name, Try WrapAsync(f, name))
         Local types: String[] = [TypeName<A1>(), TypeName<A2>(), TypeName<A3>(), TypeName<A4>(),
                                  TypeName<A5>(), TypeName<A6>()]
         DeclareFunction(name, types, TypeName<R>())
@@ -3101,7 +3173,7 @@ Extend LuauState
         Where A4: LuauType
         Where A5: LuauType
         Where A6: LuauType
-        Try Set(name, Try WrapAsync(f, name))
+        Try SetNamedFunction(name, Try WrapAsync(f, name))
         Local types: String[] = [TypeName<A1>(), TypeName<A2>(), TypeName<A3>(), TypeName<A4>(),
                                  TypeName<A5>(), TypeName<A6>()]
         DeclareFunction(name, types, Null)
@@ -3160,7 +3232,7 @@ Extend LuauState
         Where A4: LuauType
         Where A5: LuauType
         Where A6: LuauType
-        Try Set(name, Try WrapAsync(f, name))
+        Try SetNamedFunction(name, Try WrapAsync(f, name))
         Local types: String[] = [TypeName<A1>(), TypeName<A2>(), TypeName<A3>(), TypeName<A4>(),
                                  TypeName<A5>(), TypeName<A6>()]
         DeclareFunction(name, types, Null)
@@ -3222,7 +3294,7 @@ Extend LuauState
         Where A6: LuauType
         Where A7: LuauType
         Where R: LuauType
-        Try Set(name, Try WrapAsync(f, name))
+        Try SetNamedFunction(name, Try WrapAsync(f, name))
         Local types: String[] = [TypeName<A1>(), TypeName<A2>(), TypeName<A3>(), TypeName<A4>(),
                                  TypeName<A5>(), TypeName<A6>(), TypeName<A7>()]
         DeclareFunction(name, types, TypeName<R>())
@@ -3283,7 +3355,7 @@ Extend LuauState
         Where A6: LuauType
         Where A7: LuauType
         Where R: LuauType
-        Try Set(name, Try WrapAsync(f, name))
+        Try SetNamedFunction(name, Try WrapAsync(f, name))
         Local types: String[] = [TypeName<A1>(), TypeName<A2>(), TypeName<A3>(), TypeName<A4>(),
                                  TypeName<A5>(), TypeName<A6>(), TypeName<A7>()]
         DeclareFunction(name, types, TypeName<R>())
@@ -3344,7 +3416,7 @@ Extend LuauState
         Where A5: LuauType
         Where A6: LuauType
         Where A7: LuauType
-        Try Set(name, Try WrapAsync(f, name))
+        Try SetNamedFunction(name, Try WrapAsync(f, name))
         Local types: String[] = [TypeName<A1>(), TypeName<A2>(), TypeName<A3>(), TypeName<A4>(),
                                  TypeName<A5>(), TypeName<A6>(), TypeName<A7>()]
         DeclareFunction(name, types, Null)
@@ -3405,7 +3477,7 @@ Extend LuauState
         Where A5: LuauType
         Where A6: LuauType
         Where A7: LuauType
-        Try Set(name, Try WrapAsync(f, name))
+        Try SetNamedFunction(name, Try WrapAsync(f, name))
         Local types: String[] = [TypeName<A1>(), TypeName<A2>(), TypeName<A3>(), TypeName<A4>(),
                                  TypeName<A5>(), TypeName<A6>(), TypeName<A7>()]
         DeclareFunction(name, types, Null)
@@ -3470,7 +3542,7 @@ Extend LuauState
         Where A7: LuauType
         Where A8: LuauType
         Where R: LuauType
-        Try Set(name, Try WrapAsync(f, name))
+        Try SetNamedFunction(name, Try WrapAsync(f, name))
         Local types: String[] = [TypeName<A1>(), TypeName<A2>(), TypeName<A3>(), TypeName<A4>(),
                                  TypeName<A5>(), TypeName<A6>(), TypeName<A7>(), TypeName<A8>()]
         DeclareFunction(name, types, TypeName<R>())
@@ -3532,7 +3604,7 @@ Extend LuauState
         Where A7: LuauType
         Where A8: LuauType
         Where R: LuauType
-        Try Set(name, Try WrapAsync(f, name))
+        Try SetNamedFunction(name, Try WrapAsync(f, name))
         Local types: String[] = [TypeName<A1>(), TypeName<A2>(), TypeName<A3>(), TypeName<A4>(),
                                  TypeName<A5>(), TypeName<A6>(), TypeName<A7>(), TypeName<A8>()]
         DeclareFunction(name, types, TypeName<R>())
@@ -3596,7 +3668,7 @@ Extend LuauState
         Where A6: LuauType
         Where A7: LuauType
         Where A8: LuauType
-        Try Set(name, Try WrapAsync(f, name))
+        Try SetNamedFunction(name, Try WrapAsync(f, name))
         Local types: String[] = [TypeName<A1>(), TypeName<A2>(), TypeName<A3>(), TypeName<A4>(),
                                  TypeName<A5>(), TypeName<A6>(), TypeName<A7>(), TypeName<A8>()]
         DeclareFunction(name, types, Null)
@@ -3656,7 +3728,7 @@ Extend LuauState
         Where A6: LuauType
         Where A7: LuauType
         Where A8: LuauType
-        Try Set(name, Try WrapAsync(f, name))
+        Try SetNamedFunction(name, Try WrapAsync(f, name))
         Local types: String[] = [TypeName<A1>(), TypeName<A2>(), TypeName<A3>(), TypeName<A4>(),
                                  TypeName<A5>(), TypeName<A6>(), TypeName<A7>(), TypeName<A8>()]
         DeclareFunction(name, types, Null)

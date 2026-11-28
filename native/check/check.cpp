@@ -741,8 +741,12 @@ void fbl_check_free(uint64_t checker) try {
     fbl::escaped();
 }
 
-int32_t fbl_check_definitions(uint64_t checker, const uint8_t* text, int64_t length,
-                              const char* name) try {
+namespace {
+
+// Loads definitions, as fbl_check_definitions and fbl_check_definitions_at do: the error's line
+// into `line`, if it's given, with the message alone, or else with the name and line before it.
+int32_t loaded_definitions(uint64_t checker, const uint8_t* text, int64_t length, const char* name,
+                           int32_t* line) {
     const using_t used(checker);
     checker_t* found = used.get();
     if (found == nullptr) {
@@ -761,25 +765,56 @@ int32_t fbl_check_definitions(uint64_t checker, const uint8_t* text, int64_t len
     const Luau::LoadDefinitionFileResult result = found->frontend.loadDefinitionFile(
         globals, globals.globalScope, source, std::string("@") + name, false);
     Luau::freeze(globals.globalTypes);
+    // The error, at its line, said as the caller wants it.
+    const auto said = [name, line](unsigned at, const std::string& message) {
+        if (line != nullptr) {
+            *line = static_cast<int32_t>(at + 1);
+            fbl::fail(message);
+        } else {
+            fbl::fail(fbl::formatted("{}:{}: {}", name, at + 1, message));
+        }
+        return FBL_SYNTAX;
+    };
     if (!result.parseResult.errors.empty()) {
         const Luau::ParseError& error = result.parseResult.errors.front();
-        fbl::fail(fbl::formatted("{}:{}: {}", name, error.getLocation().begin.line + 1,
-                                 error.getMessage()));
-        return FBL_SYNTAX;
+        return said(error.getLocation().begin.line, error.getMessage());
     }
     if (result.module != nullptr && !result.module->errors.empty()) {
         const Luau::TypeError& error = result.module->errors.front();
-        fbl::fail(fbl::formatted("{}:{}: {}", name, error.location.begin.line + 1,
-                                 Luau::toString(error)));
-        return FBL_SYNTAX;
+        return said(error.location.begin.line, Luau::toString(error));
     }
     if (!result.success) {
+        if (line != nullptr) {
+            *line = 0;
+        }
         fbl::fail(fbl::formatted("{}: the definitions didn't load", name));
         return FBL_SYNTAX;
     }
     // What was checked before saw other definitions.
     found->frontend.clear();
     return FBL_OK;
+}
+
+} // namespace
+
+int32_t fbl_check_definitions(uint64_t checker, const uint8_t* text, int64_t length,
+                              const char* name) try {
+    return loaded_definitions(checker, text, length, name, nullptr);
+} catch (const std::bad_alloc&) {
+    fbl::fail("not enough memory for the definitions");
+    return FBL_MEMORY;
+} catch (...) {
+    return fbl::escaped();
+}
+
+int32_t fbl_check_definitions_at(uint64_t checker, const uint8_t* text, int64_t length,
+                                 const char* name, int32_t* line) try {
+    if (line == nullptr) {
+        fbl::fail("an error's line needs somewhere to go");
+        return FBL_MISUSE;
+    }
+    *line = 0;
+    return loaded_definitions(checker, text, length, name, line);
 } catch (const std::bad_alloc&) {
     fbl::fail("not enough memory for the definitions");
     return FBL_MEMORY;

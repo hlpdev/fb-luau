@@ -825,3 +825,22 @@ Written while the PC was kept free for the user: none of it built or run until t
   would then pay one store, and a runaway one would stop up to two ticks past its budget, not
   within a millisecond. That trades the budget's precision for 15 ns, so it's the lane's and
   the coordinator's to ask for; it isn't done.
+
+## 0.2.0, the game's rework, L6 and L9 of the definitions, and why not L7's names and L8 (2026-11-27)
+
+- L6: a game gives its scripts libraries, `Doors.Near`, which Definitions wrote as a table of
+  anything. `SetFunction` and `SetAsync` take a name of two parts now, which sets the second in
+  the global table of the first, made when there's none, and Definitions declares the library as
+  a table of its functions' types, `declare Doors: { Near: (a1: number) -> boolean, ... }`. A
+  name with a dot was a global no script could name, so nothing that worked changes. One that
+  isn't two Luau names panics; a library's name that holds what isn't a table is a CONVERSION
+  error.
+- L9: `AddDefinitions(files)` adds several files as one, joined in their order, so one can name
+  a type another declares, which Luau's definitions resolve in one file and not across two. An
+  error's line comes apart from its message (`fbl_check_definitions_at`), and the package says
+  which file and which of its lines.
+- L7's parameter names and L8's docs need FutureBlitz's reflection to give a Method's parameter
+  names and its `///` doc, which it doesn't: `m` has Name, Has, Attribute, and Call. That's the
+  fb lane's, sent to the coordinator with fbengine-notes/luau/reflect_names/; Definitions keeps
+  `a1` and no docs until it can. A function argument's own signature, `(e: HurtEvent) -> ()`,
+  needs a typed callback, which the package hasn't: a LuauFunction is any function.
