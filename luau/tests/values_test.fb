@@ -81,6 +81,72 @@ Function AValueOfTheProgramsIsMadeALuauValue() Throws LuauError
            LuauErrorKind.CONVERSION)
 End Function
 
+/// A person whose condition is a table of its State's or nil, which holds no State for the nil.
+Class Patient Implements LuauObject
+    Field conditions: Map<String, LuauTable>
+
+    New()
+        conditions = {}
+    End New
+
+    @LuauAction Method Take(id: String, condition: LuauTable)
+        conditions[id] = condition
+    End Method
+
+    @LuauExpose Method Condition(id: String): LuauValue Throws LuauError
+        Local condition = conditions.Get(id)
+        If condition == Null Then Return LuauValue.Nil()
+        Return Try LuauValue.Of(condition)
+    End Method
+End Class
+
+@Test
+Function ANilOfNoStatesAndATablesValueNeedNoState() Throws LuauError
+    Local none = LuauValue.Nil()
+    Expect(none.IsNil && "{none}" == "nil")
+    Expect(Try none.Read<LuauNil>() == LuauNil())
+    // It goes to any State, and to two.
+    Local lua = LuauState()
+    Local other = LuauState()
+    Try lua.Set("none", none)
+    Try other.Set("none", none)
+    Expect(Try lua.Evaluate<Bool>("return none == nil"))
+    Expect(Try other.Evaluate<Bool>("return none == nil"))
+    Local table = Try lua.NewTable([1, 2, 3])
+    Local kept = Try LuauValue.Of(table)
+    Expect(kept.Kind == LuauValueKind.TABLE && Try kept.Read<LuauTable>().Length() == 3)
+    Try lua.Set("kept", kept)
+    Expect(Try lua.Evaluate<Bool>("return #kept == 3"))
+    Expect(Try lua.Evaluate<LuauTable>("return kept").Length() == 3)
+End Function
+
+@Test
+Function AnExposedMethodGivesATableOrANilOfNoStates() Throws LuauError
+    Local lua = LuauState()
+    Try lua.Register<Patient>()
+    Try lua.Set("patient", Patient())
+    Try lua.Run(r"patient:Take('blinking', { ticks = 3 })")
+    Expect(Try lua.Evaluate<Bool>("return patient:Condition('bleeding') == nil"))
+    Expect(Try lua.Evaluate<Int>("return patient:Condition('blinking').ticks") == 3)
+End Function
+
+/// A State that has a Patient, which holds a table of it, dropped without Close.
+Function PatientDropped() Throws LuauError
+    Local lua = LuauState()
+    Try lua.Register<Patient>()
+    Local patient = Patient()
+    Try lua.Set("patient", patient)
+    Try lua.Run(r"patient:Take('blinking', { ticks = 3 })")
+    Try lua.Evaluate<LuauValue>("return patient:Condition('bleeding')")
+End Function
+
+@Test
+Function AStateWhoseObjectGivesANilOfNoStatesGoes() Throws LuauError
+    Local before = LuauStatesOpen(here: True)
+    Try PatientDropped()
+    Expect(LuauStatesOpen(here: True) == before)
+End Function
+
 @Test
 Function ALuauIntegerReadAsANumberSetsNoError() Throws LuauError
     Local lua = LuauState()

@@ -6,6 +6,7 @@ Import "./c/fbl_frame"
 Import "./c/fbl_ref"
 Import "./errors"
 Import "./state"
+Import "./tables"
 Import "./values"
 
 /// What type a [LuauValue] is, as Luau's `type()` names it.
@@ -63,7 +64,7 @@ Public Class LuauValue Implements LuauType, Printable
     // The State's reference to anything else, or 0.
     ReadOnly Field ref: Int32
 
-    New(kind: LuauValueKind, owner: LuauState, flag: Bool, number: Float64, integer: Int64,
+    New(kind: LuauValueKind, owner: LuauState?, flag: Bool, number: Float64, integer: Int64,
         bytes: UInt8[], ref: Int32)
         Kind = kind
         Self.owner = owner
@@ -156,6 +157,47 @@ Public Class LuauValue Implements LuauType, Printable
     /// ```
     Public Static Method Nil(lua: LuauState): LuauValue
         Return LuauValue(LuauValueKind.NIL, lua, False, 0, 0, [], 0)
+    End Method
+
+    /// A nil of no State's, which goes to any: what a function of the program's gives for
+    /// "nothing" where its result is a LuauValue, with no State to hold for it.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// # Import luau
+    /// Local lua = LuauState()
+    /// Try lua.SetFunction("item", Function(): LuauValue => LuauValue.Nil())
+    /// Expect(Try lua.Evaluate<Bool>("return item() == nil"))
+    /// ```
+    Public Static Method Nil(): LuauValue
+        Return LuauValue(LuauValueKind.NIL, Null, False, 0, 0, [], 0)
+    End Method
+
+    /// `table` as a LuauValue of its own State's, which it keeps there until the LuauValue goes:
+    /// what a function of the program's gives where its result is a table or nil, with no State
+    /// to hold for it.
+    ///
+    /// # Errors
+    ///
+    /// A LuauError of MEMORY when its State has no room for it.
+    ///
+    /// # Panics
+    ///
+    /// Once its State is closed.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// # Import luau
+    /// Local lua = LuauState()
+    /// Local table = Try lua.Evaluate<LuauTable>(r"return { 1, 2 }")
+    /// Local value = Try LuauValue.Of(table)
+    /// Expect(value.Kind == LuauValueKind.TABLE && Try value.Read<LuauTable>().Length() == 2)
+    /// ```
+    @PanicsAtCaller
+    Public Static Method Of(table: LuauTable): LuauValue Throws LuauError
+        Return Try Of(table.Owner, table)
     End Method
 
     /// `value` as a LuauValue of `lua`'s, as Luau would have it once it's given: what a function

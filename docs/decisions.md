@@ -1012,3 +1012,25 @@ Written while the PC was kept free for the user: none of it built or run until t
   per module takes eight or more, as each module runs to its own; with the one deadline, about
   two here. The test takes the least of three checks, as load only adds, and holds it to six.
   With the shared deadline taken out, it took sixteen.
+
+## 0.3.0, the game's L11 and L12 (2026-11-28)
+
+- **A State with a registered type's Methods goes when dropped (L11):** it already did. The
+  game's State was kept by a function of its own, `__kit_get_property`, which captured the State
+  strongly; the State keeps its functions, so the two kept each other. The leak report then lists
+  the State's `LuauFunction`s, one per Method of a registered type, which looked like the cause.
+  A `LuauFunction` and a builder hold their State weakly. Nothing changes in the code; a test
+  drops States with a type of Methods that take arguments, throw, and take a `LuauValue`, and the
+  guide's lifetimes section says a function that captures its State is a cycle, and what the
+  leak report shows of one.
+- **`T?` still doesn't cross (L12):** fb 1.5.0 still refuses an Extend of a `T?`, and the For
+  Method loop over `Func(): R` still takes a `T?` result (both programs in fbengine-notes/luau,
+  rerun), so finding 140 stands with fb. Meanwhile `LuauValue.Nil()` is a nil of no State's, which
+  goes to any, and `LuauValue.Of(table)` a table's value of its own State's, so an object the
+  State keeps gives a table or nil with no State to hold. They're in 0.3.0, which isn't
+  published yet.
+- **A compile test's check runs with no budget:** "a compile past the time budget is a timeout
+  once it returns" failed once in verify, its `assert(loaded == false)` a timeout: a call of its
+  own under the test's 1 ms budget, which a busy machine's preemption passed. It didn't fail
+  again in 80 runs, alone or with every core busy, so it fails first only as verify ran it. The
+  check now holds the budget off, by `fbl_state_budget_held`, as 0.2.0's setup does.

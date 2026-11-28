@@ -365,6 +365,9 @@ TEST_CASE("a compile past the time budget is a timeout once it returns") {
                                   static_cast<int64_t>(source.size())) == FBL_OK);
     CHECK(fbl_call_function(lua.handle, frame, 0, 0) == FBL_TIMEOUT);
     CHECK(fbl_frame_close(lua.handle, frame));
+    // The check is a call of its own, which a busy machine's preemption can keep past a
+    // millisecond's budget: it runs with none.
+    REQUIRE(fbl_state_budget_held(lua.handle, 1) == FBL_OK);
     CHECK(lua.run("assert(loaded == false)") == FBL_OK);
 }
 

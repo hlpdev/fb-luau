@@ -288,3 +288,40 @@ Function AMethodWithADefaultParameterIsntRefused() Throws LuauError
     Try lua.Set("d", Defaulted())
     Expect(Try lua.Evaluate<Int>("return d:Sum(1, 5)") == 6)
 End Function
+
+Class Door Implements LuauObject
+    Field opened: Int = 0
+
+    @LuauAction Method Open()
+        opened++
+    End Method
+
+    @LuauExpose Method Opened(): Int => opened
+
+    @LuauAction Method Push(by: Float64)
+        opened += by As Int
+    End Method
+
+    @LuauAction Method Say(key: String, options: LuauValue) Throws LuauError
+        opened++
+    End Method
+
+    @LuauExpose Method Named(id: String): Int Throws LuauError => opened
+
+    @LuauGet Method Times(): Int => opened
+End Class
+
+/// Registers Door on a State it drops without Close.
+Function RegisteredAndDropped() Throws LuauError
+    Local lua = LuauState()
+    Try lua.Register<Door>()
+End Function
+
+@Test
+Function AStateWithARegisteredTypesMethodsGoesWhenDropped() Throws LuauError
+    Local before = LuauStatesOpen(here: True)
+    For round = 0 Until 4
+        Try RegisteredAndDropped()
+    End For
+    Expect(LuauStatesOpen(here: True) == before)
+End Function
