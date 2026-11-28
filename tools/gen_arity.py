@@ -72,7 +72,7 @@ def state_methods(count):
             lines.append("        Local types: String[] = [" + ", ".join(f"TypeName<{name}>()" for name in names) + "]")
             lines.append("        DeclareFunction(name, types, " + ("TypeName<R>()" if gives else "Null") + ")")
             for name in type_names:
-                lines.append(f"        {name}.LuauDeclare(DeclaredRecords)")
+                lines.append(f"        {name}.LuauDeclare(Self)")
             lines.append("    End Method")
             lines.append("")
             # Wrap.
@@ -132,7 +132,7 @@ def async_methods(count):
             lines.append("        Local types: String[] = [" + ", ".join(f"TypeName<{name}>()" for name in names) + "]")
             lines.append("        DeclareFunction(name, types, " + ("TypeName<R>()" if gives else "Null") + ")")
             for name in type_names:
-                lines.append(f"        {name}.LuauDeclare(DeclaredRecords)")
+                lines.append(f"        {name}.LuauDeclare(Self)")
             lines.append("    End Method")
             lines.append("")
             lines += doc("    ", f"`f`, a function of {counted(count)} {what}, an Async Function's, as a Luau\n"
@@ -289,18 +289,18 @@ def loop(attribute, func, type_names, throws):
     taken = [name for name in type_names if name not in ("R",)]
     if attribute == "LuauSet":
         lines.append("        Local types: String[] = [TypeName<V>()]")
-        lines.append("        type.Declare(LuauDeclaredKind.SETTER, name, types, Null)")
+        lines.append("        type.Declare(LuauDeclaredKind.SETTER, name, types, Null, m.ParameterNames, m.Doc)")
     elif attribute == "LuauGet":
         lines.append("        Local types: String[] = []")
-        lines.append("        type.Declare(LuauDeclaredKind.GETTER, name, types, TypeName<R>())")
+        lines.append("        type.Declare(LuauDeclaredKind.GETTER, name, types, TypeName<R>(), m.ParameterNames, m.Doc)")
     else:
         listed = ", ".join(f"TypeName<{name}>()" for name in taken)
         lines.append(f"        Local types: String[] = [{listed}]")
         result = "TypeName<R>()" if "R" in type_names else "Null"
-        lines.append(f"        type.Declare(LuauDeclaredKind.METHOD, name, types, {result})")
+        lines.append(f"        type.Declare(LuauDeclaredKind.METHOD, name, types, {result}, m.ParameterNames, m.Doc)")
     # The records its types are, for Definitions.
     for name in type_names:
-        lines.append(f"        {name}.LuauDeclare(DeclaredRecords)")
+        lines.append(f"        {name}.LuauDeclare(Self)")
     return lines
 
 

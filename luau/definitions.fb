@@ -22,12 +22,19 @@ Package Class LuauDeclared
     Package ReadOnly Field Arguments: String[]?
     /// What it gives: its type, Null for nothing, or "" for anything, as a LuauFunction gives.
     Package ReadOnly Field Result: String?
+    /// Its arguments' names, as the Method names its parameters, or Null for none known.
+    Package ReadOnly Field Names: String[]?
+    /// Its doc, the Method's `///`, or "".
+    Package ReadOnly Field Doc: String
 
-    Package New(kind: LuauDeclaredKind, name: String, arguments: String[]?, result: String?)
+    Package New(kind: LuauDeclaredKind, name: String, arguments: String[]?, result: String?,
+                names: String[]? = Null, doc: String = "")
         Kind = kind
         Name = name
         Arguments = arguments
         Result = result
+        Names = names
+        Doc = doc
     End New
 End Class
 
@@ -135,7 +142,8 @@ Function Signature(declared: LuauDeclared, method: Bool, objects: Map<String, Bo
         parameters.Add("...: any")
     Else
         For index = 0 Until arguments.Count
-            parameters.Add("a{index + 1}: {LuauTypeText(arguments[index], objects)}")
+            parameters.Add(
+                "{ArgumentName(declared, index)}: {LuauTypeText(arguments[index], objects)}")
         End For
     End If
     Local text = "(" + parameters.Join(", ") + ")"
@@ -143,6 +151,27 @@ Function Signature(declared: LuauDeclared, method: Bool, objects: Map<String, Bo
     If result == Null Then Return text
     If result == "" Then Return text + ": ...any"
     Return text + ": " + LuauTypeText(result, objects)
+End Function
+
+/// Argument `index`'s name: its parameter's, when it's a Luau name, or `a1`, `a2`, and so on.
+Function ArgumentName(declared: LuauDeclared, index: Int): String
+    Local names = declared.Names
+    If names != Null && index < names.Count && IsLuauName(names[index]) && names[index] != "self"
+        Return names[index]
+    End If
+    Return "a{index + 1}"
+End Function
+
+/// `doc` as Luau's doc comments, each of its lines after `---`, at `indent`, which an editor shows
+/// over what follows them; nothing for "".
+Function DocLines(doc: String, indent: String): String
+    If doc.Trim() == "" Then Return ""
+    Local text = ""
+    For line In doc.Trim().Split("\n")
+        Local trimmed = line.TrimEnd()
+        text += trimmed == "" ? "{indent}---\n" : "{indent}--- {trimmed}\n"
+    End For
+    Return text
 End Function
 
 /// A function's type, as a library's table has it: its parameters, then `->` and what it gives.
@@ -153,7 +182,8 @@ Function FunctionType(declared: LuauDeclared, objects: Map<String, Bool>): Strin
         parameters.Add("...any")
     Else
         For index = 0 Until arguments.Count
-            parameters.Add("a{index + 1}: {LuauTypeText(arguments[index], objects)}")
+            parameters.Add(
+                "{ArgumentName(declared, index)}: {LuauTypeText(arguments[index], objects)}")
         End For
     End If
     Local text = "(" + parameters.Join(", ") + ") -> "
@@ -250,9 +280,11 @@ Extend LuauState
             End For
         End If
         For record In Sorted(records)
-            text += "\nexport type {record} = {{\n"
+            text += "\n" + DocLines(DeclaredDocs.Get(record) ?? "", "")
+            text += "export type {record} = {{\n"
             For field In DeclaredRecords[record]
                 Local key = IsLuauName(field.0) ? field.0 : "[\"{field.0}\"]"
+                text += DocLines(field.2, "    ")
                 text += "    {key}: {LuauTypeText(field.1, objects)},\n"
             End For
             text += "}}\n"
@@ -262,7 +294,8 @@ Extend LuauState
             If IsLuauName(entry.0) Then typeNames.Add(entry.0)
         End For
         For typeName In Sorted(typeNames)
-            text += "\ndeclare extern type {typeName} with\n"
+            text += "\n" + DocLines(DeclaredDocs.Get(typeName) ?? "", "")
+            text += "declare extern type {typeName} with\n"
             Local members = DeclaredTypes.Get(typeName) ?? {}
             Local getters: Map<String, LuauDeclared> = {}
             Local setters: Map<String, LuauDeclared> = {}
@@ -294,6 +327,8 @@ Extend LuauState
                 Local write = "any"
                 Local taken = setter?.Arguments
                 If taken != Null && taken.Count == 1 Then write = LuauTypeText(taken[0], objects)
+                text += DocLines(getter != Null && getter.Doc != "" ? getter.Doc
+                                                                    : setter?.Doc ?? "", "    ")
                 If setter == Null
                     text += "    read {field}: {read}\n"
                 ElseIf getter == Null
@@ -309,6 +344,7 @@ Extend LuauState
             End For
             For key In Sorted(methods)
                 Local declared = members[key]
+                text += DocLines(declared.Doc, "    ")
                 text += "    function {declared.Name}{Signature(declared, True, objects)}\n"
             End For
             text += "end\n"
@@ -351,6 +387,7 @@ Extend LuauState
             For key In Sorted(libraries[library])
                 Local declared = DeclaredGlobals[key]
                 Local member = key.Slice(library.Length + 1, key.Length)
+                text += DocLines(declared.Doc, "    ")
                 text += "    {member}: {FunctionType(declared, objects)},\n"
             End For
             text += "}}\n"

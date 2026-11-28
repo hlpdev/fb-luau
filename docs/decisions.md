@@ -942,3 +942,18 @@ Written while the PC was kept free for the user: none of it built or run until t
   method of one argument 62 to 52; the program's call of a script's function of two 118 to 99
   with a budget, 105 to 82 without. The API had no users to keep, as the lane said, so the
   callbacks' signatures changed.
+
+## 0.2.0, the game's rework, L7's names and L8's docs, on fb's reflection of them (2026-11-27)
+
+- FutureBlitz master (ab86ddeb, the coordinator's finding 44) reflects a Method's parameter names,
+  `m.ParameterNames`, and a member's and a type's `///`, `.Doc` and `T.Doc`. Register's member
+  loops give each Method's names and doc to its declaration, a record's fields their docs, and a
+  registered type and a record their own, and Definitions writes a method's arguments by their
+  names, `function Open(self, force: number, from: string): boolean`, where each is a Luau name
+  and not `self`, `a1` and so on where it isn't, and each doc as `---` lines over what it's of, an
+  empty line `---`, which Luau's checker passes over and an editor shows.
+- A function set by SetFunction keeps `a1`: a Func value has no names, which the coordinator has
+  with the user. luau-lsp's docs JSON isn't written: it reads `---` over a definition too.
+- On its own branch, dev/0.2.0-docs, as it needs fb 1.5.0, which isn't released; built and tested
+  with a dev fb from ab86ddeb, which says it's 1.4.0. project.toml's `fb = ">=1.3.3"` becomes
+  `">=1.5.0"` when 1.5.0 is out, and luau isn't released on a dev fb.

@@ -28,9 +28,10 @@ Public Interface LuauType
     Static Method ToLuau(slots: LuauSlots, value: Self) Throws LuauError
     /// The value in slot `index` of `slots`, as this type.
     Static Method FromLuau(slots: LuauSlots, index: Int32): Self Throws LuauError
-    /// Keeps its own Luau type in `records`, by its name, for Definitions, when it has one to
-    /// declare: a record's fields, by their keys and their types' names. Nothing, for the others.
-    Static Method LuauDeclare(records: Map<String, (String, String)[]>)
+    /// Keeps its own Luau type in `state`, by its name, for Definitions, when it has one to
+    /// declare: a record's fields, by their keys, their types' names, and their docs. Nothing, for
+    /// the others.
+    Static Method LuauDeclare(state: LuauState)
     End Method
 End Interface
 

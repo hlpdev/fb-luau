@@ -326,3 +326,46 @@ Function DefinitionFilesAddedAsOneNameEachOthersTypes() Throws LuauError
          ("bad", "\ndeclare function (\n")]))?.Message ?? ""
     Expect(error.StartsWith("bad:2: "), error)
 End Function
+
+/// A door of the game's.
+Class DocumentedDoor Implements LuauObject
+    /// Opens it, if `force` is enough.
+    ///
+    /// From either side.
+    @LuauExpose Method Open(force: Float64, from: String): Bool => force > 1.0
+
+    /// How far it's open, 0 to 1.
+    @LuauGet Method Opened(): Float64 => 0.5
+
+    @LuauExpose Method Knock(times: Int): Int => times
+End Class
+
+/// How a stain's left.
+Struct StainedOptions Implements LuauRecord
+    /// How big, in meters across.
+    Field Size: Float64?
+    Field Turn: Float64?
+End Struct
+
+@Test
+Function DefinitionsNameArgumentsAndCarryDocs() Throws LuauError
+    Local lua = LuauState()
+    Try lua.Register<DocumentedDoor>()
+    Try lua.SetFunction("stain", Function(options: StainedOptions): Int => 1)
+    Local text = lua.Definitions()
+    Expect(text.Contains("--- A door of the game's.\ndeclare extern type DocumentedDoor with\n"),
+           text)
+    Expect(text.Contains("    --- How far it's open, 0 to 1.\n    read Opened: number\n"), text)
+    Expect(text.Contains(
+        "    --- Opens it, if `force` is enough.\n    ---\n    --- From either side.\n" +
+        "    function Open(self, force: number, from: string): boolean\n"), text)
+    Expect(text.Contains("    function Knock(self, times: number): number\n"), text)
+    Expect(text.Contains("--- How a stain's left.\nexport type StainedOptions = {{\n" +
+                         "    --- How big, in meters across.\n    Size: number?,\n    Turn: number?,\n}}\n"),
+           text)
+    // The checker takes them as they are.
+    Local checker =
+        Over({"mod.luau": "--!strict\nlocal n: number = stain({{ Size = 2 }})\nprint(n)\n"})
+    Try checker.AddDefinitions(text, "game")
+    Expect((Try checker.Check("mod")).Count == 0)
+End Function

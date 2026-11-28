@@ -28,7 +28,7 @@ Extend LuauState
         Try SetNamedFunction(name, Try Wrap(f, name))
         Local types: String[] = []
         DeclareFunction(name, types, TypeName<R>())
-        R.LuauDeclare(DeclaredRecords)
+        R.LuauDeclare(Self)
     End Method
 
     /// `f`, a function of no arguments that gives a result, as a Luau function, named `name` in
@@ -67,7 +67,7 @@ Extend LuauState
         Try SetNamedFunction(name, Try Wrap(f, name))
         Local types: String[] = []
         DeclareFunction(name, types, TypeName<R>())
-        R.LuauDeclare(DeclaredRecords)
+        R.LuauDeclare(Self)
     End Method
 
     /// `f`, a function of no arguments that gives a result, and throws, as a Luau function, named `name` in
@@ -181,8 +181,8 @@ Extend LuauState
         Try SetNamedFunction(name, Try Wrap(f, name))
         Local types: String[] = [TypeName<A1>()]
         DeclareFunction(name, types, TypeName<R>())
-        A1.LuauDeclare(DeclaredRecords)
-        R.LuauDeclare(DeclaredRecords)
+        A1.LuauDeclare(Self)
+        R.LuauDeclare(Self)
     End Method
 
     /// `f`, a function of one argument that gives a result, as a Luau function, named `name` in
@@ -226,8 +226,8 @@ Extend LuauState
         Try SetNamedFunction(name, Try Wrap(f, name))
         Local types: String[] = [TypeName<A1>()]
         DeclareFunction(name, types, TypeName<R>())
-        A1.LuauDeclare(DeclaredRecords)
-        R.LuauDeclare(DeclaredRecords)
+        A1.LuauDeclare(Self)
+        R.LuauDeclare(Self)
     End Method
 
     /// `f`, a function of one argument that gives a result, and throws, as a Luau function, named `name` in
@@ -269,7 +269,7 @@ Extend LuauState
         Try SetNamedFunction(name, Try Wrap(f, name))
         Local types: String[] = [TypeName<A1>()]
         DeclareFunction(name, types, Null)
-        A1.LuauDeclare(DeclaredRecords)
+        A1.LuauDeclare(Self)
     End Method
 
     /// `f`, a function of one argument that gives nothing, as a Luau function, named `name` in
@@ -310,7 +310,7 @@ Extend LuauState
         Try SetNamedFunction(name, Try Wrap(f, name))
         Local types: String[] = [TypeName<A1>()]
         DeclareFunction(name, types, Null)
-        A1.LuauDeclare(DeclaredRecords)
+        A1.LuauDeclare(Self)
     End Method
 
     /// `f`, a function of one argument that gives nothing, and throws, as a Luau function, named `name` in
@@ -354,9 +354,9 @@ Extend LuauState
         Try SetNamedFunction(name, Try Wrap(f, name))
         Local types: String[] = [TypeName<A1>(), TypeName<A2>()]
         DeclareFunction(name, types, TypeName<R>())
-        A1.LuauDeclare(DeclaredRecords)
-        A2.LuauDeclare(DeclaredRecords)
-        R.LuauDeclare(DeclaredRecords)
+        A1.LuauDeclare(Self)
+        A2.LuauDeclare(Self)
+        R.LuauDeclare(Self)
     End Method
 
     /// `f`, a function of 2 arguments that gives a result, as a Luau function, named `name` in
@@ -404,9 +404,9 @@ Extend LuauState
         Try SetNamedFunction(name, Try Wrap(f, name))
         Local types: String[] = [TypeName<A1>(), TypeName<A2>()]
         DeclareFunction(name, types, TypeName<R>())
-        A1.LuauDeclare(DeclaredRecords)
-        A2.LuauDeclare(DeclaredRecords)
-        R.LuauDeclare(DeclaredRecords)
+        A1.LuauDeclare(Self)
+        A2.LuauDeclare(Self)
+        R.LuauDeclare(Self)
     End Method
 
     /// `f`, a function of 2 arguments that gives a result, and throws, as a Luau function, named `name` in
@@ -452,8 +452,8 @@ Extend LuauState
         Try SetNamedFunction(name, Try Wrap(f, name))
         Local types: String[] = [TypeName<A1>(), TypeName<A2>()]
         DeclareFunction(name, types, Null)
-        A1.LuauDeclare(DeclaredRecords)
-        A2.LuauDeclare(DeclaredRecords)
+        A1.LuauDeclare(Self)
+        A2.LuauDeclare(Self)
     End Method
 
     /// `f`, a function of 2 arguments that gives nothing, as a Luau function, named `name` in
@@ -499,8 +499,8 @@ Extend LuauState
         Try SetNamedFunction(name, Try Wrap(f, name))
         Local types: String[] = [TypeName<A1>(), TypeName<A2>()]
         DeclareFunction(name, types, Null)
-        A1.LuauDeclare(DeclaredRecords)
-        A2.LuauDeclare(DeclaredRecords)
+        A1.LuauDeclare(Self)
+        A2.LuauDeclare(Self)
     End Method
 
     /// `f`, a function of 2 arguments that gives nothing, and throws, as a Luau function, named `name` in
@@ -548,10 +548,10 @@ Extend LuauState
         Try SetNamedFunction(name, Try Wrap(f, name))
         Local types: String[] = [TypeName<A1>(), TypeName<A2>(), TypeName<A3>()]
         DeclareFunction(name, types, TypeName<R>())
-        A1.LuauDeclare(DeclaredRecords)
-        A2.LuauDeclare(DeclaredRecords)
-        A3.LuauDeclare(DeclaredRecords)
-        R.LuauDeclare(DeclaredRecords)
+        A1.LuauDeclare(Self)
+        A2.LuauDeclare(Self)
+        A3.LuauDeclare(Self)
+        R.LuauDeclare(Self)
     End Method
 
     /// `f`, a function of 3 arguments that gives a result, as a Luau function, named `name` in
@@ -602,10 +602,10 @@ Extend LuauState
         Try SetNamedFunction(name, Try Wrap(f, name))
         Local types: String[] = [TypeName<A1>(), TypeName<A2>(), TypeName<A3>()]
         DeclareFunction(name, types, TypeName<R>())
-        A1.LuauDeclare(DeclaredRecords)
-        A2.LuauDeclare(DeclaredRecords)
-        A3.LuauDeclare(DeclaredRecords)
-        R.LuauDeclare(DeclaredRecords)
+        A1.LuauDeclare(Self)
+        A2.LuauDeclare(Self)
+        A3.LuauDeclare(Self)
+        R.LuauDeclare(Self)
     End Method
 
     /// `f`, a function of 3 arguments that gives a result, and throws, as a Luau function, named `name` in
@@ -654,9 +654,9 @@ Extend LuauState
         Try SetNamedFunction(name, Try Wrap(f, name))
         Local types: String[] = [TypeName<A1>(), TypeName<A2>(), TypeName<A3>()]
         DeclareFunction(name, types, Null)
-        A1.LuauDeclare(DeclaredRecords)
-        A2.LuauDeclare(DeclaredRecords)
-        A3.LuauDeclare(DeclaredRecords)
+        A1.LuauDeclare(Self)
+        A2.LuauDeclare(Self)
+        A3.LuauDeclare(Self)
     End Method
 
     /// `f`, a function of 3 arguments that gives nothing, as a Luau function, named `name` in
@@ -706,9 +706,9 @@ Extend LuauState
         Try SetNamedFunction(name, Try Wrap(f, name))
         Local types: String[] = [TypeName<A1>(), TypeName<A2>(), TypeName<A3>()]
         DeclareFunction(name, types, Null)
-        A1.LuauDeclare(DeclaredRecords)
-        A2.LuauDeclare(DeclaredRecords)
-        A3.LuauDeclare(DeclaredRecords)
+        A1.LuauDeclare(Self)
+        A2.LuauDeclare(Self)
+        A3.LuauDeclare(Self)
     End Method
 
     /// `f`, a function of 3 arguments that gives nothing, and throws, as a Luau function, named `name` in
@@ -760,11 +760,11 @@ Extend LuauState
         Try SetNamedFunction(name, Try Wrap(f, name))
         Local types: String[] = [TypeName<A1>(), TypeName<A2>(), TypeName<A3>(), TypeName<A4>()]
         DeclareFunction(name, types, TypeName<R>())
-        A1.LuauDeclare(DeclaredRecords)
-        A2.LuauDeclare(DeclaredRecords)
-        A3.LuauDeclare(DeclaredRecords)
-        A4.LuauDeclare(DeclaredRecords)
-        R.LuauDeclare(DeclaredRecords)
+        A1.LuauDeclare(Self)
+        A2.LuauDeclare(Self)
+        A3.LuauDeclare(Self)
+        A4.LuauDeclare(Self)
+        R.LuauDeclare(Self)
     End Method
 
     /// `f`, a function of 4 arguments that gives a result, as a Luau function, named `name` in
@@ -819,11 +819,11 @@ Extend LuauState
         Try SetNamedFunction(name, Try Wrap(f, name))
         Local types: String[] = [TypeName<A1>(), TypeName<A2>(), TypeName<A3>(), TypeName<A4>()]
         DeclareFunction(name, types, TypeName<R>())
-        A1.LuauDeclare(DeclaredRecords)
-        A2.LuauDeclare(DeclaredRecords)
-        A3.LuauDeclare(DeclaredRecords)
-        A4.LuauDeclare(DeclaredRecords)
-        R.LuauDeclare(DeclaredRecords)
+        A1.LuauDeclare(Self)
+        A2.LuauDeclare(Self)
+        A3.LuauDeclare(Self)
+        A4.LuauDeclare(Self)
+        R.LuauDeclare(Self)
     End Method
 
     /// `f`, a function of 4 arguments that gives a result, and throws, as a Luau function, named `name` in
@@ -876,10 +876,10 @@ Extend LuauState
         Try SetNamedFunction(name, Try Wrap(f, name))
         Local types: String[] = [TypeName<A1>(), TypeName<A2>(), TypeName<A3>(), TypeName<A4>()]
         DeclareFunction(name, types, Null)
-        A1.LuauDeclare(DeclaredRecords)
-        A2.LuauDeclare(DeclaredRecords)
-        A3.LuauDeclare(DeclaredRecords)
-        A4.LuauDeclare(DeclaredRecords)
+        A1.LuauDeclare(Self)
+        A2.LuauDeclare(Self)
+        A3.LuauDeclare(Self)
+        A4.LuauDeclare(Self)
     End Method
 
     /// `f`, a function of 4 arguments that gives nothing, as a Luau function, named `name` in
@@ -932,10 +932,10 @@ Extend LuauState
         Try SetNamedFunction(name, Try Wrap(f, name))
         Local types: String[] = [TypeName<A1>(), TypeName<A2>(), TypeName<A3>(), TypeName<A4>()]
         DeclareFunction(name, types, Null)
-        A1.LuauDeclare(DeclaredRecords)
-        A2.LuauDeclare(DeclaredRecords)
-        A3.LuauDeclare(DeclaredRecords)
-        A4.LuauDeclare(DeclaredRecords)
+        A1.LuauDeclare(Self)
+        A2.LuauDeclare(Self)
+        A3.LuauDeclare(Self)
+        A4.LuauDeclare(Self)
     End Method
 
     /// `f`, a function of 4 arguments that gives nothing, and throws, as a Luau function, named `name` in
@@ -992,12 +992,12 @@ Extend LuauState
         Local types: String[] = [TypeName<A1>(), TypeName<A2>(), TypeName<A3>(), TypeName<A4>(),
                                  TypeName<A5>()]
         DeclareFunction(name, types, TypeName<R>())
-        A1.LuauDeclare(DeclaredRecords)
-        A2.LuauDeclare(DeclaredRecords)
-        A3.LuauDeclare(DeclaredRecords)
-        A4.LuauDeclare(DeclaredRecords)
-        A5.LuauDeclare(DeclaredRecords)
-        R.LuauDeclare(DeclaredRecords)
+        A1.LuauDeclare(Self)
+        A2.LuauDeclare(Self)
+        A3.LuauDeclare(Self)
+        A4.LuauDeclare(Self)
+        A5.LuauDeclare(Self)
+        R.LuauDeclare(Self)
     End Method
 
     /// `f`, a function of 5 arguments that gives a result, as a Luau function, named `name` in
@@ -1057,12 +1057,12 @@ Extend LuauState
         Local types: String[] = [TypeName<A1>(), TypeName<A2>(), TypeName<A3>(), TypeName<A4>(),
                                  TypeName<A5>()]
         DeclareFunction(name, types, TypeName<R>())
-        A1.LuauDeclare(DeclaredRecords)
-        A2.LuauDeclare(DeclaredRecords)
-        A3.LuauDeclare(DeclaredRecords)
-        A4.LuauDeclare(DeclaredRecords)
-        A5.LuauDeclare(DeclaredRecords)
-        R.LuauDeclare(DeclaredRecords)
+        A1.LuauDeclare(Self)
+        A2.LuauDeclare(Self)
+        A3.LuauDeclare(Self)
+        A4.LuauDeclare(Self)
+        A5.LuauDeclare(Self)
+        R.LuauDeclare(Self)
     End Method
 
     /// `f`, a function of 5 arguments that gives a result, and throws, as a Luau function, named `name` in
@@ -1120,11 +1120,11 @@ Extend LuauState
         Local types: String[] = [TypeName<A1>(), TypeName<A2>(), TypeName<A3>(), TypeName<A4>(),
                                  TypeName<A5>()]
         DeclareFunction(name, types, Null)
-        A1.LuauDeclare(DeclaredRecords)
-        A2.LuauDeclare(DeclaredRecords)
-        A3.LuauDeclare(DeclaredRecords)
-        A4.LuauDeclare(DeclaredRecords)
-        A5.LuauDeclare(DeclaredRecords)
+        A1.LuauDeclare(Self)
+        A2.LuauDeclare(Self)
+        A3.LuauDeclare(Self)
+        A4.LuauDeclare(Self)
+        A5.LuauDeclare(Self)
     End Method
 
     /// `f`, a function of 5 arguments that gives nothing, as a Luau function, named `name` in
@@ -1182,11 +1182,11 @@ Extend LuauState
         Local types: String[] = [TypeName<A1>(), TypeName<A2>(), TypeName<A3>(), TypeName<A4>(),
                                  TypeName<A5>()]
         DeclareFunction(name, types, Null)
-        A1.LuauDeclare(DeclaredRecords)
-        A2.LuauDeclare(DeclaredRecords)
-        A3.LuauDeclare(DeclaredRecords)
-        A4.LuauDeclare(DeclaredRecords)
-        A5.LuauDeclare(DeclaredRecords)
+        A1.LuauDeclare(Self)
+        A2.LuauDeclare(Self)
+        A3.LuauDeclare(Self)
+        A4.LuauDeclare(Self)
+        A5.LuauDeclare(Self)
     End Method
 
     /// `f`, a function of 5 arguments that gives nothing, and throws, as a Luau function, named `name` in
@@ -1246,13 +1246,13 @@ Extend LuauState
         Local types: String[] = [TypeName<A1>(), TypeName<A2>(), TypeName<A3>(), TypeName<A4>(),
                                  TypeName<A5>(), TypeName<A6>()]
         DeclareFunction(name, types, TypeName<R>())
-        A1.LuauDeclare(DeclaredRecords)
-        A2.LuauDeclare(DeclaredRecords)
-        A3.LuauDeclare(DeclaredRecords)
-        A4.LuauDeclare(DeclaredRecords)
-        A5.LuauDeclare(DeclaredRecords)
-        A6.LuauDeclare(DeclaredRecords)
-        R.LuauDeclare(DeclaredRecords)
+        A1.LuauDeclare(Self)
+        A2.LuauDeclare(Self)
+        A3.LuauDeclare(Self)
+        A4.LuauDeclare(Self)
+        A5.LuauDeclare(Self)
+        A6.LuauDeclare(Self)
+        R.LuauDeclare(Self)
     End Method
 
     /// `f`, a function of 6 arguments that gives a result, as a Luau function, named `name` in
@@ -1316,13 +1316,13 @@ Extend LuauState
         Local types: String[] = [TypeName<A1>(), TypeName<A2>(), TypeName<A3>(), TypeName<A4>(),
                                  TypeName<A5>(), TypeName<A6>()]
         DeclareFunction(name, types, TypeName<R>())
-        A1.LuauDeclare(DeclaredRecords)
-        A2.LuauDeclare(DeclaredRecords)
-        A3.LuauDeclare(DeclaredRecords)
-        A4.LuauDeclare(DeclaredRecords)
-        A5.LuauDeclare(DeclaredRecords)
-        A6.LuauDeclare(DeclaredRecords)
-        R.LuauDeclare(DeclaredRecords)
+        A1.LuauDeclare(Self)
+        A2.LuauDeclare(Self)
+        A3.LuauDeclare(Self)
+        A4.LuauDeclare(Self)
+        A5.LuauDeclare(Self)
+        A6.LuauDeclare(Self)
+        R.LuauDeclare(Self)
     End Method
 
     /// `f`, a function of 6 arguments that gives a result, and throws, as a Luau function, named `name` in
@@ -1384,12 +1384,12 @@ Extend LuauState
         Local types: String[] = [TypeName<A1>(), TypeName<A2>(), TypeName<A3>(), TypeName<A4>(),
                                  TypeName<A5>(), TypeName<A6>()]
         DeclareFunction(name, types, Null)
-        A1.LuauDeclare(DeclaredRecords)
-        A2.LuauDeclare(DeclaredRecords)
-        A3.LuauDeclare(DeclaredRecords)
-        A4.LuauDeclare(DeclaredRecords)
-        A5.LuauDeclare(DeclaredRecords)
-        A6.LuauDeclare(DeclaredRecords)
+        A1.LuauDeclare(Self)
+        A2.LuauDeclare(Self)
+        A3.LuauDeclare(Self)
+        A4.LuauDeclare(Self)
+        A5.LuauDeclare(Self)
+        A6.LuauDeclare(Self)
     End Method
 
     /// `f`, a function of 6 arguments that gives nothing, as a Luau function, named `name` in
@@ -1451,12 +1451,12 @@ Extend LuauState
         Local types: String[] = [TypeName<A1>(), TypeName<A2>(), TypeName<A3>(), TypeName<A4>(),
                                  TypeName<A5>(), TypeName<A6>()]
         DeclareFunction(name, types, Null)
-        A1.LuauDeclare(DeclaredRecords)
-        A2.LuauDeclare(DeclaredRecords)
-        A3.LuauDeclare(DeclaredRecords)
-        A4.LuauDeclare(DeclaredRecords)
-        A5.LuauDeclare(DeclaredRecords)
-        A6.LuauDeclare(DeclaredRecords)
+        A1.LuauDeclare(Self)
+        A2.LuauDeclare(Self)
+        A3.LuauDeclare(Self)
+        A4.LuauDeclare(Self)
+        A5.LuauDeclare(Self)
+        A6.LuauDeclare(Self)
     End Method
 
     /// `f`, a function of 6 arguments that gives nothing, and throws, as a Luau function, named `name` in
@@ -1520,14 +1520,14 @@ Extend LuauState
         Local types: String[] = [TypeName<A1>(), TypeName<A2>(), TypeName<A3>(), TypeName<A4>(),
                                  TypeName<A5>(), TypeName<A6>(), TypeName<A7>()]
         DeclareFunction(name, types, TypeName<R>())
-        A1.LuauDeclare(DeclaredRecords)
-        A2.LuauDeclare(DeclaredRecords)
-        A3.LuauDeclare(DeclaredRecords)
-        A4.LuauDeclare(DeclaredRecords)
-        A5.LuauDeclare(DeclaredRecords)
-        A6.LuauDeclare(DeclaredRecords)
-        A7.LuauDeclare(DeclaredRecords)
-        R.LuauDeclare(DeclaredRecords)
+        A1.LuauDeclare(Self)
+        A2.LuauDeclare(Self)
+        A3.LuauDeclare(Self)
+        A4.LuauDeclare(Self)
+        A5.LuauDeclare(Self)
+        A6.LuauDeclare(Self)
+        A7.LuauDeclare(Self)
+        R.LuauDeclare(Self)
     End Method
 
     /// `f`, a function of 7 arguments that gives a result, as a Luau function, named `name` in
@@ -1592,14 +1592,14 @@ Extend LuauState
         Local types: String[] = [TypeName<A1>(), TypeName<A2>(), TypeName<A3>(), TypeName<A4>(),
                                  TypeName<A5>(), TypeName<A6>(), TypeName<A7>()]
         DeclareFunction(name, types, TypeName<R>())
-        A1.LuauDeclare(DeclaredRecords)
-        A2.LuauDeclare(DeclaredRecords)
-        A3.LuauDeclare(DeclaredRecords)
-        A4.LuauDeclare(DeclaredRecords)
-        A5.LuauDeclare(DeclaredRecords)
-        A6.LuauDeclare(DeclaredRecords)
-        A7.LuauDeclare(DeclaredRecords)
-        R.LuauDeclare(DeclaredRecords)
+        A1.LuauDeclare(Self)
+        A2.LuauDeclare(Self)
+        A3.LuauDeclare(Self)
+        A4.LuauDeclare(Self)
+        A5.LuauDeclare(Self)
+        A6.LuauDeclare(Self)
+        A7.LuauDeclare(Self)
+        R.LuauDeclare(Self)
     End Method
 
     /// `f`, a function of 7 arguments that gives a result, and throws, as a Luau function, named `name` in
@@ -1665,13 +1665,13 @@ Extend LuauState
         Local types: String[] = [TypeName<A1>(), TypeName<A2>(), TypeName<A3>(), TypeName<A4>(),
                                  TypeName<A5>(), TypeName<A6>(), TypeName<A7>()]
         DeclareFunction(name, types, Null)
-        A1.LuauDeclare(DeclaredRecords)
-        A2.LuauDeclare(DeclaredRecords)
-        A3.LuauDeclare(DeclaredRecords)
-        A4.LuauDeclare(DeclaredRecords)
-        A5.LuauDeclare(DeclaredRecords)
-        A6.LuauDeclare(DeclaredRecords)
-        A7.LuauDeclare(DeclaredRecords)
+        A1.LuauDeclare(Self)
+        A2.LuauDeclare(Self)
+        A3.LuauDeclare(Self)
+        A4.LuauDeclare(Self)
+        A5.LuauDeclare(Self)
+        A6.LuauDeclare(Self)
+        A7.LuauDeclare(Self)
     End Method
 
     /// `f`, a function of 7 arguments that gives nothing, as a Luau function, named `name` in
@@ -1736,13 +1736,13 @@ Extend LuauState
         Local types: String[] = [TypeName<A1>(), TypeName<A2>(), TypeName<A3>(), TypeName<A4>(),
                                  TypeName<A5>(), TypeName<A6>(), TypeName<A7>()]
         DeclareFunction(name, types, Null)
-        A1.LuauDeclare(DeclaredRecords)
-        A2.LuauDeclare(DeclaredRecords)
-        A3.LuauDeclare(DeclaredRecords)
-        A4.LuauDeclare(DeclaredRecords)
-        A5.LuauDeclare(DeclaredRecords)
-        A6.LuauDeclare(DeclaredRecords)
-        A7.LuauDeclare(DeclaredRecords)
+        A1.LuauDeclare(Self)
+        A2.LuauDeclare(Self)
+        A3.LuauDeclare(Self)
+        A4.LuauDeclare(Self)
+        A5.LuauDeclare(Self)
+        A6.LuauDeclare(Self)
+        A7.LuauDeclare(Self)
     End Method
 
     /// `f`, a function of 7 arguments that gives nothing, and throws, as a Luau function, named `name` in
@@ -1809,15 +1809,15 @@ Extend LuauState
         Local types: String[] = [TypeName<A1>(), TypeName<A2>(), TypeName<A3>(), TypeName<A4>(),
                                  TypeName<A5>(), TypeName<A6>(), TypeName<A7>(), TypeName<A8>()]
         DeclareFunction(name, types, TypeName<R>())
-        A1.LuauDeclare(DeclaredRecords)
-        A2.LuauDeclare(DeclaredRecords)
-        A3.LuauDeclare(DeclaredRecords)
-        A4.LuauDeclare(DeclaredRecords)
-        A5.LuauDeclare(DeclaredRecords)
-        A6.LuauDeclare(DeclaredRecords)
-        A7.LuauDeclare(DeclaredRecords)
-        A8.LuauDeclare(DeclaredRecords)
-        R.LuauDeclare(DeclaredRecords)
+        A1.LuauDeclare(Self)
+        A2.LuauDeclare(Self)
+        A3.LuauDeclare(Self)
+        A4.LuauDeclare(Self)
+        A5.LuauDeclare(Self)
+        A6.LuauDeclare(Self)
+        A7.LuauDeclare(Self)
+        A8.LuauDeclare(Self)
+        R.LuauDeclare(Self)
     End Method
 
     /// `f`, a function of 8 arguments that gives a result, as a Luau function, named `name` in
@@ -1885,15 +1885,15 @@ Extend LuauState
         Local types: String[] = [TypeName<A1>(), TypeName<A2>(), TypeName<A3>(), TypeName<A4>(),
                                  TypeName<A5>(), TypeName<A6>(), TypeName<A7>(), TypeName<A8>()]
         DeclareFunction(name, types, TypeName<R>())
-        A1.LuauDeclare(DeclaredRecords)
-        A2.LuauDeclare(DeclaredRecords)
-        A3.LuauDeclare(DeclaredRecords)
-        A4.LuauDeclare(DeclaredRecords)
-        A5.LuauDeclare(DeclaredRecords)
-        A6.LuauDeclare(DeclaredRecords)
-        A7.LuauDeclare(DeclaredRecords)
-        A8.LuauDeclare(DeclaredRecords)
-        R.LuauDeclare(DeclaredRecords)
+        A1.LuauDeclare(Self)
+        A2.LuauDeclare(Self)
+        A3.LuauDeclare(Self)
+        A4.LuauDeclare(Self)
+        A5.LuauDeclare(Self)
+        A6.LuauDeclare(Self)
+        A7.LuauDeclare(Self)
+        A8.LuauDeclare(Self)
+        R.LuauDeclare(Self)
     End Method
 
     /// `f`, a function of 8 arguments that gives a result, and throws, as a Luau function, named `name` in
@@ -1962,14 +1962,14 @@ Extend LuauState
         Local types: String[] = [TypeName<A1>(), TypeName<A2>(), TypeName<A3>(), TypeName<A4>(),
                                  TypeName<A5>(), TypeName<A6>(), TypeName<A7>(), TypeName<A8>()]
         DeclareFunction(name, types, Null)
-        A1.LuauDeclare(DeclaredRecords)
-        A2.LuauDeclare(DeclaredRecords)
-        A3.LuauDeclare(DeclaredRecords)
-        A4.LuauDeclare(DeclaredRecords)
-        A5.LuauDeclare(DeclaredRecords)
-        A6.LuauDeclare(DeclaredRecords)
-        A7.LuauDeclare(DeclaredRecords)
-        A8.LuauDeclare(DeclaredRecords)
+        A1.LuauDeclare(Self)
+        A2.LuauDeclare(Self)
+        A3.LuauDeclare(Self)
+        A4.LuauDeclare(Self)
+        A5.LuauDeclare(Self)
+        A6.LuauDeclare(Self)
+        A7.LuauDeclare(Self)
+        A8.LuauDeclare(Self)
     End Method
 
     /// `f`, a function of 8 arguments that gives nothing, as a Luau function, named `name` in
@@ -2038,14 +2038,14 @@ Extend LuauState
         Local types: String[] = [TypeName<A1>(), TypeName<A2>(), TypeName<A3>(), TypeName<A4>(),
                                  TypeName<A5>(), TypeName<A6>(), TypeName<A7>(), TypeName<A8>()]
         DeclareFunction(name, types, Null)
-        A1.LuauDeclare(DeclaredRecords)
-        A2.LuauDeclare(DeclaredRecords)
-        A3.LuauDeclare(DeclaredRecords)
-        A4.LuauDeclare(DeclaredRecords)
-        A5.LuauDeclare(DeclaredRecords)
-        A6.LuauDeclare(DeclaredRecords)
-        A7.LuauDeclare(DeclaredRecords)
-        A8.LuauDeclare(DeclaredRecords)
+        A1.LuauDeclare(Self)
+        A2.LuauDeclare(Self)
+        A3.LuauDeclare(Self)
+        A4.LuauDeclare(Self)
+        A5.LuauDeclare(Self)
+        A6.LuauDeclare(Self)
+        A7.LuauDeclare(Self)
+        A8.LuauDeclare(Self)
     End Method
 
     /// `f`, a function of 8 arguments that gives nothing, and throws, as a Luau function, named `name` in
@@ -2101,7 +2101,7 @@ Extend LuauState
         Try SetNamedFunction(name, Try WrapAsync(f, name))
         Local types: String[] = []
         DeclareFunction(name, types, TypeName<R>())
-        R.LuauDeclare(DeclaredRecords)
+        R.LuauDeclare(Self)
     End Method
 
     /// `f`, a function of no arguments that gives a Task of a result, an Async Function's, as a Luau
@@ -2139,7 +2139,7 @@ Extend LuauState
         Try SetNamedFunction(name, Try WrapAsync(f, name))
         Local types: String[] = []
         DeclareFunction(name, types, TypeName<R>())
-        R.LuauDeclare(DeclaredRecords)
+        R.LuauDeclare(Self)
     End Method
 
     /// `f`, a function of no arguments that gives a Task of a result, which throws, an Async Function's, as a Luau
@@ -2252,8 +2252,8 @@ Extend LuauState
         Try SetNamedFunction(name, Try WrapAsync(f, name))
         Local types: String[] = [TypeName<A1>()]
         DeclareFunction(name, types, TypeName<R>())
-        A1.LuauDeclare(DeclaredRecords)
-        R.LuauDeclare(DeclaredRecords)
+        A1.LuauDeclare(Self)
+        R.LuauDeclare(Self)
     End Method
 
     /// `f`, a function of one argument that gives a Task of a result, an Async Function's, as a Luau
@@ -2296,8 +2296,8 @@ Extend LuauState
         Try SetNamedFunction(name, Try WrapAsync(f, name))
         Local types: String[] = [TypeName<A1>()]
         DeclareFunction(name, types, TypeName<R>())
-        A1.LuauDeclare(DeclaredRecords)
-        R.LuauDeclare(DeclaredRecords)
+        A1.LuauDeclare(Self)
+        R.LuauDeclare(Self)
     End Method
 
     /// `f`, a function of one argument that gives a Task of a result, which throws, an Async Function's, as a Luau
@@ -2338,7 +2338,7 @@ Extend LuauState
         Try SetNamedFunction(name, Try WrapAsync(f, name))
         Local types: String[] = [TypeName<A1>()]
         DeclareFunction(name, types, Null)
-        A1.LuauDeclare(DeclaredRecords)
+        A1.LuauDeclare(Self)
     End Method
 
     /// `f`, a function of one argument that gives a Task, an Async Function's, as a Luau
@@ -2377,7 +2377,7 @@ Extend LuauState
         Try SetNamedFunction(name, Try WrapAsync(f, name))
         Local types: String[] = [TypeName<A1>()]
         DeclareFunction(name, types, Null)
-        A1.LuauDeclare(DeclaredRecords)
+        A1.LuauDeclare(Self)
     End Method
 
     /// `f`, a function of one argument that gives a Task, which throws, an Async Function's, as a Luau
@@ -2419,9 +2419,9 @@ Extend LuauState
         Try SetNamedFunction(name, Try WrapAsync(f, name))
         Local types: String[] = [TypeName<A1>(), TypeName<A2>()]
         DeclareFunction(name, types, TypeName<R>())
-        A1.LuauDeclare(DeclaredRecords)
-        A2.LuauDeclare(DeclaredRecords)
-        R.LuauDeclare(DeclaredRecords)
+        A1.LuauDeclare(Self)
+        A2.LuauDeclare(Self)
+        R.LuauDeclare(Self)
     End Method
 
     /// `f`, a function of 2 arguments that gives a Task of a result, an Async Function's, as a Luau
@@ -2467,9 +2467,9 @@ Extend LuauState
         Try SetNamedFunction(name, Try WrapAsync(f, name))
         Local types: String[] = [TypeName<A1>(), TypeName<A2>()]
         DeclareFunction(name, types, TypeName<R>())
-        A1.LuauDeclare(DeclaredRecords)
-        A2.LuauDeclare(DeclaredRecords)
-        R.LuauDeclare(DeclaredRecords)
+        A1.LuauDeclare(Self)
+        A2.LuauDeclare(Self)
+        R.LuauDeclare(Self)
     End Method
 
     /// `f`, a function of 2 arguments that gives a Task of a result, which throws, an Async Function's, as a Luau
@@ -2514,8 +2514,8 @@ Extend LuauState
         Try SetNamedFunction(name, Try WrapAsync(f, name))
         Local types: String[] = [TypeName<A1>(), TypeName<A2>()]
         DeclareFunction(name, types, Null)
-        A1.LuauDeclare(DeclaredRecords)
-        A2.LuauDeclare(DeclaredRecords)
+        A1.LuauDeclare(Self)
+        A2.LuauDeclare(Self)
     End Method
 
     /// `f`, a function of 2 arguments that gives a Task, an Async Function's, as a Luau
@@ -2559,8 +2559,8 @@ Extend LuauState
         Try SetNamedFunction(name, Try WrapAsync(f, name))
         Local types: String[] = [TypeName<A1>(), TypeName<A2>()]
         DeclareFunction(name, types, Null)
-        A1.LuauDeclare(DeclaredRecords)
-        A2.LuauDeclare(DeclaredRecords)
+        A1.LuauDeclare(Self)
+        A2.LuauDeclare(Self)
     End Method
 
     /// `f`, a function of 2 arguments that gives a Task, which throws, an Async Function's, as a Luau
@@ -2607,10 +2607,10 @@ Extend LuauState
         Try SetNamedFunction(name, Try WrapAsync(f, name))
         Local types: String[] = [TypeName<A1>(), TypeName<A2>(), TypeName<A3>()]
         DeclareFunction(name, types, TypeName<R>())
-        A1.LuauDeclare(DeclaredRecords)
-        A2.LuauDeclare(DeclaredRecords)
-        A3.LuauDeclare(DeclaredRecords)
-        R.LuauDeclare(DeclaredRecords)
+        A1.LuauDeclare(Self)
+        A2.LuauDeclare(Self)
+        A3.LuauDeclare(Self)
+        R.LuauDeclare(Self)
     End Method
 
     /// `f`, a function of 3 arguments that gives a Task of a result, an Async Function's, as a Luau
@@ -2660,10 +2660,10 @@ Extend LuauState
         Try SetNamedFunction(name, Try WrapAsync(f, name))
         Local types: String[] = [TypeName<A1>(), TypeName<A2>(), TypeName<A3>()]
         DeclareFunction(name, types, TypeName<R>())
-        A1.LuauDeclare(DeclaredRecords)
-        A2.LuauDeclare(DeclaredRecords)
-        A3.LuauDeclare(DeclaredRecords)
-        R.LuauDeclare(DeclaredRecords)
+        A1.LuauDeclare(Self)
+        A2.LuauDeclare(Self)
+        A3.LuauDeclare(Self)
+        R.LuauDeclare(Self)
     End Method
 
     /// `f`, a function of 3 arguments that gives a Task of a result, which throws, an Async Function's, as a Luau
@@ -2711,9 +2711,9 @@ Extend LuauState
         Try SetNamedFunction(name, Try WrapAsync(f, name))
         Local types: String[] = [TypeName<A1>(), TypeName<A2>(), TypeName<A3>()]
         DeclareFunction(name, types, Null)
-        A1.LuauDeclare(DeclaredRecords)
-        A2.LuauDeclare(DeclaredRecords)
-        A3.LuauDeclare(DeclaredRecords)
+        A1.LuauDeclare(Self)
+        A2.LuauDeclare(Self)
+        A3.LuauDeclare(Self)
     End Method
 
     /// `f`, a function of 3 arguments that gives a Task, an Async Function's, as a Luau
@@ -2760,9 +2760,9 @@ Extend LuauState
         Try SetNamedFunction(name, Try WrapAsync(f, name))
         Local types: String[] = [TypeName<A1>(), TypeName<A2>(), TypeName<A3>()]
         DeclareFunction(name, types, Null)
-        A1.LuauDeclare(DeclaredRecords)
-        A2.LuauDeclare(DeclaredRecords)
-        A3.LuauDeclare(DeclaredRecords)
+        A1.LuauDeclare(Self)
+        A2.LuauDeclare(Self)
+        A3.LuauDeclare(Self)
     End Method
 
     /// `f`, a function of 3 arguments that gives a Task, which throws, an Async Function's, as a Luau
@@ -2812,11 +2812,11 @@ Extend LuauState
         Try SetNamedFunction(name, Try WrapAsync(f, name))
         Local types: String[] = [TypeName<A1>(), TypeName<A2>(), TypeName<A3>(), TypeName<A4>()]
         DeclareFunction(name, types, TypeName<R>())
-        A1.LuauDeclare(DeclaredRecords)
-        A2.LuauDeclare(DeclaredRecords)
-        A3.LuauDeclare(DeclaredRecords)
-        A4.LuauDeclare(DeclaredRecords)
-        R.LuauDeclare(DeclaredRecords)
+        A1.LuauDeclare(Self)
+        A2.LuauDeclare(Self)
+        A3.LuauDeclare(Self)
+        A4.LuauDeclare(Self)
+        R.LuauDeclare(Self)
     End Method
 
     /// `f`, a function of 4 arguments that gives a Task of a result, an Async Function's, as a Luau
@@ -2870,11 +2870,11 @@ Extend LuauState
         Try SetNamedFunction(name, Try WrapAsync(f, name))
         Local types: String[] = [TypeName<A1>(), TypeName<A2>(), TypeName<A3>(), TypeName<A4>()]
         DeclareFunction(name, types, TypeName<R>())
-        A1.LuauDeclare(DeclaredRecords)
-        A2.LuauDeclare(DeclaredRecords)
-        A3.LuauDeclare(DeclaredRecords)
-        A4.LuauDeclare(DeclaredRecords)
-        R.LuauDeclare(DeclaredRecords)
+        A1.LuauDeclare(Self)
+        A2.LuauDeclare(Self)
+        A3.LuauDeclare(Self)
+        A4.LuauDeclare(Self)
+        R.LuauDeclare(Self)
     End Method
 
     /// `f`, a function of 4 arguments that gives a Task of a result, which throws, an Async Function's, as a Luau
@@ -2927,10 +2927,10 @@ Extend LuauState
         Try SetNamedFunction(name, Try WrapAsync(f, name))
         Local types: String[] = [TypeName<A1>(), TypeName<A2>(), TypeName<A3>(), TypeName<A4>()]
         DeclareFunction(name, types, Null)
-        A1.LuauDeclare(DeclaredRecords)
-        A2.LuauDeclare(DeclaredRecords)
-        A3.LuauDeclare(DeclaredRecords)
-        A4.LuauDeclare(DeclaredRecords)
+        A1.LuauDeclare(Self)
+        A2.LuauDeclare(Self)
+        A3.LuauDeclare(Self)
+        A4.LuauDeclare(Self)
     End Method
 
     /// `f`, a function of 4 arguments that gives a Task, an Async Function's, as a Luau
@@ -2982,10 +2982,10 @@ Extend LuauState
         Try SetNamedFunction(name, Try WrapAsync(f, name))
         Local types: String[] = [TypeName<A1>(), TypeName<A2>(), TypeName<A3>(), TypeName<A4>()]
         DeclareFunction(name, types, Null)
-        A1.LuauDeclare(DeclaredRecords)
-        A2.LuauDeclare(DeclaredRecords)
-        A3.LuauDeclare(DeclaredRecords)
-        A4.LuauDeclare(DeclaredRecords)
+        A1.LuauDeclare(Self)
+        A2.LuauDeclare(Self)
+        A3.LuauDeclare(Self)
+        A4.LuauDeclare(Self)
     End Method
 
     /// `f`, a function of 4 arguments that gives a Task, which throws, an Async Function's, as a Luau
@@ -3041,12 +3041,12 @@ Extend LuauState
         Local types: String[] = [TypeName<A1>(), TypeName<A2>(), TypeName<A3>(), TypeName<A4>(),
                                  TypeName<A5>()]
         DeclareFunction(name, types, TypeName<R>())
-        A1.LuauDeclare(DeclaredRecords)
-        A2.LuauDeclare(DeclaredRecords)
-        A3.LuauDeclare(DeclaredRecords)
-        A4.LuauDeclare(DeclaredRecords)
-        A5.LuauDeclare(DeclaredRecords)
-        R.LuauDeclare(DeclaredRecords)
+        A1.LuauDeclare(Self)
+        A2.LuauDeclare(Self)
+        A3.LuauDeclare(Self)
+        A4.LuauDeclare(Self)
+        A5.LuauDeclare(Self)
+        R.LuauDeclare(Self)
     End Method
 
     /// `f`, a function of 5 arguments that gives a Task of a result, an Async Function's, as a Luau
@@ -3104,12 +3104,12 @@ Extend LuauState
         Local types: String[] = [TypeName<A1>(), TypeName<A2>(), TypeName<A3>(), TypeName<A4>(),
                                  TypeName<A5>()]
         DeclareFunction(name, types, TypeName<R>())
-        A1.LuauDeclare(DeclaredRecords)
-        A2.LuauDeclare(DeclaredRecords)
-        A3.LuauDeclare(DeclaredRecords)
-        A4.LuauDeclare(DeclaredRecords)
-        A5.LuauDeclare(DeclaredRecords)
-        R.LuauDeclare(DeclaredRecords)
+        A1.LuauDeclare(Self)
+        A2.LuauDeclare(Self)
+        A3.LuauDeclare(Self)
+        A4.LuauDeclare(Self)
+        A5.LuauDeclare(Self)
+        R.LuauDeclare(Self)
     End Method
 
     /// `f`, a function of 5 arguments that gives a Task of a result, which throws, an Async Function's, as a Luau
@@ -3167,11 +3167,11 @@ Extend LuauState
         Local types: String[] = [TypeName<A1>(), TypeName<A2>(), TypeName<A3>(), TypeName<A4>(),
                                  TypeName<A5>()]
         DeclareFunction(name, types, Null)
-        A1.LuauDeclare(DeclaredRecords)
-        A2.LuauDeclare(DeclaredRecords)
-        A3.LuauDeclare(DeclaredRecords)
-        A4.LuauDeclare(DeclaredRecords)
-        A5.LuauDeclare(DeclaredRecords)
+        A1.LuauDeclare(Self)
+        A2.LuauDeclare(Self)
+        A3.LuauDeclare(Self)
+        A4.LuauDeclare(Self)
+        A5.LuauDeclare(Self)
     End Method
 
     /// `f`, a function of 5 arguments that gives a Task, an Async Function's, as a Luau
@@ -3227,11 +3227,11 @@ Extend LuauState
         Local types: String[] = [TypeName<A1>(), TypeName<A2>(), TypeName<A3>(), TypeName<A4>(),
                                  TypeName<A5>()]
         DeclareFunction(name, types, Null)
-        A1.LuauDeclare(DeclaredRecords)
-        A2.LuauDeclare(DeclaredRecords)
-        A3.LuauDeclare(DeclaredRecords)
-        A4.LuauDeclare(DeclaredRecords)
-        A5.LuauDeclare(DeclaredRecords)
+        A1.LuauDeclare(Self)
+        A2.LuauDeclare(Self)
+        A3.LuauDeclare(Self)
+        A4.LuauDeclare(Self)
+        A5.LuauDeclare(Self)
     End Method
 
     /// `f`, a function of 5 arguments that gives a Task, which throws, an Async Function's, as a Luau
@@ -3290,13 +3290,13 @@ Extend LuauState
         Local types: String[] = [TypeName<A1>(), TypeName<A2>(), TypeName<A3>(), TypeName<A4>(),
                                  TypeName<A5>(), TypeName<A6>()]
         DeclareFunction(name, types, TypeName<R>())
-        A1.LuauDeclare(DeclaredRecords)
-        A2.LuauDeclare(DeclaredRecords)
-        A3.LuauDeclare(DeclaredRecords)
-        A4.LuauDeclare(DeclaredRecords)
-        A5.LuauDeclare(DeclaredRecords)
-        A6.LuauDeclare(DeclaredRecords)
-        R.LuauDeclare(DeclaredRecords)
+        A1.LuauDeclare(Self)
+        A2.LuauDeclare(Self)
+        A3.LuauDeclare(Self)
+        A4.LuauDeclare(Self)
+        A5.LuauDeclare(Self)
+        A6.LuauDeclare(Self)
+        R.LuauDeclare(Self)
     End Method
 
     /// `f`, a function of 6 arguments that gives a Task of a result, an Async Function's, as a Luau
@@ -3357,13 +3357,13 @@ Extend LuauState
         Local types: String[] = [TypeName<A1>(), TypeName<A2>(), TypeName<A3>(), TypeName<A4>(),
                                  TypeName<A5>(), TypeName<A6>()]
         DeclareFunction(name, types, TypeName<R>())
-        A1.LuauDeclare(DeclaredRecords)
-        A2.LuauDeclare(DeclaredRecords)
-        A3.LuauDeclare(DeclaredRecords)
-        A4.LuauDeclare(DeclaredRecords)
-        A5.LuauDeclare(DeclaredRecords)
-        A6.LuauDeclare(DeclaredRecords)
-        R.LuauDeclare(DeclaredRecords)
+        A1.LuauDeclare(Self)
+        A2.LuauDeclare(Self)
+        A3.LuauDeclare(Self)
+        A4.LuauDeclare(Self)
+        A5.LuauDeclare(Self)
+        A6.LuauDeclare(Self)
+        R.LuauDeclare(Self)
     End Method
 
     /// `f`, a function of 6 arguments that gives a Task of a result, which throws, an Async Function's, as a Luau
@@ -3425,12 +3425,12 @@ Extend LuauState
         Local types: String[] = [TypeName<A1>(), TypeName<A2>(), TypeName<A3>(), TypeName<A4>(),
                                  TypeName<A5>(), TypeName<A6>()]
         DeclareFunction(name, types, Null)
-        A1.LuauDeclare(DeclaredRecords)
-        A2.LuauDeclare(DeclaredRecords)
-        A3.LuauDeclare(DeclaredRecords)
-        A4.LuauDeclare(DeclaredRecords)
-        A5.LuauDeclare(DeclaredRecords)
-        A6.LuauDeclare(DeclaredRecords)
+        A1.LuauDeclare(Self)
+        A2.LuauDeclare(Self)
+        A3.LuauDeclare(Self)
+        A4.LuauDeclare(Self)
+        A5.LuauDeclare(Self)
+        A6.LuauDeclare(Self)
     End Method
 
     /// `f`, a function of 6 arguments that gives a Task, an Async Function's, as a Luau
@@ -3490,12 +3490,12 @@ Extend LuauState
         Local types: String[] = [TypeName<A1>(), TypeName<A2>(), TypeName<A3>(), TypeName<A4>(),
                                  TypeName<A5>(), TypeName<A6>()]
         DeclareFunction(name, types, Null)
-        A1.LuauDeclare(DeclaredRecords)
-        A2.LuauDeclare(DeclaredRecords)
-        A3.LuauDeclare(DeclaredRecords)
-        A4.LuauDeclare(DeclaredRecords)
-        A5.LuauDeclare(DeclaredRecords)
-        A6.LuauDeclare(DeclaredRecords)
+        A1.LuauDeclare(Self)
+        A2.LuauDeclare(Self)
+        A3.LuauDeclare(Self)
+        A4.LuauDeclare(Self)
+        A5.LuauDeclare(Self)
+        A6.LuauDeclare(Self)
     End Method
 
     /// `f`, a function of 6 arguments that gives a Task, which throws, an Async Function's, as a Luau
@@ -3558,14 +3558,14 @@ Extend LuauState
         Local types: String[] = [TypeName<A1>(), TypeName<A2>(), TypeName<A3>(), TypeName<A4>(),
                                  TypeName<A5>(), TypeName<A6>(), TypeName<A7>()]
         DeclareFunction(name, types, TypeName<R>())
-        A1.LuauDeclare(DeclaredRecords)
-        A2.LuauDeclare(DeclaredRecords)
-        A3.LuauDeclare(DeclaredRecords)
-        A4.LuauDeclare(DeclaredRecords)
-        A5.LuauDeclare(DeclaredRecords)
-        A6.LuauDeclare(DeclaredRecords)
-        A7.LuauDeclare(DeclaredRecords)
-        R.LuauDeclare(DeclaredRecords)
+        A1.LuauDeclare(Self)
+        A2.LuauDeclare(Self)
+        A3.LuauDeclare(Self)
+        A4.LuauDeclare(Self)
+        A5.LuauDeclare(Self)
+        A6.LuauDeclare(Self)
+        A7.LuauDeclare(Self)
+        R.LuauDeclare(Self)
     End Method
 
     /// `f`, a function of 7 arguments that gives a Task of a result, an Async Function's, as a Luau
@@ -3627,14 +3627,14 @@ Extend LuauState
         Local types: String[] = [TypeName<A1>(), TypeName<A2>(), TypeName<A3>(), TypeName<A4>(),
                                  TypeName<A5>(), TypeName<A6>(), TypeName<A7>()]
         DeclareFunction(name, types, TypeName<R>())
-        A1.LuauDeclare(DeclaredRecords)
-        A2.LuauDeclare(DeclaredRecords)
-        A3.LuauDeclare(DeclaredRecords)
-        A4.LuauDeclare(DeclaredRecords)
-        A5.LuauDeclare(DeclaredRecords)
-        A6.LuauDeclare(DeclaredRecords)
-        A7.LuauDeclare(DeclaredRecords)
-        R.LuauDeclare(DeclaredRecords)
+        A1.LuauDeclare(Self)
+        A2.LuauDeclare(Self)
+        A3.LuauDeclare(Self)
+        A4.LuauDeclare(Self)
+        A5.LuauDeclare(Self)
+        A6.LuauDeclare(Self)
+        A7.LuauDeclare(Self)
+        R.LuauDeclare(Self)
     End Method
 
     /// `f`, a function of 7 arguments that gives a Task of a result, which throws, an Async Function's, as a Luau
@@ -3696,13 +3696,13 @@ Extend LuauState
         Local types: String[] = [TypeName<A1>(), TypeName<A2>(), TypeName<A3>(), TypeName<A4>(),
                                  TypeName<A5>(), TypeName<A6>(), TypeName<A7>()]
         DeclareFunction(name, types, Null)
-        A1.LuauDeclare(DeclaredRecords)
-        A2.LuauDeclare(DeclaredRecords)
-        A3.LuauDeclare(DeclaredRecords)
-        A4.LuauDeclare(DeclaredRecords)
-        A5.LuauDeclare(DeclaredRecords)
-        A6.LuauDeclare(DeclaredRecords)
-        A7.LuauDeclare(DeclaredRecords)
+        A1.LuauDeclare(Self)
+        A2.LuauDeclare(Self)
+        A3.LuauDeclare(Self)
+        A4.LuauDeclare(Self)
+        A5.LuauDeclare(Self)
+        A6.LuauDeclare(Self)
+        A7.LuauDeclare(Self)
     End Method
 
     /// `f`, a function of 7 arguments that gives a Task, an Async Function's, as a Luau
@@ -3764,13 +3764,13 @@ Extend LuauState
         Local types: String[] = [TypeName<A1>(), TypeName<A2>(), TypeName<A3>(), TypeName<A4>(),
                                  TypeName<A5>(), TypeName<A6>(), TypeName<A7>()]
         DeclareFunction(name, types, Null)
-        A1.LuauDeclare(DeclaredRecords)
-        A2.LuauDeclare(DeclaredRecords)
-        A3.LuauDeclare(DeclaredRecords)
-        A4.LuauDeclare(DeclaredRecords)
-        A5.LuauDeclare(DeclaredRecords)
-        A6.LuauDeclare(DeclaredRecords)
-        A7.LuauDeclare(DeclaredRecords)
+        A1.LuauDeclare(Self)
+        A2.LuauDeclare(Self)
+        A3.LuauDeclare(Self)
+        A4.LuauDeclare(Self)
+        A5.LuauDeclare(Self)
+        A6.LuauDeclare(Self)
+        A7.LuauDeclare(Self)
     End Method
 
     /// `f`, a function of 7 arguments that gives a Task, which throws, an Async Function's, as a Luau
@@ -3836,15 +3836,15 @@ Extend LuauState
         Local types: String[] = [TypeName<A1>(), TypeName<A2>(), TypeName<A3>(), TypeName<A4>(),
                                  TypeName<A5>(), TypeName<A6>(), TypeName<A7>(), TypeName<A8>()]
         DeclareFunction(name, types, TypeName<R>())
-        A1.LuauDeclare(DeclaredRecords)
-        A2.LuauDeclare(DeclaredRecords)
-        A3.LuauDeclare(DeclaredRecords)
-        A4.LuauDeclare(DeclaredRecords)
-        A5.LuauDeclare(DeclaredRecords)
-        A6.LuauDeclare(DeclaredRecords)
-        A7.LuauDeclare(DeclaredRecords)
-        A8.LuauDeclare(DeclaredRecords)
-        R.LuauDeclare(DeclaredRecords)
+        A1.LuauDeclare(Self)
+        A2.LuauDeclare(Self)
+        A3.LuauDeclare(Self)
+        A4.LuauDeclare(Self)
+        A5.LuauDeclare(Self)
+        A6.LuauDeclare(Self)
+        A7.LuauDeclare(Self)
+        A8.LuauDeclare(Self)
+        R.LuauDeclare(Self)
     End Method
 
     /// `f`, a function of 8 arguments that gives a Task of a result, an Async Function's, as a Luau
@@ -3907,15 +3907,15 @@ Extend LuauState
         Local types: String[] = [TypeName<A1>(), TypeName<A2>(), TypeName<A3>(), TypeName<A4>(),
                                  TypeName<A5>(), TypeName<A6>(), TypeName<A7>(), TypeName<A8>()]
         DeclareFunction(name, types, TypeName<R>())
-        A1.LuauDeclare(DeclaredRecords)
-        A2.LuauDeclare(DeclaredRecords)
-        A3.LuauDeclare(DeclaredRecords)
-        A4.LuauDeclare(DeclaredRecords)
-        A5.LuauDeclare(DeclaredRecords)
-        A6.LuauDeclare(DeclaredRecords)
-        A7.LuauDeclare(DeclaredRecords)
-        A8.LuauDeclare(DeclaredRecords)
-        R.LuauDeclare(DeclaredRecords)
+        A1.LuauDeclare(Self)
+        A2.LuauDeclare(Self)
+        A3.LuauDeclare(Self)
+        A4.LuauDeclare(Self)
+        A5.LuauDeclare(Self)
+        A6.LuauDeclare(Self)
+        A7.LuauDeclare(Self)
+        A8.LuauDeclare(Self)
+        R.LuauDeclare(Self)
     End Method
 
     /// `f`, a function of 8 arguments that gives a Task of a result, which throws, an Async Function's, as a Luau
@@ -3980,14 +3980,14 @@ Extend LuauState
         Local types: String[] = [TypeName<A1>(), TypeName<A2>(), TypeName<A3>(), TypeName<A4>(),
                                  TypeName<A5>(), TypeName<A6>(), TypeName<A7>(), TypeName<A8>()]
         DeclareFunction(name, types, Null)
-        A1.LuauDeclare(DeclaredRecords)
-        A2.LuauDeclare(DeclaredRecords)
-        A3.LuauDeclare(DeclaredRecords)
-        A4.LuauDeclare(DeclaredRecords)
-        A5.LuauDeclare(DeclaredRecords)
-        A6.LuauDeclare(DeclaredRecords)
-        A7.LuauDeclare(DeclaredRecords)
-        A8.LuauDeclare(DeclaredRecords)
+        A1.LuauDeclare(Self)
+        A2.LuauDeclare(Self)
+        A3.LuauDeclare(Self)
+        A4.LuauDeclare(Self)
+        A5.LuauDeclare(Self)
+        A6.LuauDeclare(Self)
+        A7.LuauDeclare(Self)
+        A8.LuauDeclare(Self)
     End Method
 
     /// `f`, a function of 8 arguments that gives a Task, an Async Function's, as a Luau
@@ -4048,14 +4048,14 @@ Extend LuauState
         Local types: String[] = [TypeName<A1>(), TypeName<A2>(), TypeName<A3>(), TypeName<A4>(),
                                  TypeName<A5>(), TypeName<A6>(), TypeName<A7>(), TypeName<A8>()]
         DeclareFunction(name, types, Null)
-        A1.LuauDeclare(DeclaredRecords)
-        A2.LuauDeclare(DeclaredRecords)
-        A3.LuauDeclare(DeclaredRecords)
-        A4.LuauDeclare(DeclaredRecords)
-        A5.LuauDeclare(DeclaredRecords)
-        A6.LuauDeclare(DeclaredRecords)
-        A7.LuauDeclare(DeclaredRecords)
-        A8.LuauDeclare(DeclaredRecords)
+        A1.LuauDeclare(Self)
+        A2.LuauDeclare(Self)
+        A3.LuauDeclare(Self)
+        A4.LuauDeclare(Self)
+        A5.LuauDeclare(Self)
+        A6.LuauDeclare(Self)
+        A7.LuauDeclare(Self)
+        A8.LuauDeclare(Self)
     End Method
 
     /// `f`, a function of 8 arguments that gives a Task, which throws, an Async Function's, as a Luau
@@ -4124,8 +4124,9 @@ Extend LuauState
             Local name = MemberName(m.Attribute(LuauExpose)?.Name, m.Name)
             type.Claim(0, name, m.Name)
             Local types: String[] = []
-            type.Declare(LuauDeclaredKind.METHOD, name, types, TypeName<R>())
-            R.LuauDeclare(DeclaredRecords)
+            type.Declare(LuauDeclaredKind.METHOD, name, types, TypeName<R>(), m.ParameterNames,
+                         m.Doc)
+            R.LuauDeclare(Self)
             type.Methods[name] = Function(slots: LuauSlots, object: T): Int32
                 Try
                     Return Try slots.Result(m.Call(object))
@@ -4142,8 +4143,9 @@ Extend LuauState
             Local name = MemberName(m.Attribute(LuauExpose)?.Name, m.Name)
             type.Claim(0, name, m.Name)
             Local types: String[] = []
-            type.Declare(LuauDeclaredKind.METHOD, name, types, TypeName<R>())
-            R.LuauDeclare(DeclaredRecords)
+            type.Declare(LuauDeclaredKind.METHOD, name, types, TypeName<R>(), m.ParameterNames,
+                         m.Doc)
+            R.LuauDeclare(Self)
             type.Methods[name] = Function(slots: LuauSlots, object: T): Int32
                 Try
                     Return Try slots.Result(Try m.Call(object))
@@ -4158,7 +4160,7 @@ Extend LuauState
             Local name = MemberName(m.Attribute(LuauAction)?.Name, m.Name)
             type.Claim(0, name, m.Name)
             Local types: String[] = []
-            type.Declare(LuauDeclaredKind.METHOD, name, types, Null)
+            type.Declare(LuauDeclaredKind.METHOD, name, types, Null, m.ParameterNames, m.Doc)
             type.Methods[name] = Function(slots: LuauSlots, object: T): Int32
                 m.Call(object)
                 Return slots.NoResult()
@@ -4171,7 +4173,7 @@ Extend LuauState
             Local name = MemberName(m.Attribute(LuauAction)?.Name, m.Name)
             type.Claim(0, name, m.Name)
             Local types: String[] = []
-            type.Declare(LuauDeclaredKind.METHOD, name, types, Null)
+            type.Declare(LuauDeclaredKind.METHOD, name, types, Null, m.ParameterNames, m.Doc)
             type.Methods[name] = Function(slots: LuauSlots, object: T): Int32
                 Try
                     Try m.Call(object)
@@ -4189,9 +4191,10 @@ Extend LuauState
             Local name = MemberName(m.Attribute(LuauExpose)?.Name, m.Name)
             type.Claim(0, name, m.Name)
             Local types: String[] = [TypeName<A1>()]
-            type.Declare(LuauDeclaredKind.METHOD, name, types, TypeName<R>())
-            A1.LuauDeclare(DeclaredRecords)
-            R.LuauDeclare(DeclaredRecords)
+            type.Declare(LuauDeclaredKind.METHOD, name, types, TypeName<R>(), m.ParameterNames,
+                         m.Doc)
+            A1.LuauDeclare(Self)
+            R.LuauDeclare(Self)
             type.Methods[name] = Function(slots: LuauSlots, object: T): Int32
                 Try
                     Local a1 = Try slots.Argument<A1>(1, name)
@@ -4210,9 +4213,10 @@ Extend LuauState
             Local name = MemberName(m.Attribute(LuauExpose)?.Name, m.Name)
             type.Claim(0, name, m.Name)
             Local types: String[] = [TypeName<A1>()]
-            type.Declare(LuauDeclaredKind.METHOD, name, types, TypeName<R>())
-            A1.LuauDeclare(DeclaredRecords)
-            R.LuauDeclare(DeclaredRecords)
+            type.Declare(LuauDeclaredKind.METHOD, name, types, TypeName<R>(), m.ParameterNames,
+                         m.Doc)
+            A1.LuauDeclare(Self)
+            R.LuauDeclare(Self)
             type.Methods[name] = Function(slots: LuauSlots, object: T): Int32
                 Try
                     Local a1 = Try slots.Argument<A1>(1, name)
@@ -4229,8 +4233,8 @@ Extend LuauState
             Local name = MemberName(m.Attribute(LuauAction)?.Name, m.Name)
             type.Claim(0, name, m.Name)
             Local types: String[] = [TypeName<A1>()]
-            type.Declare(LuauDeclaredKind.METHOD, name, types, Null)
-            A1.LuauDeclare(DeclaredRecords)
+            type.Declare(LuauDeclaredKind.METHOD, name, types, Null, m.ParameterNames, m.Doc)
+            A1.LuauDeclare(Self)
             type.Methods[name] = Function(slots: LuauSlots, object: T): Int32
                 Try
                     Local a1 = Try slots.Argument<A1>(1, name)
@@ -4249,8 +4253,8 @@ Extend LuauState
             Local name = MemberName(m.Attribute(LuauAction)?.Name, m.Name)
             type.Claim(0, name, m.Name)
             Local types: String[] = [TypeName<A1>()]
-            type.Declare(LuauDeclaredKind.METHOD, name, types, Null)
-            A1.LuauDeclare(DeclaredRecords)
+            type.Declare(LuauDeclaredKind.METHOD, name, types, Null, m.ParameterNames, m.Doc)
+            A1.LuauDeclare(Self)
             type.Methods[name] = Function(slots: LuauSlots, object: T): Int32
                 Try
                     Local a1 = Try slots.Argument<A1>(1, name)
@@ -4270,10 +4274,11 @@ Extend LuauState
             Local name = MemberName(m.Attribute(LuauExpose)?.Name, m.Name)
             type.Claim(0, name, m.Name)
             Local types: String[] = [TypeName<A1>(), TypeName<A2>()]
-            type.Declare(LuauDeclaredKind.METHOD, name, types, TypeName<R>())
-            A1.LuauDeclare(DeclaredRecords)
-            A2.LuauDeclare(DeclaredRecords)
-            R.LuauDeclare(DeclaredRecords)
+            type.Declare(LuauDeclaredKind.METHOD, name, types, TypeName<R>(), m.ParameterNames,
+                         m.Doc)
+            A1.LuauDeclare(Self)
+            A2.LuauDeclare(Self)
+            R.LuauDeclare(Self)
             type.Methods[name] = Function(slots: LuauSlots, object: T): Int32
                 Try
                     Local a1 = Try slots.Argument<A1>(1, name)
@@ -4294,10 +4299,11 @@ Extend LuauState
             Local name = MemberName(m.Attribute(LuauExpose)?.Name, m.Name)
             type.Claim(0, name, m.Name)
             Local types: String[] = [TypeName<A1>(), TypeName<A2>()]
-            type.Declare(LuauDeclaredKind.METHOD, name, types, TypeName<R>())
-            A1.LuauDeclare(DeclaredRecords)
-            A2.LuauDeclare(DeclaredRecords)
-            R.LuauDeclare(DeclaredRecords)
+            type.Declare(LuauDeclaredKind.METHOD, name, types, TypeName<R>(), m.ParameterNames,
+                         m.Doc)
+            A1.LuauDeclare(Self)
+            A2.LuauDeclare(Self)
+            R.LuauDeclare(Self)
             type.Methods[name] = Function(slots: LuauSlots, object: T): Int32
                 Try
                     Local a1 = Try slots.Argument<A1>(1, name)
@@ -4316,9 +4322,9 @@ Extend LuauState
             Local name = MemberName(m.Attribute(LuauAction)?.Name, m.Name)
             type.Claim(0, name, m.Name)
             Local types: String[] = [TypeName<A1>(), TypeName<A2>()]
-            type.Declare(LuauDeclaredKind.METHOD, name, types, Null)
-            A1.LuauDeclare(DeclaredRecords)
-            A2.LuauDeclare(DeclaredRecords)
+            type.Declare(LuauDeclaredKind.METHOD, name, types, Null, m.ParameterNames, m.Doc)
+            A1.LuauDeclare(Self)
+            A2.LuauDeclare(Self)
             type.Methods[name] = Function(slots: LuauSlots, object: T): Int32
                 Try
                     Local a1 = Try slots.Argument<A1>(1, name)
@@ -4339,9 +4345,9 @@ Extend LuauState
             Local name = MemberName(m.Attribute(LuauAction)?.Name, m.Name)
             type.Claim(0, name, m.Name)
             Local types: String[] = [TypeName<A1>(), TypeName<A2>()]
-            type.Declare(LuauDeclaredKind.METHOD, name, types, Null)
-            A1.LuauDeclare(DeclaredRecords)
-            A2.LuauDeclare(DeclaredRecords)
+            type.Declare(LuauDeclaredKind.METHOD, name, types, Null, m.ParameterNames, m.Doc)
+            A1.LuauDeclare(Self)
+            A2.LuauDeclare(Self)
             type.Methods[name] = Function(slots: LuauSlots, object: T): Int32
                 Try
                     Local a1 = Try slots.Argument<A1>(1, name)
@@ -4363,11 +4369,12 @@ Extend LuauState
             Local name = MemberName(m.Attribute(LuauExpose)?.Name, m.Name)
             type.Claim(0, name, m.Name)
             Local types: String[] = [TypeName<A1>(), TypeName<A2>(), TypeName<A3>()]
-            type.Declare(LuauDeclaredKind.METHOD, name, types, TypeName<R>())
-            A1.LuauDeclare(DeclaredRecords)
-            A2.LuauDeclare(DeclaredRecords)
-            A3.LuauDeclare(DeclaredRecords)
-            R.LuauDeclare(DeclaredRecords)
+            type.Declare(LuauDeclaredKind.METHOD, name, types, TypeName<R>(), m.ParameterNames,
+                         m.Doc)
+            A1.LuauDeclare(Self)
+            A2.LuauDeclare(Self)
+            A3.LuauDeclare(Self)
+            R.LuauDeclare(Self)
             type.Methods[name] = Function(slots: LuauSlots, object: T): Int32
                 Try
                     Local a1 = Try slots.Argument<A1>(1, name)
@@ -4390,11 +4397,12 @@ Extend LuauState
             Local name = MemberName(m.Attribute(LuauExpose)?.Name, m.Name)
             type.Claim(0, name, m.Name)
             Local types: String[] = [TypeName<A1>(), TypeName<A2>(), TypeName<A3>()]
-            type.Declare(LuauDeclaredKind.METHOD, name, types, TypeName<R>())
-            A1.LuauDeclare(DeclaredRecords)
-            A2.LuauDeclare(DeclaredRecords)
-            A3.LuauDeclare(DeclaredRecords)
-            R.LuauDeclare(DeclaredRecords)
+            type.Declare(LuauDeclaredKind.METHOD, name, types, TypeName<R>(), m.ParameterNames,
+                         m.Doc)
+            A1.LuauDeclare(Self)
+            A2.LuauDeclare(Self)
+            A3.LuauDeclare(Self)
+            R.LuauDeclare(Self)
             type.Methods[name] = Function(slots: LuauSlots, object: T): Int32
                 Try
                     Local a1 = Try slots.Argument<A1>(1, name)
@@ -4415,10 +4423,10 @@ Extend LuauState
             Local name = MemberName(m.Attribute(LuauAction)?.Name, m.Name)
             type.Claim(0, name, m.Name)
             Local types: String[] = [TypeName<A1>(), TypeName<A2>(), TypeName<A3>()]
-            type.Declare(LuauDeclaredKind.METHOD, name, types, Null)
-            A1.LuauDeclare(DeclaredRecords)
-            A2.LuauDeclare(DeclaredRecords)
-            A3.LuauDeclare(DeclaredRecords)
+            type.Declare(LuauDeclaredKind.METHOD, name, types, Null, m.ParameterNames, m.Doc)
+            A1.LuauDeclare(Self)
+            A2.LuauDeclare(Self)
+            A3.LuauDeclare(Self)
             type.Methods[name] = Function(slots: LuauSlots, object: T): Int32
                 Try
                     Local a1 = Try slots.Argument<A1>(1, name)
@@ -4441,10 +4449,10 @@ Extend LuauState
             Local name = MemberName(m.Attribute(LuauAction)?.Name, m.Name)
             type.Claim(0, name, m.Name)
             Local types: String[] = [TypeName<A1>(), TypeName<A2>(), TypeName<A3>()]
-            type.Declare(LuauDeclaredKind.METHOD, name, types, Null)
-            A1.LuauDeclare(DeclaredRecords)
-            A2.LuauDeclare(DeclaredRecords)
-            A3.LuauDeclare(DeclaredRecords)
+            type.Declare(LuauDeclaredKind.METHOD, name, types, Null, m.ParameterNames, m.Doc)
+            A1.LuauDeclare(Self)
+            A2.LuauDeclare(Self)
+            A3.LuauDeclare(Self)
             type.Methods[name] = Function(slots: LuauSlots, object: T): Int32
                 Try
                     Local a1 = Try slots.Argument<A1>(1, name)
@@ -4468,12 +4476,13 @@ Extend LuauState
             Local name = MemberName(m.Attribute(LuauExpose)?.Name, m.Name)
             type.Claim(0, name, m.Name)
             Local types: String[] = [TypeName<A1>(), TypeName<A2>(), TypeName<A3>(), TypeName<A4>()]
-            type.Declare(LuauDeclaredKind.METHOD, name, types, TypeName<R>())
-            A1.LuauDeclare(DeclaredRecords)
-            A2.LuauDeclare(DeclaredRecords)
-            A3.LuauDeclare(DeclaredRecords)
-            A4.LuauDeclare(DeclaredRecords)
-            R.LuauDeclare(DeclaredRecords)
+            type.Declare(LuauDeclaredKind.METHOD, name, types, TypeName<R>(), m.ParameterNames,
+                         m.Doc)
+            A1.LuauDeclare(Self)
+            A2.LuauDeclare(Self)
+            A3.LuauDeclare(Self)
+            A4.LuauDeclare(Self)
+            R.LuauDeclare(Self)
             type.Methods[name] = Function(slots: LuauSlots, object: T): Int32
                 Try
                     Local a1 = Try slots.Argument<A1>(1, name)
@@ -4498,12 +4507,13 @@ Extend LuauState
             Local name = MemberName(m.Attribute(LuauExpose)?.Name, m.Name)
             type.Claim(0, name, m.Name)
             Local types: String[] = [TypeName<A1>(), TypeName<A2>(), TypeName<A3>(), TypeName<A4>()]
-            type.Declare(LuauDeclaredKind.METHOD, name, types, TypeName<R>())
-            A1.LuauDeclare(DeclaredRecords)
-            A2.LuauDeclare(DeclaredRecords)
-            A3.LuauDeclare(DeclaredRecords)
-            A4.LuauDeclare(DeclaredRecords)
-            R.LuauDeclare(DeclaredRecords)
+            type.Declare(LuauDeclaredKind.METHOD, name, types, TypeName<R>(), m.ParameterNames,
+                         m.Doc)
+            A1.LuauDeclare(Self)
+            A2.LuauDeclare(Self)
+            A3.LuauDeclare(Self)
+            A4.LuauDeclare(Self)
+            R.LuauDeclare(Self)
             type.Methods[name] = Function(slots: LuauSlots, object: T): Int32
                 Try
                     Local a1 = Try slots.Argument<A1>(1, name)
@@ -4526,11 +4536,11 @@ Extend LuauState
             Local name = MemberName(m.Attribute(LuauAction)?.Name, m.Name)
             type.Claim(0, name, m.Name)
             Local types: String[] = [TypeName<A1>(), TypeName<A2>(), TypeName<A3>(), TypeName<A4>()]
-            type.Declare(LuauDeclaredKind.METHOD, name, types, Null)
-            A1.LuauDeclare(DeclaredRecords)
-            A2.LuauDeclare(DeclaredRecords)
-            A3.LuauDeclare(DeclaredRecords)
-            A4.LuauDeclare(DeclaredRecords)
+            type.Declare(LuauDeclaredKind.METHOD, name, types, Null, m.ParameterNames, m.Doc)
+            A1.LuauDeclare(Self)
+            A2.LuauDeclare(Self)
+            A3.LuauDeclare(Self)
+            A4.LuauDeclare(Self)
             type.Methods[name] = Function(slots: LuauSlots, object: T): Int32
                 Try
                     Local a1 = Try slots.Argument<A1>(1, name)
@@ -4555,11 +4565,11 @@ Extend LuauState
             Local name = MemberName(m.Attribute(LuauAction)?.Name, m.Name)
             type.Claim(0, name, m.Name)
             Local types: String[] = [TypeName<A1>(), TypeName<A2>(), TypeName<A3>(), TypeName<A4>()]
-            type.Declare(LuauDeclaredKind.METHOD, name, types, Null)
-            A1.LuauDeclare(DeclaredRecords)
-            A2.LuauDeclare(DeclaredRecords)
-            A3.LuauDeclare(DeclaredRecords)
-            A4.LuauDeclare(DeclaredRecords)
+            type.Declare(LuauDeclaredKind.METHOD, name, types, Null, m.ParameterNames, m.Doc)
+            A1.LuauDeclare(Self)
+            A2.LuauDeclare(Self)
+            A3.LuauDeclare(Self)
+            A4.LuauDeclare(Self)
             type.Methods[name] = Function(slots: LuauSlots, object: T): Int32
                 Try
                     Local a1 = Try slots.Argument<A1>(1, name)
@@ -4586,13 +4596,14 @@ Extend LuauState
             type.Claim(0, name, m.Name)
             Local types: String[] = [TypeName<A1>(), TypeName<A2>(), TypeName<A3>(), TypeName<A4>(),
                                      TypeName<A5>()]
-            type.Declare(LuauDeclaredKind.METHOD, name, types, TypeName<R>())
-            A1.LuauDeclare(DeclaredRecords)
-            A2.LuauDeclare(DeclaredRecords)
-            A3.LuauDeclare(DeclaredRecords)
-            A4.LuauDeclare(DeclaredRecords)
-            A5.LuauDeclare(DeclaredRecords)
-            R.LuauDeclare(DeclaredRecords)
+            type.Declare(LuauDeclaredKind.METHOD, name, types, TypeName<R>(), m.ParameterNames,
+                         m.Doc)
+            A1.LuauDeclare(Self)
+            A2.LuauDeclare(Self)
+            A3.LuauDeclare(Self)
+            A4.LuauDeclare(Self)
+            A5.LuauDeclare(Self)
+            R.LuauDeclare(Self)
             type.Methods[name] = Function(slots: LuauSlots, object: T): Int32
                 Try
                     Local a1 = Try slots.Argument<A1>(1, name)
@@ -4620,13 +4631,14 @@ Extend LuauState
             type.Claim(0, name, m.Name)
             Local types: String[] = [TypeName<A1>(), TypeName<A2>(), TypeName<A3>(), TypeName<A4>(),
                                      TypeName<A5>()]
-            type.Declare(LuauDeclaredKind.METHOD, name, types, TypeName<R>())
-            A1.LuauDeclare(DeclaredRecords)
-            A2.LuauDeclare(DeclaredRecords)
-            A3.LuauDeclare(DeclaredRecords)
-            A4.LuauDeclare(DeclaredRecords)
-            A5.LuauDeclare(DeclaredRecords)
-            R.LuauDeclare(DeclaredRecords)
+            type.Declare(LuauDeclaredKind.METHOD, name, types, TypeName<R>(), m.ParameterNames,
+                         m.Doc)
+            A1.LuauDeclare(Self)
+            A2.LuauDeclare(Self)
+            A3.LuauDeclare(Self)
+            A4.LuauDeclare(Self)
+            A5.LuauDeclare(Self)
+            R.LuauDeclare(Self)
             type.Methods[name] = Function(slots: LuauSlots, object: T): Int32
                 Try
                     Local a1 = Try slots.Argument<A1>(1, name)
@@ -4652,12 +4664,12 @@ Extend LuauState
             type.Claim(0, name, m.Name)
             Local types: String[] = [TypeName<A1>(), TypeName<A2>(), TypeName<A3>(), TypeName<A4>(),
                                      TypeName<A5>()]
-            type.Declare(LuauDeclaredKind.METHOD, name, types, Null)
-            A1.LuauDeclare(DeclaredRecords)
-            A2.LuauDeclare(DeclaredRecords)
-            A3.LuauDeclare(DeclaredRecords)
-            A4.LuauDeclare(DeclaredRecords)
-            A5.LuauDeclare(DeclaredRecords)
+            type.Declare(LuauDeclaredKind.METHOD, name, types, Null, m.ParameterNames, m.Doc)
+            A1.LuauDeclare(Self)
+            A2.LuauDeclare(Self)
+            A3.LuauDeclare(Self)
+            A4.LuauDeclare(Self)
+            A5.LuauDeclare(Self)
             type.Methods[name] = Function(slots: LuauSlots, object: T): Int32
                 Try
                     Local a1 = Try slots.Argument<A1>(1, name)
@@ -4685,12 +4697,12 @@ Extend LuauState
             type.Claim(0, name, m.Name)
             Local types: String[] = [TypeName<A1>(), TypeName<A2>(), TypeName<A3>(), TypeName<A4>(),
                                      TypeName<A5>()]
-            type.Declare(LuauDeclaredKind.METHOD, name, types, Null)
-            A1.LuauDeclare(DeclaredRecords)
-            A2.LuauDeclare(DeclaredRecords)
-            A3.LuauDeclare(DeclaredRecords)
-            A4.LuauDeclare(DeclaredRecords)
-            A5.LuauDeclare(DeclaredRecords)
+            type.Declare(LuauDeclaredKind.METHOD, name, types, Null, m.ParameterNames, m.Doc)
+            A1.LuauDeclare(Self)
+            A2.LuauDeclare(Self)
+            A3.LuauDeclare(Self)
+            A4.LuauDeclare(Self)
+            A5.LuauDeclare(Self)
             type.Methods[name] = Function(slots: LuauSlots, object: T): Int32
                 Try
                     Local a1 = Try slots.Argument<A1>(1, name)
@@ -4719,14 +4731,15 @@ Extend LuauState
             type.Claim(0, name, m.Name)
             Local types: String[] = [TypeName<A1>(), TypeName<A2>(), TypeName<A3>(), TypeName<A4>(),
                                      TypeName<A5>(), TypeName<A6>()]
-            type.Declare(LuauDeclaredKind.METHOD, name, types, TypeName<R>())
-            A1.LuauDeclare(DeclaredRecords)
-            A2.LuauDeclare(DeclaredRecords)
-            A3.LuauDeclare(DeclaredRecords)
-            A4.LuauDeclare(DeclaredRecords)
-            A5.LuauDeclare(DeclaredRecords)
-            A6.LuauDeclare(DeclaredRecords)
-            R.LuauDeclare(DeclaredRecords)
+            type.Declare(LuauDeclaredKind.METHOD, name, types, TypeName<R>(), m.ParameterNames,
+                         m.Doc)
+            A1.LuauDeclare(Self)
+            A2.LuauDeclare(Self)
+            A3.LuauDeclare(Self)
+            A4.LuauDeclare(Self)
+            A5.LuauDeclare(Self)
+            A6.LuauDeclare(Self)
+            R.LuauDeclare(Self)
             type.Methods[name] = Function(slots: LuauSlots, object: T): Int32
                 Try
                     Local a1 = Try slots.Argument<A1>(1, name)
@@ -4756,14 +4769,15 @@ Extend LuauState
             type.Claim(0, name, m.Name)
             Local types: String[] = [TypeName<A1>(), TypeName<A2>(), TypeName<A3>(), TypeName<A4>(),
                                      TypeName<A5>(), TypeName<A6>()]
-            type.Declare(LuauDeclaredKind.METHOD, name, types, TypeName<R>())
-            A1.LuauDeclare(DeclaredRecords)
-            A2.LuauDeclare(DeclaredRecords)
-            A3.LuauDeclare(DeclaredRecords)
-            A4.LuauDeclare(DeclaredRecords)
-            A5.LuauDeclare(DeclaredRecords)
-            A6.LuauDeclare(DeclaredRecords)
-            R.LuauDeclare(DeclaredRecords)
+            type.Declare(LuauDeclaredKind.METHOD, name, types, TypeName<R>(), m.ParameterNames,
+                         m.Doc)
+            A1.LuauDeclare(Self)
+            A2.LuauDeclare(Self)
+            A3.LuauDeclare(Self)
+            A4.LuauDeclare(Self)
+            A5.LuauDeclare(Self)
+            A6.LuauDeclare(Self)
+            R.LuauDeclare(Self)
             type.Methods[name] = Function(slots: LuauSlots, object: T): Int32
                 Try
                     Local a1 = Try slots.Argument<A1>(1, name)
@@ -4791,13 +4805,13 @@ Extend LuauState
             type.Claim(0, name, m.Name)
             Local types: String[] = [TypeName<A1>(), TypeName<A2>(), TypeName<A3>(), TypeName<A4>(),
                                      TypeName<A5>(), TypeName<A6>()]
-            type.Declare(LuauDeclaredKind.METHOD, name, types, Null)
-            A1.LuauDeclare(DeclaredRecords)
-            A2.LuauDeclare(DeclaredRecords)
-            A3.LuauDeclare(DeclaredRecords)
-            A4.LuauDeclare(DeclaredRecords)
-            A5.LuauDeclare(DeclaredRecords)
-            A6.LuauDeclare(DeclaredRecords)
+            type.Declare(LuauDeclaredKind.METHOD, name, types, Null, m.ParameterNames, m.Doc)
+            A1.LuauDeclare(Self)
+            A2.LuauDeclare(Self)
+            A3.LuauDeclare(Self)
+            A4.LuauDeclare(Self)
+            A5.LuauDeclare(Self)
+            A6.LuauDeclare(Self)
             type.Methods[name] = Function(slots: LuauSlots, object: T): Int32
                 Try
                     Local a1 = Try slots.Argument<A1>(1, name)
@@ -4827,13 +4841,13 @@ Extend LuauState
             type.Claim(0, name, m.Name)
             Local types: String[] = [TypeName<A1>(), TypeName<A2>(), TypeName<A3>(), TypeName<A4>(),
                                      TypeName<A5>(), TypeName<A6>()]
-            type.Declare(LuauDeclaredKind.METHOD, name, types, Null)
-            A1.LuauDeclare(DeclaredRecords)
-            A2.LuauDeclare(DeclaredRecords)
-            A3.LuauDeclare(DeclaredRecords)
-            A4.LuauDeclare(DeclaredRecords)
-            A5.LuauDeclare(DeclaredRecords)
-            A6.LuauDeclare(DeclaredRecords)
+            type.Declare(LuauDeclaredKind.METHOD, name, types, Null, m.ParameterNames, m.Doc)
+            A1.LuauDeclare(Self)
+            A2.LuauDeclare(Self)
+            A3.LuauDeclare(Self)
+            A4.LuauDeclare(Self)
+            A5.LuauDeclare(Self)
+            A6.LuauDeclare(Self)
             type.Methods[name] = Function(slots: LuauSlots, object: T): Int32
                 Try
                     Local a1 = Try slots.Argument<A1>(1, name)
@@ -4864,15 +4878,16 @@ Extend LuauState
             type.Claim(0, name, m.Name)
             Local types: String[] = [TypeName<A1>(), TypeName<A2>(), TypeName<A3>(), TypeName<A4>(),
                                      TypeName<A5>(), TypeName<A6>(), TypeName<A7>()]
-            type.Declare(LuauDeclaredKind.METHOD, name, types, TypeName<R>())
-            A1.LuauDeclare(DeclaredRecords)
-            A2.LuauDeclare(DeclaredRecords)
-            A3.LuauDeclare(DeclaredRecords)
-            A4.LuauDeclare(DeclaredRecords)
-            A5.LuauDeclare(DeclaredRecords)
-            A6.LuauDeclare(DeclaredRecords)
-            A7.LuauDeclare(DeclaredRecords)
-            R.LuauDeclare(DeclaredRecords)
+            type.Declare(LuauDeclaredKind.METHOD, name, types, TypeName<R>(), m.ParameterNames,
+                         m.Doc)
+            A1.LuauDeclare(Self)
+            A2.LuauDeclare(Self)
+            A3.LuauDeclare(Self)
+            A4.LuauDeclare(Self)
+            A5.LuauDeclare(Self)
+            A6.LuauDeclare(Self)
+            A7.LuauDeclare(Self)
+            R.LuauDeclare(Self)
             type.Methods[name] = Function(slots: LuauSlots, object: T): Int32
                 Try
                     Local a1 = Try slots.Argument<A1>(1, name)
@@ -4904,15 +4919,16 @@ Extend LuauState
             type.Claim(0, name, m.Name)
             Local types: String[] = [TypeName<A1>(), TypeName<A2>(), TypeName<A3>(), TypeName<A4>(),
                                      TypeName<A5>(), TypeName<A6>(), TypeName<A7>()]
-            type.Declare(LuauDeclaredKind.METHOD, name, types, TypeName<R>())
-            A1.LuauDeclare(DeclaredRecords)
-            A2.LuauDeclare(DeclaredRecords)
-            A3.LuauDeclare(DeclaredRecords)
-            A4.LuauDeclare(DeclaredRecords)
-            A5.LuauDeclare(DeclaredRecords)
-            A6.LuauDeclare(DeclaredRecords)
-            A7.LuauDeclare(DeclaredRecords)
-            R.LuauDeclare(DeclaredRecords)
+            type.Declare(LuauDeclaredKind.METHOD, name, types, TypeName<R>(), m.ParameterNames,
+                         m.Doc)
+            A1.LuauDeclare(Self)
+            A2.LuauDeclare(Self)
+            A3.LuauDeclare(Self)
+            A4.LuauDeclare(Self)
+            A5.LuauDeclare(Self)
+            A6.LuauDeclare(Self)
+            A7.LuauDeclare(Self)
+            R.LuauDeclare(Self)
             type.Methods[name] = Function(slots: LuauSlots, object: T): Int32
                 Try
                     Local a1 = Try slots.Argument<A1>(1, name)
@@ -4942,14 +4958,14 @@ Extend LuauState
             type.Claim(0, name, m.Name)
             Local types: String[] = [TypeName<A1>(), TypeName<A2>(), TypeName<A3>(), TypeName<A4>(),
                                      TypeName<A5>(), TypeName<A6>(), TypeName<A7>()]
-            type.Declare(LuauDeclaredKind.METHOD, name, types, Null)
-            A1.LuauDeclare(DeclaredRecords)
-            A2.LuauDeclare(DeclaredRecords)
-            A3.LuauDeclare(DeclaredRecords)
-            A4.LuauDeclare(DeclaredRecords)
-            A5.LuauDeclare(DeclaredRecords)
-            A6.LuauDeclare(DeclaredRecords)
-            A7.LuauDeclare(DeclaredRecords)
+            type.Declare(LuauDeclaredKind.METHOD, name, types, Null, m.ParameterNames, m.Doc)
+            A1.LuauDeclare(Self)
+            A2.LuauDeclare(Self)
+            A3.LuauDeclare(Self)
+            A4.LuauDeclare(Self)
+            A5.LuauDeclare(Self)
+            A6.LuauDeclare(Self)
+            A7.LuauDeclare(Self)
             type.Methods[name] = Function(slots: LuauSlots, object: T): Int32
                 Try
                     Local a1 = Try slots.Argument<A1>(1, name)
@@ -4981,14 +4997,14 @@ Extend LuauState
             type.Claim(0, name, m.Name)
             Local types: String[] = [TypeName<A1>(), TypeName<A2>(), TypeName<A3>(), TypeName<A4>(),
                                      TypeName<A5>(), TypeName<A6>(), TypeName<A7>()]
-            type.Declare(LuauDeclaredKind.METHOD, name, types, Null)
-            A1.LuauDeclare(DeclaredRecords)
-            A2.LuauDeclare(DeclaredRecords)
-            A3.LuauDeclare(DeclaredRecords)
-            A4.LuauDeclare(DeclaredRecords)
-            A5.LuauDeclare(DeclaredRecords)
-            A6.LuauDeclare(DeclaredRecords)
-            A7.LuauDeclare(DeclaredRecords)
+            type.Declare(LuauDeclaredKind.METHOD, name, types, Null, m.ParameterNames, m.Doc)
+            A1.LuauDeclare(Self)
+            A2.LuauDeclare(Self)
+            A3.LuauDeclare(Self)
+            A4.LuauDeclare(Self)
+            A5.LuauDeclare(Self)
+            A6.LuauDeclare(Self)
+            A7.LuauDeclare(Self)
             type.Methods[name] = Function(slots: LuauSlots, object: T): Int32
                 Try
                     Local a1 = Try slots.Argument<A1>(1, name)
@@ -5012,8 +5028,9 @@ Extend LuauState
             Local name = MemberName(m.Attribute(LuauGet)?.Name, m.Name)
             type.Claim(1, name, m.Name)
             Local types: String[] = []
-            type.Declare(LuauDeclaredKind.GETTER, name, types, TypeName<R>())
-            R.LuauDeclare(DeclaredRecords)
+            type.Declare(LuauDeclaredKind.GETTER, name, types, TypeName<R>(), m.ParameterNames,
+                         m.Doc)
+            R.LuauDeclare(Self)
             type.Getters[name] = Function(slots: LuauSlots, object: T): Int32
                 Try
                     Return Try slots.Result(m.Call(object))
@@ -5029,8 +5046,8 @@ Extend LuauState
             Local name = MemberName(m.Attribute(LuauSet)?.Name, m.Name)
             type.Claim(2, name, m.Name)
             Local types: String[] = [TypeName<V>()]
-            type.Declare(LuauDeclaredKind.SETTER, name, types, Null)
-            V.LuauDeclare(DeclaredRecords)
+            type.Declare(LuauDeclaredKind.SETTER, name, types, Null, m.ParameterNames, m.Doc)
+            V.LuauDeclare(Self)
             type.Setters[name] = Function(slots: LuauSlots, object: T): Int32
                 Try
                     Local value = Try slots.Argument<V>(1, name)
@@ -5049,8 +5066,9 @@ Extend LuauState
             Local name = MemberName(m.Attribute(LuauGet)?.Name, m.Name)
             type.Claim(1, name, m.Name)
             Local types: String[] = []
-            type.Declare(LuauDeclaredKind.GETTER, name, types, TypeName<R>())
-            R.LuauDeclare(DeclaredRecords)
+            type.Declare(LuauDeclaredKind.GETTER, name, types, TypeName<R>(), m.ParameterNames,
+                         m.Doc)
+            R.LuauDeclare(Self)
             type.Getters[name] = Function(slots: LuauSlots, object: T): Int32
                 Try
                     Return Try slots.Result(Try m.Call(object))
@@ -5067,8 +5085,8 @@ Extend LuauState
             Local name = MemberName(m.Attribute(LuauSet)?.Name, m.Name)
             type.Claim(2, name, m.Name)
             Local types: String[] = [TypeName<V>()]
-            type.Declare(LuauDeclaredKind.SETTER, name, types, Null)
-            V.LuauDeclare(DeclaredRecords)
+            type.Declare(LuauDeclaredKind.SETTER, name, types, Null, m.ParameterNames, m.Doc)
+            V.LuauDeclare(Self)
             type.Setters[name] = Function(slots: LuauSlots, object: T): Int32
                 Try
                     Local value = Try slots.Argument<V>(1, name)

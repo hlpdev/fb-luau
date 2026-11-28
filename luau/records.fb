@@ -11,6 +11,7 @@ Import "./c/fbl_table"
 Import "./errors"
 Import "./library"
 Import "./shim"
+Import "./state"
 Import "./values"
 
 /// A type that crosses as a table of its Fields, by name, copied each way, through std's Load and
@@ -48,8 +49,8 @@ Public Interface LuauRecord Extends LuauType
     End Method
 
     /// Keeps its fields, by the keys Save gives them, and their types' names, for Definitions.
-    Static Method LuauDeclare(records: Map<String, (String, String)[]>)
-        RecordShape<Self>(records)
+    Static Method LuauDeclare(state: LuauState)
+        RecordShape<Self>(state.DeclaredRecords, state.DeclaredDocs)
     End Method
 
     /// A table slot's table, read into a new value, as Load reads it.
@@ -80,28 +81,30 @@ End Interface
 /// Keeps T's fields in `records`, by T's name: each one's key, as Save writes it, by its @Rename,
 /// its type's @RenameAll, or its name, and its type's name; a @Skip one left out, and a @Flatten
 /// one's own fields in its place.
-Package Function RecordShape<T>(records: Map<String, (String, String)[]>)
+Package Function RecordShape<T>(records: Map<String, (String, String, String)[]>,
+                                docs: Map<String, String>)
     Local name = TypeName<T>()
     If records.Contains(name) Then Return
+    If T.Doc != "" Then docs[name] = T.Doc
     Local style = T.Attribute(RenameAll)?.Style
-    Local fields: (String, String)[] = []
+    Local fields: (String, String, String)[] = []
     For Field f: F In T
         If f.Has(Skip) Then Continue
         If f.Has(Flatten)
             FlattenedInto<F>(fields)
             Continue
         End If
-        fields.Add((KeyOf(f.Name, f.Attribute(Rename)?.Name, style), TypeName<F>()))
+        fields.Add((KeyOf(f.Name, f.Attribute(Rename)?.Name, style), TypeName<F>(), f.Doc))
     End For
     records[name] = fields
 End Function
 
 /// Adds T's fields to `fields`, as a @Flatten field of type T puts them in its record's.
-Function FlattenedInto<T>(fields: (String, String)[])
+Function FlattenedInto<T>(fields: (String, String, String)[])
     Local style = T.Attribute(RenameAll)?.Style
     For Field f: F In T
         If f.Has(Skip) Then Continue
-        fields.Add((KeyOf(f.Name, f.Attribute(Rename)?.Name, style), TypeName<F>()))
+        fields.Add((KeyOf(f.Name, f.Attribute(Rename)?.Name, style), TypeName<F>(), f.Doc))
     End For
 End Function
 

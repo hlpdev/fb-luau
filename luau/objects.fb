@@ -268,7 +268,7 @@ Public Class LuauTypeBuilder<T: LuauObject>
     /// `result`'s, Null for nothing and "" for anything, for Definitions; it replaces what the type
     /// had by that name, as the member does.
     Package Method Declare(kind: LuauDeclaredKind, name: String, arguments: String[]?,
-                           result: String?)
+                           result: String?, names: String[]? = Null, doc: String = "")
         Local state: LuauState? = owner
         If state == Null Then Return
         Local members = state.DeclaredTypes.Get(Name)
@@ -284,7 +284,7 @@ Public Class LuauTypeBuilder<T: LuauObject>
                 members.Remove("METHOD " + name)
             Default
         End Select
-        members["{kind} {name}"] = LuauDeclared(kind, name, arguments, result)
+        members["{kind} {name}"] = LuauDeclared(kind, name, arguments, result, names, doc)
     End Method
 
     /// Panics at Register for a Method marked `attribute` that no shape exposes, saying why it
