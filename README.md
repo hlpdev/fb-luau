@@ -30,6 +30,11 @@ Print(Try lua.Evaluate<Int>("return add(2, 3)"))      // 5
 - `require` resolved by the program, bytecode compiled ahead and signed by the build's Ed25519
   key, native code, and Luau's type checker with its diagnostics, against a definitions file of
   what a State gives.
+- Fast where a game crosses most: an object's field read by a script in about 45 ns, a script's
+  function called by the program in about 100, a set of a table's fields read at once, a
+  buffer's bytes reached directly, and a time budget that costs a script's loops nothing.
+- Writable modules, for mods that change each other's pieces, libraries of the program's by a
+  two-part name, and definitions of libraries, records, and several files at once.
 
 The examples, which ctest runs: [examples/modded_game](examples/modded_game), a toy game with
 mods; [examples/repl](examples/repl), a REPL; [examples/bytecode](examples/bytecode), a game's

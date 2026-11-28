@@ -4,7 +4,7 @@ Import luau
 
 @Test
 Function TheLibraryIsThePackagesVersion()
-    Expect(LuauLibraryVersion() == "0.1.2")
+    Expect(LuauLibraryVersion() == "0.2.0")
 End Function
 
 @Test
