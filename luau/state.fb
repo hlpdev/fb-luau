@@ -175,6 +175,9 @@ Public Struct LuauOptions
     End Method
 End Struct
 
+/// The most names a LuauFields has, as the library's fbl_table_get_fields takes them.
+Package Const MostFields = 4096
+
 /// The most bytes of text a State keeps of errors, raised in one call or waiting for ThreadError.
 Const MostErrorBytes: Int64 = 1024 * 1024
 
@@ -574,14 +577,19 @@ Public Class LuauState
         Return Try LuauTable.FromLuau(LuauSlots(Self, frame), 0)
     End Method
 
-    /// A set of fields of `names`, which a table's GetFields and SetFields read and write in one
-    /// call each, for any table of this State's.
+    /// A set of fields of `names`, at most 4,096, which a table's GetFields and SetFields read and
+    /// write in one call each, for any table of this State's.
     ///
     /// # Errors
     ///
     /// A LuauError of MEMORY.
+    ///
+    /// # Panics
+    ///
+    /// For more than 4,096 names, past what one call holds on Luau's stack.
     @PanicsAtCaller
     Public Method NewFields(names: String[]): LuauFields Throws LuauError
+        If names.Count > MostFields Then Panic("{names.Count} fields are past the {MostFields} a set may have")
         Local table = Try NewTable(names)
         Local frame = Opened()
         Defer Closed(frame)

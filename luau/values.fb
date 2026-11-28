@@ -149,15 +149,14 @@ Public Struct LuauSlots
     /// Slot `index`'s number, which has to be one, or a Luau integer, as a value of the type
     /// `expected` names.
     Package Method NumberAt(index: Int32, expected: String): Float64 Throws LuauError
-        // A number, as nearly every one is, in one call; its type is asked only for what isn't.
+        // A number, or a Luau integer, with its type, in one call that sets no error.
         Local value: Float64 = 0
-        Local number: Bool
+        Local type: Int32
         Unsafe
-            number = fbl_frame_number(Owner.Handle, Frame, index, AddressOf(value))
+            type = fbl_frame_to_number(Owner.Handle, Frame, index, AddressOf(value))
         End Unsafe
-        If number Then Return value
-        Local type = TypeAt(index)
-        If type == FBL_TYPE_INTEGER Then Return IntegerAt(index) As Float64
+        If type == FBL_TYPE_NUMBER || type == FBL_TYPE_INTEGER Then Return value
+        If type < 0 Then Panic(LastError())
         Throw Wrong(expected, index)
     End Method
 

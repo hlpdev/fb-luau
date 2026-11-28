@@ -160,6 +160,10 @@ int32_t names_of(const table_t& table, int32_t names_slot, int& names, int& coun
         return fbl::misuse(fbl::formatted("slot {} isn't a table of names", names_slot));
     }
     count = lua_objlen(thread, names);
+    if (count > FBL_MOST_FIELDS) {
+        return fbl::misuse(
+            fbl::formatted("{} names are past the {} a set of fields has", count, FBL_MOST_FIELDS));
+    }
     // Room for reading a name, which a raw read needs no memory for.
     if (lua_checkstack(thread, 1) == 0) {
         return fbl::record_error(*table.state, FBL_MEMORY, "not enough memory");
@@ -224,8 +228,14 @@ int32_t fbl_table_set_fields(uint64_t state, int32_t frame, int32_t table, int32
         return named;
     }
     lua_State* thread = found.frame->thread;
+    // The values' slots, counted in 64 bits, so no first slot near the largest wraps around.
+    const int64_t last = int64_t{ first_slot } + count - 1;
+    if (count > 0 && (first_slot < 0 || last > INT32_MAX)) {
+        return fbl::misuse(
+            fbl::formatted("{} values from slot {} aren't in the frame", count, first_slot));
+    }
     const int first = count > 0 ? slot_of(found, first_slot) : 1;
-    if (first == 0 || (count > 0 && slot_of(found, first_slot + count - 1) == 0)) {
+    if (first == 0 || (count > 0 && slot_of(found, static_cast<int32_t>(last)) == 0)) {
         return FBL_MISUSE;
     }
     if (lua_checkstack(thread, count + 2) == 0) {

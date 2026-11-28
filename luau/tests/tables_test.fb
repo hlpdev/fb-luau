@@ -137,3 +137,19 @@ Function ATablesFieldsOfASetOfNamesAreReadAndSetAtOnce() Throws LuauError
     Expect(ExpectThrows<LuauError>(window.RawSetFields(place, [0.0, 0.0, 0.0] As Float64[])) !=
            Null)
 End Function
+
+@Test
+Function ASetOfFieldsKeepsItsOwnNames() Throws LuauError
+    Local lua = LuauState()
+    Local names = ["x", "y"]
+    Local place = Try lua.NewFields(names)
+    // What it was made from, and what Names gives, change nothing of it.
+    names.Add("z")
+    names[0] = "w"
+    Local given = place.Names
+    given.Add("v")
+    Try lua.Run("door = {{ x = 1, y = 2, z = 3, w = 4 }}")
+    Local door = Try lua.Get<LuauTable>("door")
+    Expect(Try door.GetFields<Float64>(place) == [1.0, 2.0] As Float64[])
+    Expect(place.Names == ["x", "y"])
+End Function

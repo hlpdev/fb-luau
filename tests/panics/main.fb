@@ -83,6 +83,13 @@ Function Run(name: String) Throws LuauError
             Local fields = Try lua.NewFields(["a", "b"])
             Local table = Try lua.NewTable()
             Try table.SetFields(fields, [1.0] As Float64[])
+        Case "fields-too-many"
+            Local lua = LuauState()
+            Local names: String[] = []
+            For index = 1 To 5000
+                names.Add("f{index}")
+            End For
+            Try lua.NewFields(names)
         Case "fields-of-another-state"
             Local lua = LuauState()
             Local other = LuauState()

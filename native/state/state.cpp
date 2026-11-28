@@ -114,9 +114,41 @@ void keep_fast(uint32_t slot, fbl::state_t* state) noexcept {
 void forget_fast(uint32_t slot) noexcept {
     if (fast_slot_t* fast = fast_slot(slot, false)) {
         fast->handle.store(0, std::memory_order_release);
+        fast->owner.store(0, std::memory_order_relaxed);
         fast->state.store(nullptr, std::memory_order_relaxed);
     }
 }
+
+// At the end of a thread that made a State, the States it left open are no one's: the system gives
+// its id to a thread after it, which mustn't pass for their owner, and use them, and its stack's
+// end. Made on a thread's first State, as a thread-local, which costs only then.
+struct thread_end_t {
+    thread_end_t() = default;
+    thread_end_t(const thread_end_t&) = delete;
+    thread_end_t& operator=(const thread_end_t&) = delete;
+    thread_end_t(thread_end_t&&) = delete;
+    thread_end_t& operator=(thread_end_t&&) = delete;
+    ~thread_end_t();
+    bool made = false;
+};
+
+thread_end_t::~thread_end_t() {
+    try {
+        const std::thread::id ended = std::this_thread::get_id();
+        const std::scoped_lock lock(slots_mutex);
+        for (uint32_t slot = 0; slot < slots.size(); slot++) {
+            if (slots[slot].state != nullptr && slots[slot].owner == ended) {
+                slots[slot].owner = std::thread::id();
+                forget_fast(slot);
+            }
+        }
+    } catch (const std::exception&) {
+        // A lock that can't be had is the platform's failure; the States stay as they were.
+        return;
+    }
+}
+
+thread_local thread_end_t thread_end;
 
 uint64_t handle_of(uint32_t slot, uint32_t generation) {
     return (static_cast<uint64_t>(slot) << 32U) |
@@ -558,16 +590,19 @@ void close_state(fbl::state_t* state) {
 
 namespace fbl {
 
+void set_stack_floor(state_t& state) noexcept {
+    // NOLINTNEXTLINE(cppcoreguidelines-pro-type-reinterpret-cast): the stack's place, as a number.
+    const auto base = reinterpret_cast<uintptr_t>(__builtin_frame_address(0));
+    uintptr_t floor = state.thread_floor;
+    if (floor == 0 || floor >= base) {
+        floor = base > most_native_stack ? base - most_native_stack : 1;
+    }
+    state.stack_floor = floor;
+}
+
 entered_t::entered_t(state_t& state) noexcept : m_state(state), m_outermost(state.depth == 0) {
     if (m_outermost) {
-        // NOLINTNEXTLINE(cppcoreguidelines-pro-type-reinterpret-cast): the stack's place, as a
-        // number.
-        const auto base = reinterpret_cast<uintptr_t>(__builtin_frame_address(0));
-        uintptr_t floor = m_state.thread_floor;
-        if (floor == 0 || floor >= base) {
-            floor = base > most_native_stack ? base - most_native_stack : 1;
-        }
-        m_state.stack_floor = floor;
+        set_stack_floor(m_state);
         m_state.timed_out = false;
         arm_deadline(m_state);
     }
@@ -603,6 +638,13 @@ void disarm_deadline(state_t& state) noexcept {
     if (state.watch != nullptr) {
         disarm_watch(*state.watch);
     }
+}
+
+bool is_ownerless(uint64_t handle) noexcept {
+    const std::scoped_lock lock(slots_mutex);
+    const auto slot = static_cast<uint32_t>(handle >> 32U);
+    return slot < slots.size() && slots[slot].state != nullptr &&
+           slots[slot].owner == std::thread::id();
 }
 
 void set_generation(uint64_t handle, uint32_t generation) noexcept {
@@ -945,6 +987,7 @@ uint64_t fbl_state_new(const fbl_state_options_t* options, int32_t* status) try 
             slots[slot].owner = state->owner;
             state->handle = handle_of(slot, slots[slot].generation);
             keep_fast(slot, state.get());
+            thread_end.made = true;
         } catch (const std::exception&) {
             said = FBL_MEMORY;
             fbl::fail("not enough memory for a State");
@@ -1043,6 +1086,8 @@ int32_t fbl_state_turn(uint64_t state, int32_t what) try {
         }
         found->turn_open = true;
         found->timed_out = false;
+        // Its resumes are within the turn, none outermost, so the stack's guard is the turn's.
+        fbl::set_stack_floor(*found);
         fbl::arm_deadline(*found);
         found->depth++;
         return FBL_OK;
@@ -1053,6 +1098,7 @@ int32_t fbl_state_turn(uint64_t state, int32_t what) try {
         found->turn_open = false;
         found->depth--;
         fbl::disarm_deadline(*found);
+        found->stack_floor = 0;
         return FBL_OK;
     case 3:
         return found->depth != 0 ? 1 : 0;

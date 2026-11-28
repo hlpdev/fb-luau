@@ -28,7 +28,14 @@ int32_t udata_callback(uint64_t state, int32_t frame, int64_t function) {
         return FBL_OK;
     }
     if (function == 3) {
-        // __namecall: the method's name is first.
+        // __namecall: the method's name is first. One named "pause" yields the object's count.
+        int64_t named = 0;
+        const uint8_t* called = fbl_frame_string(state, frame, 0, &named);
+        if (called != nullptr && text_of(called, named) == "pause") {
+            fbl_frame_truncate(state, frame, 0);
+            fbl_frame_push_number(state, frame, 7);
+            return FBL_YIELD;
+        }
         int64_t length = 0;
         const uint8_t* name = fbl_frame_string(state, frame, 0, &length);
         const std::string text = name == nullptr ? "?" : text_of(name, length);
@@ -343,4 +350,24 @@ TEST_CASE("a frame's end says which numbers Luau has collected for the program t
     frame = fbl_frame_open(lua.handle);
     CHECK(fbl_frame_end(lua.handle, frame) == 0);
     CHECK(fbl_frame_end(lua.handle, frame) == -1);
+}
+
+TEST_CASE("a type's own __namecall yields, and its errors are where the script was") {
+    const test_state_t lua;
+    register_thing(lua);
+    set_object(lua, "thing", 7);
+    CHECK(lua.run("local co = coroutine.wrap(function() return thing:pause() end) "
+                  "assert(co() == 7)") == FBL_OK);
+}
+
+TEST_CASE("a member's name is found after a collection, from a chunk loaded after it") {
+    const test_state_t lua;
+    register_thing(lua);
+    REQUIRE(fbl_callback_set_member(member_callback));
+    set_object(lua, "thing", 7);
+    REQUIRE(give_member(lua, "lengthy_member_name", FBL_MEMBER_GET, 10) == FBL_OK);
+    // No script's constant has the name, only the State's table of names, through a collection.
+    REQUIRE(fbl_state_collect(lua.handle) == FBL_OK);
+    REQUIRE(fbl_state_collect(lua.handle) == FBL_OK);
+    CHECK(lua.run("assert(thing.lengthy_member_name == 71)") == FBL_OK);
 }

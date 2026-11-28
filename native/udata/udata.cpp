@@ -98,9 +98,15 @@ const fbl::member_t* member_named(lua_State* thread, int index,
     return found == table.end() ? nullptr : &found->second;
 }
 
-// Calls the program's function in upvalue 1, the type's own for a name that's no member here, with
-// the call's values: its results.
+// Calls the function in upvalue 1, the type's own for a name that's no member here, with the
+// call's values: its results. The program's function is called from here, as Luau called it before
+// the shim had members, so where its error was raised is the script's line, and its yield is the
+// thread's; another, a Luau function, by lua_call.
 int fallen_back(lua_State* thread) {
+    int64_t function = 0;
+    if (fbl::function_number(thread, lua_upvalueindex(1), function)) {
+        return fbl::called_back(thread, state_of(thread), function, nullptr);
+    }
     const int arguments = lua_gettop(thread);
     lua_pushvalue(thread, lua_upvalueindex(1));
     lua_insert(thread, 1);
