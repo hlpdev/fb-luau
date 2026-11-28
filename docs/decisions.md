@@ -977,3 +977,10 @@ Written while the PC was kept free for the user: none of it built or run until t
 - 11, 12: tests of a three-part name's panic, the member callback's count with its object, and
   the fuzzer's new results, fbl_ref_open, and the new calls; SetAsync's doc says two-part names,
   the CONVERSION error, and the panics, as SetFunction's does.
+- CI's Windows Release build (MSYS2's UCRT64 GCC) failed finding 2's test: a thread's open
+  States weren't made no one's as it ended. Its destructor matched them by the thread's id, from
+  std::this_thread::get_id, which under winpthreads, as a thread-local's destructor runs after
+  its own thread's teardown with native thread-locals, is a new thread's id by then; here, with
+  emulated ones, it ran before. The thread-local keeps the handles of the States its thread made,
+  room for each taken before the State's slot, each forgotten as it closes, and its destructor goes
+  by them, comparing no thread's id.

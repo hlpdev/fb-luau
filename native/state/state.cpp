@@ -121,7 +121,9 @@ void forget_fast(uint32_t slot) noexcept {
 
 // At the end of a thread that made a State, the States it left open are no one's: the system gives
 // its id to a thread after it, which mustn't pass for their owner, and use them, and its stack's
-// end. Made on a thread's first State, as a thread-local, which costs only then.
+// end. A thread-local keeps the handles of the States its thread made, and open, which costs only
+// as one's made and closed; its destructor goes by them, not by the thread's id, which winpthreads
+// may have given up by then, as a thread-local's destructor runs after its own.
 struct thread_end_t {
     thread_end_t() = default;
     thread_end_t(const thread_end_t&) = delete;
@@ -129,15 +131,16 @@ struct thread_end_t {
     thread_end_t(thread_end_t&&) = delete;
     thread_end_t& operator=(thread_end_t&&) = delete;
     ~thread_end_t();
-    bool made = false;
+    std::vector<uint64_t> handles;
 };
 
 thread_end_t::~thread_end_t() {
     try {
-        const std::thread::id ended = std::this_thread::get_id();
         const std::scoped_lock lock(slots_mutex);
-        for (uint32_t slot = 0; slot < slots.size(); slot++) {
-            if (slots[slot].state != nullptr && slots[slot].owner == ended) {
+        for (const uint64_t handle : handles) {
+            const auto slot = static_cast<uint32_t>(handle >> 32U);
+            if (slot < slots.size() && slots[slot].state != nullptr &&
+                slots[slot].state->handle == handle) {
                 slots[slot].owner = std::thread::id();
                 forget_fast(slot);
             }
@@ -974,6 +977,7 @@ uint64_t fbl_state_new(const fbl_state_options_t* options, int32_t* status) try 
             // each, so closing it never needs memory to free its slot.
             slots.reserve(slots.size() + 1);
             free_slots.reserve(slots.size() + 1);
+            thread_end.handles.reserve(thread_end.handles.size() + 1);
             uint32_t slot = 0;
             if (free_slots.empty()) {
                 slot = static_cast<uint32_t>(slots.size());
@@ -987,7 +991,7 @@ uint64_t fbl_state_new(const fbl_state_options_t* options, int32_t* status) try 
             slots[slot].owner = state->owner;
             state->handle = handle_of(slot, slots[slot].generation);
             keep_fast(slot, state.get());
-            thread_end.made = true;
+            thread_end.handles.push_back(state->handle);
         } catch (const std::exception&) {
             said = FBL_MEMORY;
             fbl::fail("not enough memory for a State");
@@ -1022,6 +1026,8 @@ bool fbl_state_close(uint64_t state) try {
         const std::scoped_lock lock(slots_mutex);
         const auto slot = static_cast<uint32_t>(state >> 32U);
         forget_fast(slot);
+        // Its thread's end has nothing of it to see to.
+        std::erase(thread_end.handles, state);
         slots[slot].state = nullptr;
         // Its slot is free for another State, whose handle its generation tells apart, unless its
         // generations are spent; there's room for it, which making the State reserved.
