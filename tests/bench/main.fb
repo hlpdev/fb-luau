@@ -70,9 +70,12 @@ Function FromTheProgram(budget: Duration) Throws LuauError
     options.TimeBudget = budget
     Local lua = Try LuauState(options)
     Try lua.Run("data = buffer.create(64); mirror = {{ Idle = 1 }}; " +
-                "function twice(a, b) return a + b end")
+                "function twice(a, b) return a + b end; function nothing(piece, npc) end")
+    Try lua.Register<Piece>()
     Local mirror = Try lua.Get<LuauTable>("mirror")
     Local twice = Try lua.Get<LuauFunction>("twice")
+    Local nothing = Try lua.Get<LuauFunction>("nothing")
+    Local piece = Piece()
     Local data = Try lua.Get<LuauBuffer>("data")
     Local count = 200000
     Local each = 1000000000.0 / (count As Float64)
@@ -92,6 +95,12 @@ Function FromTheProgram(budget: Duration) Throws LuauError
         sum += Try twice.Call<Float64, Float64, Float64>(1.0, 2.0)
     End For
     Local call = (Instant.Now() - before).TotalSeconds * each
+    // As a game calls a piece's script: its table, and an object of the program's.
+    before = Instant.Now()
+    For index = 1 To count
+        Try nothing.Invoke(mirror, piece)
+    End For
+    Local shaped = (Instant.Now() - before).TotalSeconds * each
     before = Instant.Now()
     For index = 1 To count
         data.WriteFloat32(0, 1.5)
@@ -121,7 +130,7 @@ Function FromTheProgram(budget: Duration) Throws LuauError
     Print("the program, budget {budget.TotalSeconds} s: ten of a table's fields at once, a field " +
           "read raw {raw} ns, through the metatable {fields} ns, written raw {written} ns")
     Print("the program, budget {budget.TotalSeconds} s: a table's field set {set} ns, read {get} ns; a script's function of " +
-          "two called {call} ns; a number written in a buffer {write} ns ({sum > 0.0})")
+          "two called {call} ns, of a table and an object {shaped} ns; a number written in a buffer {write} ns ({sum > 0.0})")
 End Function
 
 /// How long a script that never stops runs, past budgets of 1, 20, and 50 ms.
