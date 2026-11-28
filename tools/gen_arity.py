@@ -66,13 +66,14 @@ def state_methods(count):
                                  "function, as [Wrap] makes it: for a name of two parts, like `Doors.Near`, `Near` in\n"
                                  "the global table `Doors`, a library, which is made when there's none.\n\n"
                                  "# Errors\n\nA LuauError of MEMORY, or of CONVERSION when the library's name is a\n"
-                                 "global that isn't a table.")
+                                 "global that isn't a table.\n\n# Panics\n\nFor a name of two parts that aren't each a Luau name, of more\n"
+                                 "than two, or of one of Luau's own libraries, like `math`.")
             lines += header("    ", "SetFunction", type_names, f"name: String, f: {func}", " Throws LuauError")
             lines.append("        Try SetNamedFunction(name, Try Wrap(f, name))")
             lines.append("        Local types: String[] = [" + ", ".join(f"TypeName<{name}>()" for name in names) + "]")
             lines.append("        DeclareFunction(name, types, " + ("TypeName<R>()" if gives else "Null") + ")")
             for name in type_names:
-                lines.append(f"        {name}.LuauDeclare(Self)")
+                lines.append(f"        {name}.LuauDeclare(Self, {'False' if name == 'R' else 'True'})")
             lines.append("    End Method")
             lines.append("")
             # Wrap.
@@ -126,13 +127,17 @@ def async_methods(count):
             type_names = names + (["R"] if gives else [])
             what = "that gives a Task" + (" of a result" if gives else "") + (", which throws" if throws else "")
             lines += doc("    ", f"Sets the global `name` to `f`, a function of {counted(count)} {what}, as a Luau\n"
-                                 "function, as [WrapAsync] makes it.\n\n# Errors\n\nA LuauError of MEMORY.")
+                                 "function, as [WrapAsync] makes it: for a name of two parts, like `Doors.Open`, `Open`\n"
+                                 "in the global table `Doors`, a library, which is made when there's none.\n\n"
+                                 "# Errors\n\nA LuauError of MEMORY, or of CONVERSION when the library's name is a\n"
+                                 "global that isn't a table.\n\n# Panics\n\nFor a name of two parts that aren't each a Luau name, of more\n"
+                                 "than two, or of one of Luau's own libraries, like `math`.")
             lines += header("    ", "SetAsync", type_names, f"name: String, f: {func}", " Throws LuauError")
             lines.append("        Try SetNamedFunction(name, Try WrapAsync(f, name))")
             lines.append("        Local types: String[] = [" + ", ".join(f"TypeName<{name}>()" for name in names) + "]")
             lines.append("        DeclareFunction(name, types, " + ("TypeName<R>()" if gives else "Null") + ")")
             for name in type_names:
-                lines.append(f"        {name}.LuauDeclare(Self)")
+                lines.append(f"        {name}.LuauDeclare(Self, {'False' if name == 'R' else 'True'})")
             lines.append("    End Method")
             lines.append("")
             lines += doc("    ", f"`f`, a function of {counted(count)} {what}, an Async Function's, as a Luau\n"
@@ -300,7 +305,7 @@ def loop(attribute, func, type_names, throws):
         lines.append(f"        type.Declare(LuauDeclaredKind.METHOD, name, types, {result}, m.ParameterNames, m.Doc)")
     # The records its types are, for Definitions.
     for name in type_names:
-        lines.append(f"        {name}.LuauDeclare(Self)")
+        lines.append(f"        {name}.LuauDeclare(Self, {'False' if name == 'R' else 'True'})")
     return lines
 
 

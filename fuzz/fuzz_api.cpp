@@ -73,14 +73,35 @@ constexpr std::array<std::string_view, 8> snippets = {
 // The call the step makes, which a finding names.
 int current_call = 0;
 
-// The program's functions: each gives a status its number picks, of those a callback may give and
-// of those it may not, so the shim's handling of each is fuzzed; one that yields does so wherever
-// it's called, which is refused where nothing can wait.
-int32_t callback(uint64_t state, int32_t frame, int64_t function, int32_t /*count*/) {
-    if (fbl_frame_count(state, frame) < 0) {
-        finding("a callback's frame has no count");
+// What a callback gives for its number: a status, of those a callback may give and of those it may
+// not, or one result on top, or none, so the shim's handling of each is fuzzed; one that yields
+// does so wherever it's called, which is refused where nothing can wait.
+int32_t given_for(int64_t function) {
+    const auto picked = static_cast<int32_t>(function % 15);
+    if (picked == 13) {
+        return FBL_ONE_RESULT;
     }
-    return static_cast<int32_t>(function % 13) - 1;
+    if (picked == 14) {
+        return FBL_NO_RESULTS;
+    }
+    return picked - 1;
+}
+
+// The program's functions, as given_for has them; the count the library says is the frame's.
+int32_t callback(uint64_t state, int32_t frame, int64_t function, int32_t count) {
+    if (fbl_frame_count(state, frame) != count) {
+        finding("a callback's count isn't its frame's");
+    }
+    return given_for(function);
+}
+
+// A type's members, the same, with the object's userdata in the frame's slot 0.
+int32_t member_callback(uint64_t state, int32_t frame, int64_t function, int64_t /*object*/,
+                        int32_t count) {
+    if (fbl_frame_count(state, frame) != count || count < 1) {
+        finding("a member's count isn't its frame's, with its object");
+    }
+    return given_for(function);
 }
 
 // A field of a type's metatable, often one that's refused.
@@ -357,6 +378,33 @@ void step(reader_t& in, uint64_t state, uint64_t other) {
         fbl_core_luau_version();
         fbl_core_resident();
         break;
+    case 59: {
+        int32_t status = FBL_OTHER;
+        const int32_t opened = fbl_ref_open(handle, in.small(), &status);
+        check_status(status);
+        if (opened >= 0) {
+            fbl_frame_end(handle, opened);
+        }
+        break;
+    }
+    case 60:
+        check_status(fbl_udata_member(handle, frame, in.small(), "member", in.small() % 4,
+                                      in.small() - 2, in.small()));
+        break;
+    case 61: {
+        double number = 0;
+        fbl_frame_to_number(handle, frame, in.small(), &number);
+        int64_t length = 0;
+        fbl_buffer_data(handle, frame, in.small(), &length);
+        break;
+    }
+    case 62:
+        check_status(fbl_table_get_fields(handle, frame, in.small(), in.small(), in.small() % 2));
+        break;
+    case 63:
+        check_status(fbl_table_set_fields(handle, frame, in.small(), in.small(), in.small(),
+                                          in.small() % 2));
+        break;
     default: {
         check_status(fbl_state_collect(handle));
         // A step gives 1 for a cycle finished, 0 for not, and -1 for misuse.
@@ -373,7 +421,7 @@ void step(reader_t& in, uint64_t state, uint64_t other) {
 
 // NOLINTNEXTLINE(readability-identifier-naming): libFuzzer names it.
 extern "C" int LLVMFuzzerTestOneInput(const uint8_t* data, size_t size) {
-    static const bool set = fbl_callback_set(callback);
+    static const bool set = fbl_callback_set(callback) && fbl_callback_set_member(member_callback);
     if (!set) {
         finding("the callback wasn't set");
     }

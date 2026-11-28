@@ -90,8 +90,12 @@ std::set<int64_t> released_objects(const test_state_t& lua) {
 // gives the object's number and its arguments' count.
 double kept_value = 0;
 
+// The count the member callback was last told.
+int32_t member_told = -1;
+
 int32_t member_callback(uint64_t state, int32_t frame, int64_t function, int64_t object,
-                        int32_t /*count*/) {
+                        int32_t told) {
+    member_told = told;
     const int32_t count = fbl_frame_count(state, frame);
     if (function == 11) {
         fbl_frame_number(state, frame, 1, &kept_value);
@@ -371,4 +375,20 @@ TEST_CASE("a member's name is found after a collection, from a chunk loaded afte
     REQUIRE(fbl_state_collect(lua.handle) == FBL_OK);
     REQUIRE(fbl_state_collect(lua.handle) == FBL_OK);
     CHECK(lua.run("assert(thing.lengthy_member_name == 71)") == FBL_OK);
+}
+
+TEST_CASE("a member is told its frame's count, its object counted") {
+    const test_state_t lua;
+    register_thing(lua);
+    REQUIRE(fbl_callback_set_member(member_callback));
+    set_object(lua, "thing", 7);
+    REQUIRE(give_member(lua, "health", FBL_MEMBER_GET, 10) == FBL_OK);
+    REQUIRE(give_member(lua, "health", FBL_MEMBER_SET, 11) == FBL_OK);
+    REQUIRE(give_member(lua, "near", FBL_MEMBER_METHOD, 12, "return function() end") == FBL_OK);
+    CHECK(lua.run("local _ = thing.health") == FBL_OK);
+    CHECK(member_told == 1);
+    CHECK(lua.run("thing.health = 5") == FBL_OK);
+    CHECK(member_told == 2);
+    CHECK(lua.run("thing:near(1, 2, 3)") == FBL_OK);
+    CHECK(member_told == 4);
 }

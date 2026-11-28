@@ -53,6 +53,16 @@ Const Reserved: String[] = ["and", "break", "do", "else", "elseif", "end", "fals
                             "function", "if", "in", "local", "nil", "not", "or", "repeat",
                             "return", "then", "true", "until", "while"]
 
+/// Luau's own globals, and the `task` library's, which no library of the program's can be named:
+/// one would hide Luau's own from the checker, or be frozen.
+Const LuauOwnGlobals: String[] = ["assert", "error", "gcinfo", "getfenv", "getmetatable", "ipairs",
+                                  "next", "newproxy", "pairs", "pcall", "print", "rawequal",
+                                  "rawget", "rawlen", "rawset", "select", "setfenv",
+                                  "setmetatable", "tonumber", "tostring", "type", "typeof",
+                                  "unpack", "xpcall", "coroutine", "table", "os", "string", "math",
+                                  "debug", "utf8", "bit32", "buffer", "vector", "integer", "task",
+                                  "loadstring", "collectgarbage", "require", "_G", "_VERSION"]
+
 /// The `task` library, Roblox's, as the State has it.
 Const TaskDefinitions = "\ndeclare task: {{\n" +
                         "    wait: (seconds: number?) -> number,\n" +
@@ -89,21 +99,9 @@ Package Function LuauTypeText(name: String, objects: Map<String, Bool>): String
         Return "{{ {LuauTypeText(name.Slice(0, name.Length - 2), objects)} }}"
     End If
     If name.StartsWith("Map<") && name.EndsWith(">")
-        Local inside = name.Slice(4, name.Length - 1)
-        // The comma between the key and the value, outside any type's own < and >.
-        Local depth = 0
-        Local index = 0
-        For byte In inside.Bytes
-            If byte == 60 Then depth++
-            If byte == 62 Then depth--
-            If byte == 44 && depth == 0
-                Local key = LuauTypeText(inside.Slice(0, index).Trim(), objects)
-                Local value = LuauTypeText(inside.Slice(index + 1, inside.Length).Trim(), objects)
-                Return "{{ [{key}]: {value} }}"
-            End If
-            index++
-        End For
-        Return "any"
+        Local parts = MapParts(name)
+        If parts == Null Then Return "any"
+        Return "{{ [{LuauTypeText(parts.0, objects)}]: {LuauTypeText(parts.1, objects)} }}"
     End If
     Select name
         Case "Int8", "Int16", "Int32", "Int64", "UInt8", "UInt16", "UInt32", "UInt64", "Float32",
@@ -130,6 +128,59 @@ Package Function LuauTypeText(name: String, objects: Map<String, Bool>): String
     End Select
     If objects.Contains(name) Then Return name
     Return "any"
+End Function
+
+/// The Luau type a record's field of what FutureBlitz names `name` crosses as, through std's Save
+/// and Load: std's vectors as tables of their components, bytes as a buffer, the rest as
+/// LuauTypeText has them.
+Package Function RecordTypeText(name: String, objects: Map<String, Bool>): String
+    If name.EndsWith("?")
+        Local inner = RecordTypeText(name.Slice(0, name.Length - 1), objects)
+        If inner == "any" || inner.EndsWith("?") Then Return inner
+        Return inner + "?"
+    End If
+    If name == "UInt8[]" Then Return "buffer"
+    If name.EndsWith("[]")
+        Return "{{ {RecordTypeText(name.Slice(0, name.Length - 2), objects)} }}"
+    End If
+    If name.StartsWith("Map<") && name.EndsWith(">")
+        Local parts = MapParts(name)
+        If parts == Null Then Return "any"
+        Return "{{ [{RecordTypeText(parts.0, objects)}]: {RecordTypeText(parts.1, objects)} }}"
+    End If
+    Select name
+        Case "Vec2", "Vec2i"
+            Return "{{ x: number, y: number }}"
+        Case "Vec3", "Vec3i"
+            Return "{{ x: number, y: number, z: number }}"
+        Case "Vec4", "Quat"
+            Return "{{ x: number, y: number, z: number, w: number }}"
+    End Select
+    Return LuauTypeText(name, objects)
+End Function
+
+/// A Map's key's and value's type names, outside any type's own < and >, or Null.
+Function MapParts(name: String): (String, String)?
+    Local inside = name.Slice(4, name.Length - 1)
+    Local depth = 0
+    Local index = 0
+    For byte In inside.Bytes
+        If byte == 60 Then depth++
+        If byte == 62 Then depth--
+        If byte == 44 && depth == 0
+            Return (inside.Slice(0, index).Trim(), inside.Slice(index + 1, inside.Length).Trim())
+        End If
+        index++
+    End For
+    Return Null
+End Function
+
+/// `text` as a Luau string, between quotes, its quotes, backslashes, and control characters
+/// escaped.
+Function QuotedText(text: String): String
+    Local escaped = text.Replace("\\", "\\\\").Replace("\"", "\\\"")
+    escaped = escaped.Replace("\n", "\\n").Replace("\r", "\\r")
+    Return "\"" + escaped + "\""
 End Function
 
 /// A function's parameters and result as a definitions file writes them, after `self` for a
@@ -164,10 +215,11 @@ End Function
 
 /// `doc` as Luau's doc comments, each of its lines after `---`, at `indent`, which an editor shows
 /// over what follows them; nothing for "".
-Function DocLines(doc: String, indent: String): String
+Package Function DocLines(doc: String, indent: String): String
     If doc.Trim() == "" Then Return ""
     Local text = ""
-    For line In doc.Trim().Split("\n")
+    // A \r ends a Luau comment as a \n does, so each is a line's end.
+    For line In doc.Trim().Replace("\r\n", "\n").Replace("\r", "\n").Split("\n")
         Local trimmed = line.TrimEnd()
         text += trimmed == "" ? "{indent}---\n" : "{indent}--- {trimmed}\n"
     End For
@@ -204,6 +256,18 @@ End Function
 
 /// A State's definitions file.
 Extend LuauState
+    /// Forgets a library's functions of the global `name`, as it's set again: what it is now is
+    /// all it is.
+    Package Method Redeclared(name: String)
+        Local stale: String[] = []
+        For entry In DeclaredGlobals
+            If entry.0.StartsWith(name + ".") Then stale.Add(entry.0)
+        End For
+        For key In stale
+            DeclaredGlobals.Remove(key)
+        End For
+    End Method
+
     /// Sets the global `name` to `function`, as SetFunction does: for a name of two parts, like
     /// `Doors.Near`, its second is set in the global table of its first, a library, which is made
     /// when there's none, and which Definitions declares as a table of its functions.
@@ -228,16 +292,21 @@ Extend LuauState
         If !IsLuauName(library) || !IsLuauName(member)
             Panic("'{name}' isn't a library's function: two Luau names, with a dot between")
         End If
+        If LuauOwnGlobals.Contains(library)
+            Panic("'{library}' is Luau's own, so '{name}' can't make it a library of the program's")
+        End If
         Local table: LuauTable
         If Try Has(library)
+            // A table the program set keeps its declaration, which Definitions gives its other keys.
             table = Try Get<LuauTable>(library)
+            Try table.RawSet(member, function)
         Else
             table = Try NewTable()
+            Try table.RawSet(member, function)
             Try Set(library, table)
+            // The library is declared by its functions, not as a table of anything.
+            DeclaredGlobals.Remove(library)
         End If
-        Try table.RawSet(member, function)
-        // The library is declared by its functions, not as a table of anything.
-        DeclaredGlobals.Remove(library)
     End Method
 
     /// What it gives its scripts, as a Luau definitions file, Luau's `declare` syntax, which
@@ -280,12 +349,16 @@ Extend LuauState
             End For
         End If
         For record In Sorted(records)
-            text += "\n" + DocLines(DeclaredDocs.Get(record) ?? "", "")
+            Local shape = DeclaredRecords[record]
+            text += "\n" + DocLines(shape.Doc, "")
             text += "export type {record} = {{\n"
-            For field In DeclaredRecords[record]
-                Local key = IsLuauName(field.0) ? field.0 : "[\"{field.0}\"]"
+            For field In shape.Fields
+                Local key = IsLuauName(field.0) ? field.0 : "[{QuotedText(field.0)}]"
+                // What the program takes, Load takes with any field missing, as its default.
+                Local type = RecordTypeText(field.1, objects)
+                If shape.Taken && type != "any" && !type.EndsWith("?") Then type += "?"
                 text += DocLines(field.2, "    ")
-                text += "    {key}: {LuauTypeText(field.1, objects)},\n"
+                text += "    {key}: {type},\n"
             End For
             text += "}}\n"
         End For
@@ -371,6 +444,8 @@ Extend LuauState
         End For
         If globals.Count > 0 Then text += "\n"
         For name In Sorted(globals)
+            // A library's table the program set itself is declared with the library's functions.
+            If libraries.Contains(name) Then Continue
             Local declared = DeclaredGlobals[name]
             If declared.Kind == LuauDeclaredKind.FUNCTION
                 text += "declare function {name}{Signature(declared, False, objects)}\n"
@@ -390,6 +465,8 @@ Extend LuauState
                 text += DocLines(declared.Doc, "    ")
                 text += "    {member}: {FunctionType(declared, objects)},\n"
             End For
+            // A table the program set has its other keys, of whatever it put there.
+            If DeclaredGlobals.Contains(library) Then text += "    [any]: any,\n"
             text += "}}\n"
         End For
         Return text

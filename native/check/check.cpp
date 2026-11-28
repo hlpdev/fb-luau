@@ -19,6 +19,7 @@
 #include <Luau/FileResolver.h>
 #include <Luau/Frontend.h>
 #include <Luau/LinterConfig.h>
+#include <Luau/Parser.h>
 #include <Luau/RequireNavigator.h>
 #include <Luau/TypeArena.h>
 #include <memory>
@@ -817,6 +818,35 @@ int32_t fbl_check_definitions_at(uint64_t checker, const uint8_t* text, int64_t 
     return loaded_definitions(checker, text, length, name, line);
 } catch (const std::bad_alloc&) {
     fbl::fail("not enough memory for the definitions");
+    return FBL_MEMORY;
+} catch (...) {
+    return fbl::escaped();
+}
+
+int32_t fbl_check_parse_definitions(const uint8_t* text, int64_t length, int32_t* line) try {
+    if (line == nullptr || length < 0 || (text == nullptr && length > 0)) {
+        fbl::fail("a parse needs its text, and somewhere for an error's line");
+        return FBL_MISUSE;
+    }
+    *line = 0;
+    // NOLINTNEXTLINE(cppcoreguidelines-pro-type-reinterpret-cast): C's bytes, as chars.
+    const std::string_view source(length == 0 ? "" : reinterpret_cast<const char*>(text),
+                                  static_cast<size_t>(length));
+    Luau::Allocator allocator;
+    Luau::AstNameTable names(allocator);
+    Luau::ParseOptions options;
+    options.allowDeclarationSyntax = true;
+    const Luau::ParseResult parsed =
+        Luau::Parser::parse(source.data(), source.size(), names, allocator, options);
+    if (parsed.errors.empty()) {
+        return FBL_OK;
+    }
+    const Luau::ParseError& error = parsed.errors.front();
+    *line = static_cast<int32_t>(error.getLocation().begin.line + 1);
+    fbl::fail(error.getMessage());
+    return FBL_SYNTAX;
+} catch (const std::bad_alloc&) {
+    fbl::fail("not enough memory to parse the definitions");
     return FBL_MEMORY;
 } catch (...) {
     return fbl::escaped();

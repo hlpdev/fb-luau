@@ -1,0 +1,8 @@
+//! A record named Door, as a registered type is named.
+
+Import luau
+
+/// A record of a registered type's name.
+Public Struct Door Implements LuauRecord
+    Public Field Width: Float64
+End Struct

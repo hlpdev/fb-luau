@@ -29,9 +29,9 @@ Public Interface LuauType
     /// The value in slot `index` of `slots`, as this type.
     Static Method FromLuau(slots: LuauSlots, index: Int32): Self Throws LuauError
     /// Keeps its own Luau type in `state`, by its name, for Definitions, when it has one to
-    /// declare: a record's fields, by their keys, their types' names, and their docs. Nothing, for
-    /// the others.
-    Static Method LuauDeclare(state: LuauState)
+    /// declare: a record's fields, by their keys, their types' names, and their docs, and whether
+    /// the program takes it, from a script, `taken`, or only gives it. Nothing, for the others.
+    Static Method LuauDeclare(state: LuauState, taken: Bool)
     End Method
 End Interface
 

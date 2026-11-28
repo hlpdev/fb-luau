@@ -957,3 +957,30 @@ Written while the PC was kept free for the user: none of it built or run until t
 - On its own branch, dev/0.2.0-docs, as it needs fb 1.5.0, which isn't released; built and tested
   with a dev fb from ab86ddeb, which says it's 1.4.0. project.toml's `fb = ">=1.3.3"` becomes
   `">=1.5.0"` when 1.5.0 is out, and luau isn't released on a dev fb.
+
+## 0.2.0, the review of the definitions (524355f to beea847): its 12 findings (2026-11-27)
+
+- 1, 2: a record's field is declared as what crosses through std's Save and Load, which isn't
+  what an argument crosses as: std's vectors as tables of their components, a `UInt8[]` as a
+  buffer (RecordTypeText).
+- 3, 6: a record's keys are Save's own, `Save(Load(empty)).Keys()`, which Load gives every field
+  of, where they're one for each field, matched in order; a @Flatten is followed through any
+  depth. On fb ab86ddeb, `f.Attribute(Rename)` already gives each field its @RenameAll key, its
+  base's for an inherited one, so the keys were right before; Save's make them not depend on it.
+- 4: Load takes any field missing, as its default or its zero, so a record a function takes from
+  a script has every field optional; one the program only gives has each as Save writes it; one
+  that's both is declared as taken. The hook says which (LuauDeclare's `taken`).
+- 5: a record is kept by its type's id, so another of its name, from another module, panics as
+  it's declared, and so does one of a registered type's name, either way round.
+- 7: a library can't be named as a global of Luau's own, or `task`: that panics. A library's
+  functions on a table the program set keep its declaration, with `[any]: any` for its other
+  keys, and a later Set of the global replaces the library's functions' declarations.
+- 8, 9: a bracketed key's quotes, backslashes, and line ends are escaped; a doc's lines end at
+  a `\r` too, as Luau's lexer ends a comment there.
+- 10: a definition set's syntax error is blamed on the file that doesn't parse alone
+  (fbl_check_parse_definitions), at its own line, so an unclosed one is its own, not the next
+  file's; an error with no line says the set's name and no ":0"; each set loads as a module named
+  by its files' names.
+- 11, 12: tests of a three-part name's panic, the member callback's count with its object, and
+  the fuzzer's new results, fbl_ref_open, and the new calls; SetAsync's doc says two-part names,
+  the CONVERSION error, and the panics, as SetFunction's does.

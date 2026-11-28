@@ -661,3 +661,20 @@ TEST_CASE("each case of the corpus gives what luau-analyze gives") {
     }
     CHECK(cases >= 8);
 }
+
+TEST_CASE("definitions parse alone, saying the first error's line, with no checker") {
+    const std::string_view good = "declare function a(): number\n";
+    int32_t line = -1;
+    CHECK(fbl_check_parse_definitions(bytes_of(good), static_cast<int64_t>(good.size()), &line) ==
+          FBL_OK);
+    // An unknown type is no parse's error; an unclosed one is, at its end.
+    const std::string_view unknown = "declare function b(): Nowhere\n";
+    CHECK(fbl_check_parse_definitions(bytes_of(unknown), static_cast<int64_t>(unknown.size()),
+                                      &line) == FBL_OK);
+    const std::string_view open = "declare extern type Door with\n    open: boolean\n";
+    CHECK(fbl_check_parse_definitions(bytes_of(open), static_cast<int64_t>(open.size()), &line) ==
+          FBL_SYNTAX);
+    CHECK(line == 3);
+    CHECK(fbl_check_parse_definitions(nullptr, 1, &line) == FBL_MISUSE);
+    CHECK(fbl_check_parse_definitions(bytes_of(good), 1, nullptr) == FBL_MISUSE);
+}
