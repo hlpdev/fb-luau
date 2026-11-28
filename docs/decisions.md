@@ -1034,3 +1034,10 @@ Written while the PC was kept free for the user: none of it built or run until t
   own under the test's 1 ms budget, which a busy machine's preemption passed. It didn't fail
   again in 80 runs, alone or with every core busy, so it fails first only as verify ran it. The
   check now holds the budget off, by `fbl_state_budget_held`, as 0.2.0's setup does.
+- **The review's nits:** `LuauValue.Of(table)` says it goes only to the table's own State, and
+  panics given to another, as the table does; the guide says the State keeps its functions while
+  Luau holds them, which a `Wrap`'s isn't always. Not done: `Read<T>()` of a State-less nil
+  without a scratch State. What a nil reads as is T's own `FromLuau`'s to say (a `LuauNil`, a nil
+  `LuauValue`, or a CONVERSION error worded by T), which needs slots, so a short cut would copy
+  each type's rule. A `Nil()` goes to Luau by `ToLuau`, which reads nothing, and `IsNil` reads it
+  with no State; a copied value read after its State closed takes the same path, as before.

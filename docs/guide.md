@@ -68,9 +68,10 @@ Expect(any.Kind == LuauValueKind.STRING && any.AsString() == "hi")
 ```
 
 A `T?` doesn't cross yet, as FutureBlitz can't give it `LuauType`. A function of the program's
-that gives something or nil gives a `LuauValue`: `LuauValue.Nil()` and a table's
-`LuauValue.Of(table)` need no State, and `LuauValue.Of(lua, value)` does, so a function that
-makes one captures it `[Weak lua]`, as an object the State keeps holds it weakly.
+that gives something or nil gives a `LuauValue`. `LuauValue.Nil()` needs no State and goes to
+any; a table's `LuauValue.Of(table)` takes the table's State, and goes only to it, as the table
+does; `LuauValue.Of(lua, value)` needs the State, so a function that makes one captures it
+`[Weak lua]`, as an object the State keeps holds it weakly.
 
 ```vb
 Import std.test
@@ -252,7 +253,8 @@ does; a handle, like a `LuauTable`, holds its value in the VM until the handle g
 collectors see each side, and neither sees across: an object that holds a `LuauTable` that holds
 the object is a cycle neither frees, which lives until its State closes. So is a function given
 to the State, by `SetFunction`, `Wrap`, or an option, that captures the State itself, or
-anything that holds it strongly: the State keeps its functions. A State dropped in a cycle isn't
+anything that holds it strongly: the State keeps its functions while Luau holds them, as a
+`SetFunction`'s global does. A State dropped in a cycle isn't
 closed, and fb's leak report lists its `LuauFunction`s, its types' builders, and its functions,
 not what holds it. Hold a `Weak<T>`, or a key, where the cycle would be.
 

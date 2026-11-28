@@ -176,7 +176,7 @@ Public Class LuauValue Implements LuauType, Printable
 
     /// `table` as a LuauValue of its own State's, which it keeps there until the LuauValue goes:
     /// what a function of the program's gives where its result is a table or nil, with no State
-    /// to hold for it.
+    /// to hold for it. It goes only to the table's own State, as the table does.
     ///
     /// # Errors
     ///
@@ -184,7 +184,7 @@ Public Class LuauValue Implements LuauType, Printable
     ///
     /// # Panics
     ///
-    /// Once its State is closed.
+    /// Once its State is closed, and when it's given to another State.
     ///
     /// # Examples
     ///
