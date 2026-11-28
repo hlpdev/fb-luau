@@ -1,11 +1,13 @@
 #pragma once
 
 #include "core/fbl_core.h"
+#include "state/watchdog.hpp"
 
 #include <chrono>
 #include <cstdint>
 #include <lua.h>
 #include <luacode.h>
+#include <memory>
 #include <optional>
 #include <string>
 #include <string_view>
@@ -75,9 +77,12 @@ struct state_t {
     // Luau's own pages hold small objects without asking the allocator.
     int64_t failing_allocation = -1;
     mutable int64_t failing_point = -1;
-    // Each outermost call's time budget, and when the one running ends, or none.
+    // Each outermost call's time budget, and when the one running ends, or none; with a budget,
+    // the watchdog's watch, and the deadline armed in it, a watch_ticks, or none.
     std::chrono::microseconds time_budget{ 0 };
     std::chrono::steady_clock::time_point deadline;
+    std::shared_ptr<watch_t> watch;
+    int64_t armed = watch_t::none;
     bool timed_out = false;
     // What it was made with, and whether its globals are frozen.
     uint32_t libraries = 0;
@@ -222,6 +227,13 @@ void prepare_objects(lua_State* thread, state_t& state);
 // What the shim's errors for a yield nothing can wait for say first, by which a call's error is
 // FBL_YIELD.
 constexpr std::string_view yield_refused = "attempt to yield where nothing can wait for it";
+
+// Starts the time budget's deadline, from now, for an outermost call or a driver's turn: now +
+// budget, or the clock's last time point when that's past it; none without a budget.
+void arm_deadline(state_t& state) noexcept;
+
+// Ends the deadline, as the outermost call or the turn ends.
+void disarm_deadline(state_t& state) noexcept;
 
 // One more call into Luau while it lives: the outermost, from the program, starts the time
 // budget's deadline, which can't overflow; and on every way out, the depth is put back and the

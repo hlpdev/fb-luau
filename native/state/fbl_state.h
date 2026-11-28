@@ -44,7 +44,8 @@ typedef struct fbl_state_options_t {
     int64_t memory_limit;
     // How long, in microseconds, each call of the program's into the State may run, or 0 for no
     // limit: past it, the script's code meets a FBL_TIMEOUT error at each of Luau's interrupts,
-    // which a pcall in it can't keep, until the call returns.
+    // which a pcall in it can't keep, until the call returns. A watchdog thread of the process's
+    // marks a State once its call's deadline is past, so the interrupts read no clock till then.
     int64_t time_budget;
     // Luau's compile options for the State's code: optimization 0 to 2, debug 0 to 2, coverage 0
     // to 2.

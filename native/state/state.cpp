@@ -305,7 +305,11 @@ void interrupt(lua_State* stack, int gc) {
                               "native stack holds");
         }
     }
-    fbl::check_deadline(stack);
+    // The watchdog marks the watch once the call's deadline has passed; the clock says for sure.
+    if (state != nullptr && state->watch != nullptr &&
+        state->watch->expired.load(std::memory_order_relaxed) == state->armed) {
+        fbl::check_deadline(stack);
+    }
 }
 
 // What debug.info and debug.traceback are: Luau's own, its upvalue, refusing a thread argument
@@ -495,15 +499,7 @@ entered_t::entered_t(state_t& state) noexcept : m_state(state), m_outermost(stat
         }
         m_state.stack_floor = floor;
         m_state.timed_out = false;
-        if (m_state.time_budget.count() > 0) {
-            // now + budget, or the clock's last time point when that's past it.
-            const auto now = std::chrono::steady_clock::now();
-            const auto left = std::chrono::steady_clock::time_point::max() - now;
-            const auto budget = std::chrono::duration_cast<std::chrono::steady_clock::duration>(
-                std::min(m_state.time_budget,
-                         std::chrono::duration_cast<std::chrono::microseconds>(left)));
-            m_state.deadline = now + budget;
-        }
+        arm_deadline(m_state);
     }
     m_state.depth++;
 }
@@ -511,8 +507,31 @@ entered_t::entered_t(state_t& state) noexcept : m_state(state), m_outermost(stat
 entered_t::~entered_t() {
     m_state.depth--;
     if (m_outermost) {
-        m_state.deadline = {};
+        disarm_deadline(m_state);
         m_state.stack_floor = 0;
+    }
+}
+
+void arm_deadline(state_t& state) noexcept {
+    if (state.time_budget.count() <= 0) {
+        return;
+    }
+    const auto now = std::chrono::steady_clock::now();
+    const auto left = std::chrono::steady_clock::time_point::max() - now;
+    const auto budget = std::chrono::duration_cast<std::chrono::steady_clock::duration>(
+        std::min(state.time_budget, std::chrono::duration_cast<std::chrono::microseconds>(left)));
+    state.deadline = now + budget;
+    if (state.watch != nullptr) {
+        state.armed = watch_ticks(state.deadline);
+        arm_watch(*state.watch, state.armed);
+    }
+}
+
+void disarm_deadline(state_t& state) noexcept {
+    state.deadline = {};
+    state.armed = watch_t::none;
+    if (state.watch != nullptr) {
+        disarm_watch(*state.watch);
     }
 }
 
@@ -785,6 +804,15 @@ uint64_t fbl_state_new(const fbl_state_options_t* options, int32_t* status) try 
         state->load_string = options->load_string;
         state->environments = options->environments;
         state->writable_modules = options->writable_modules;
+        if (options->time_budget > 0) {
+            try {
+                state->watch = fbl::new_watch();
+            } catch (const std::exception&) {
+                said = FBL_MEMORY;
+                fbl::fail("not enough memory, or no thread, for a State's time budget");
+                return 0;
+            }
+        }
         state->compile_options.optimizationLevel = options->optimization;
         state->compile_options.debugLevel = options->debug;
         state->compile_options.coverageLevel = options->coverage;
@@ -933,9 +961,7 @@ int32_t fbl_state_turn(uint64_t state, int32_t what) try {
         }
         found->turn_open = true;
         found->timed_out = false;
-        if (found->time_budget.count() > 0) {
-            found->deadline = std::chrono::steady_clock::now() + found->time_budget;
-        }
+        fbl::arm_deadline(*found);
         found->depth++;
         return FBL_OK;
     case 0:
@@ -944,7 +970,7 @@ int32_t fbl_state_turn(uint64_t state, int32_t what) try {
         }
         found->turn_open = false;
         found->depth--;
-        found->deadline = {};
+        fbl::disarm_deadline(*found);
         return FBL_OK;
     case 3:
         return found->depth != 0 ? 1 : 0;

@@ -79,7 +79,9 @@ Public Struct LuauOptions
     /// Past it, the script meets a LuauError of TIMEOUT at each of Luau's safe points, its loops'
     /// and calls', which its own pcall can't keep it from, until the call returns; a C function
     /// that runs long, like a string pattern that backtracks, has it only once it returns. A
-    /// budget below 0 panics, where the State's made.
+    /// thread of the process's watches every State's deadlines, so a budget costs a script
+    /// nothing at its safe points, and the timeout comes within about a millisecond of the
+    /// deadline. A budget below 0 panics, where the State's made.
     Public Field TimeBudget: Duration
     /// How its code is compiled.
     Public Field Compile: LuauCompileOptions = LuauCompileOptions()

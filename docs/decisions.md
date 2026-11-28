@@ -706,3 +706,30 @@ Written while the PC was kept free for the user: none of it built or run until t
   code run on the State itself sets the State's globals, which freeze at the first NewScript or
   require; a script's own globals are writable. The guide now says so, and why Luau's fast paths
   for built-ins are a script's and not code's run on an unfrozen State.
+
+## 0.2.0, the game's rework, L2: the time budget's watchdog (2026-11-27)
+
+- The rework measured a State's time budget at about 20 ns at every safe point, a turn of an
+  empty loop 23 ns with one and 3.2 ns without: the interrupt read the steady clock each time. A
+  game's mods must have a budget, so that was on everything a script does.
+- Of the ways to take it out, reading the clock every Nth safe point would cost little, but a
+  hostile script runs N of its slowest C calls past the deadline, unseen. So the shim does as Luau
+  means its interrupt to be used: one watchdog thread of the process's, started with the first
+  State that has a budget, waits for the soonest deadline of every State's running call, and
+  marks that State's watch once it's past; the interrupt compares the mark with the deadline it
+  armed, a relaxed load, and reads the clock only when they match, which then raises as before.
+  A State arms its watch with a store and wakes the watchdog only when its deadline is sooner than
+  what the watchdog waits for, once in a budget's time; the watchdog says what it waits for and
+  then reads the watches again, so no deadline's missed between the two. The watches are weak, so
+  a State that closes is let go of at the next look; the watchdog itself is never destroyed, as
+  its thread waits through the process's end.
+- Windows' timed waits, a condition variable's too, end at the system timer's 15.6 ms ticks: a
+  runaway script with a 20 ms budget ran 31 ms. There the watchdog waits on a high-resolution
+  waitable timer (Windows 10 1803 on, a plain one before) and an event a State sets, and a runaway
+  script with a 1, 20, or 50 ms budget stops within 0.7 ms of it.
+- Measured (tests/bench, release, the user's PC): a turn of an empty loop 2.6 ns with a 10 s
+  budget and 2.5 ns without; of a while loop 7.8 ns both; of a loop calling the script's own
+  function 11.5 ns and 11.4 ns. Before, 24.4, 25.6, and 74.6 ns with the budget.
+- Found on the way: a driver's turn added the budget to the clock with no bound, so a budget past
+  what the clock holds overflowed, and the turn was spent as it began. Both now arm the deadline
+  the same way, bounded. A test fails without it.

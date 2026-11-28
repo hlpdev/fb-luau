@@ -201,6 +201,10 @@ if(FBL_FB_TESTS)
   # No tick of the thrower's, whose hook went with it.
   set_tests_properties(examples.modded_game PROPERTIES FAIL_REGULAR_EXPRESSION "thrower ticks")
 
+  # The benchmark of the crossings, checked so it keeps building; it's run by hand, in release.
+  add_test(NAME luau.bench_checks
+           COMMAND "${FBL_FB}" --color never check "${CMAKE_CURRENT_SOURCE_DIR}/bench")
+
   # @LuauExpose on a Method that gives nothing, @LuauAction's: since fb 1.3.1 it compiles, and
   # Register names it in a panic.
   add_test(NAME luau.compile.expose-nothing

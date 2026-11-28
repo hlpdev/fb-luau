@@ -329,3 +329,41 @@ TEST_CASE("a compile past the time budget is a timeout once it returns") {
     CHECK(fbl_frame_close(lua.handle, frame));
     CHECK(lua.run("assert(loaded == false)") == FBL_OK);
 }
+
+TEST_CASE("a call times out while the watchdog waits for another State's later deadline") {
+    // The watchdog waits for the first State's deadline, a minute away, as its turn is open; the
+    // second's, sooner, wakes it.
+    fbl_state_options_t later = default_options();
+    later.time_budget = 60000000;
+    const test_state_t waiting(later);
+    REQUIRE(fbl_state_turn(waiting.handle, 1) == FBL_OK);
+    fbl_state_options_t sooner = default_options();
+    sooner.time_budget = 20000;
+    const test_state_t lua(sooner);
+    const auto started = std::chrono::steady_clock::now();
+    CHECK(lua.run("while true do end") == FBL_TIMEOUT);
+    CHECK(std::chrono::steady_clock::now() - started < std::chrono::seconds(5));
+    CHECK(fbl_state_turn(waiting.handle, 2) == 0);
+    REQUIRE(fbl_state_turn(waiting.handle, 0) == FBL_OK);
+}
+
+TEST_CASE("a timeout's mark isn't the next call's, nor a later State's") {
+    fbl_state_options_t options = default_options();
+    options.time_budget = 20000;
+    for (int made = 0; made < 3; made++) {
+        const test_state_t lua(options);
+        for (int again = 0; again < 3; again++) {
+            CHECK(lua.run("while true do end") == FBL_TIMEOUT);
+            CHECK(lua.run("local n = 0 for i = 1, 100000 do n += i end") == FBL_OK);
+        }
+    }
+}
+
+TEST_CASE("a driver's turn with a budget past what the clock holds is no overflow") {
+    fbl_state_options_t options = default_options();
+    options.time_budget = INT64_MAX;
+    const test_state_t lua(options);
+    REQUIRE(fbl_state_turn(lua.handle, 1) == FBL_OK);
+    CHECK(fbl_state_turn(lua.handle, 2) == 0);
+    REQUIRE(fbl_state_turn(lua.handle, 0) == FBL_OK);
+}

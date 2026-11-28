@@ -1,0 +1,129 @@
+//! What the crossings between a program and its scripts cost, in nanoseconds each, as SCP:CBX's
+//! rework measured them (L1 to L5): `fb run --release .` in tests/bench. It prints, and asserts
+//! nothing, as nothing of the package's depends on a machine's speed.
+
+Import std.core
+Import std.time
+Import luau
+
+/// An object of the program's, as a game's piece is: a field read and set, and a method.
+Class Piece Implements LuauObject
+    Field health: Float64 = 1.0
+
+    @LuauGet("Health") Method TheHealth(): Float64 => health
+
+    @LuauSet("Health") Method SetHealth(value: Float64)
+        health = value
+    End Method
+
+    @LuauExpose("Near") Method Near(distance: Float64): Bool => distance < 10.0
+End Class
+
+/// How long `source` takes in `script`, in nanoseconds a turn of its million.
+Function Timed(script: LuauScript, source: String): Float64 Throws LuauError
+    Local before = Instant.Now()
+    Try script.Run(source)
+    Return (Instant.Now() - before).TotalSeconds * 1000.0
+End Function
+
+/// A State as a game's mods have it, with `budget` and native code or not, and a script of it.
+Function Made(budget: Duration, native: Bool): (LuauState, LuauScript) Throws LuauError
+    Local options = LuauOptions.Sandbox()
+    options.TimeBudget = budget
+    If native Then options.NativeCode = LuauNativeCode.ALL
+    Local lua = Try LuauState(options)
+    Try lua.Register<Piece>()
+    Try lua.Set("piece", Piece())
+    Try lua.SetFunction("plain", Function(): Float64 => 1.0)
+    Try lua.Run("data = buffer.create(64); mirror = {{ Idle = 1 }}; " +
+                "function twice(a, b) return a + b end")
+    Return (lua, Try lua.NewScript())
+End Function
+
+/// L1 and L2 in a script: what a script pays for the program's objects and for its budget.
+Function InAScript(budget: Duration, native: Bool, label: String) Throws LuauError
+    Local made = Try Made(budget, native)
+    Local script = made.1
+    // The first run warms the State.
+    Try Timed(script, "local n = 0; for i = 1, 1000000 do n += 1 end")
+    Local empty = Try Timed(script, "local n = 0; for i = 1, 1000000 do n += 1 end")
+    Local own = Try Timed(script, "local p = {{}}; function p:Get() return 1 end; local n = 0; " +
+                          "for i = 1, 1000000 do n += p:Get() end")
+    Local loop = Try Timed(script,
+                           "local n = 0; local i = 0; while i < 1000000 do i += 1; n += i end")
+    Local plain = Try Timed(script,
+                            "local f = plain; local n = 0; for i = 1, 1000000 do n += f() end")
+    Local get = Try Timed(script,
+                          "local p = piece; local n = 0; for i = 1, 1000000 do n += p.Health end")
+    Local set = Try Timed(script, "local p = piece; for i = 1, 1000000 do p.Health = i end")
+    Local call = Try Timed(script, "local p = piece; local n = 0; " +
+                           "for i = 1, 1000000 do if p:Near(i) then n += 1 end end")
+    Print("{label}: a turn of an empty loop {empty} ns, of one calling the script's own " +
+          "function {own} ns, of a while loop {loop} ns; over the empty loop, a plain function " +
+          "of the program's {plain - empty} ns, an object's getter {get - empty} ns, setter " +
+          "{set - empty} ns, method {call - empty} ns")
+End Function
+
+/// L3, L4, and L5: what the program pays reaching into the State.
+Function FromTheProgram() Throws LuauError
+    Local options = LuauOptions()
+    Local lua = Try LuauState(options)
+    Try lua.Run("data = buffer.create(64); mirror = {{ Idle = 1 }}; " +
+                "function twice(a, b) return a + b end")
+    Local mirror = Try lua.Get<LuauTable>("mirror")
+    Local twice = Try lua.Get<LuauFunction>("twice")
+    Local data = Try lua.Get<LuauBuffer>("data")
+    Local count = 200000
+    Local each = 1000000000.0 / (count As Float64)
+    Local before = Instant.Now()
+    For index = 1 To count
+        Try mirror.Set<String, Float64>("Idle", 2.0)
+    End For
+    Local set = (Instant.Now() - before).TotalSeconds * each
+    before = Instant.Now()
+    Local sum: Float64 = 0.0
+    For index = 1 To count
+        sum += Try mirror.Get<Float64, String>("Idle")
+    End For
+    Local get = (Instant.Now() - before).TotalSeconds * each
+    before = Instant.Now()
+    For index = 1 To count
+        sum += Try twice.Call<Float64, Float64, Float64>(1.0, 2.0)
+    End For
+    Local call = (Instant.Now() - before).TotalSeconds * each
+    before = Instant.Now()
+    For index = 1 To count
+        data.WriteFloat32(0, 1.5)
+    End For
+    Local write = (Instant.Now() - before).TotalSeconds * each
+    Print("the program: a table's field set {set} ns, read {get} ns; a script's function of " +
+          "two called {call} ns; a number written in a buffer {write} ns ({sum > 0.0})")
+End Function
+
+/// How long a script that never stops runs, past budgets of 1, 20, and 50 ms.
+Function Overrun() Throws LuauError
+    For budget In [1.Milliseconds, 20.Milliseconds, 50.Milliseconds]
+        Local options = LuauOptions()
+        options.TimeBudget = budget
+        Local lua = Try LuauState(options)
+        Local worst: Float64 = 0.0
+        For again = 1 To 10
+            Local before = Instant.Now()
+            Try? lua.Run("while true do end")
+            Local took = (Instant.Now() - before).TotalSeconds * 1000.0
+            If took > worst Then worst = took
+        End For
+        Print("a budget of {budget.TotalSeconds * 1000.0} ms: the longest of 10 runs that never stop {worst} ms")
+    End For
+End Function
+
+Try
+    Try Overrun()
+    Try InAScript(10.Seconds, False, "budget 10 s, interpreted")
+    Try InAScript(0.Seconds, False, "no budget, interpreted")
+    Try InAScript(10.Seconds, True, "budget 10 s, native")
+    Try InAScript(0.Seconds, True, "no budget, native")
+    Try FromTheProgram()
+Catch error
+    PrintError(error.Message)
+End Try

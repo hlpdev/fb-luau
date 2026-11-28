@@ -510,7 +510,13 @@ Try doors.Run(source, "@mods/doors/init.luau")
   each return. Once a call is past its budget, the interrupt raises `TIMEOUT` there, and again at
   each interrupt after, so a script's own `pcall` can't swallow it, until the call returns. A C
   function that runs long, like a string pattern that backtracks, or a function of the program's,
-  delays it to that function's end, which Luau's docs say too.
+  delays it to that function's end, which Luau's docs say too. The interrupt doesn't read the
+  clock, which costs about 20 ns, more than a turn of an empty loop: one watchdog thread of the
+  process's waits for the soonest deadline of a running call, of every State's, and marks that
+  State's watch once it's past, and the interrupt reads the clock only when its State's is
+  marked. A budget costs a script nothing at its safe points, and the timeout comes within about a
+  millisecond of the deadline: Windows' timed waits end at the system timer's 15.6 ms ticks, so
+  there the watchdog waits on a high-resolution waitable timer.
 - Deep recursion: Luau stops its own at 200 C calls; the package stops a call that goes from
   FutureBlitz into Luau and back more than 64 times deep, with `RUNTIME`, before the native
   stack runs out.

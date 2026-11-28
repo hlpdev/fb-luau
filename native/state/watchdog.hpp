@@ -1,0 +1,39 @@
+#pragma once
+
+// The time budget's watchdog: one thread of the process's, which wakes as the soonest deadline of
+// a State's running call passes and marks that State's watch, so Luau's safe points look at a
+// flag and not the clock, which costs a script some 20 ns at each turn of a loop and each call.
+
+#include <atomic>
+#include <chrono>
+#include <cstdint>
+#include <memory>
+
+namespace fbl {
+
+// What a State with a time budget and the watchdog share: the deadline of the call the State
+// runs, in nanoseconds of the steady clock, or none outside one; and the last deadline the
+// watchdog found past. A safe point raises the timeout once the two are the same, as the clock
+// then says.
+struct watch_t {
+    static constexpr int64_t none = INT64_MAX;
+    std::atomic<int64_t> deadline{ none };
+    std::atomic<int64_t> expired{ INT64_MIN };
+};
+
+// A deadline's nanoseconds of the steady clock, as a watch keeps it; the clock's last time point
+// is none, a deadline that never comes.
+int64_t watch_ticks(std::chrono::steady_clock::time_point deadline) noexcept;
+
+// A new watch, which the watchdog watches until it's let go, starting the watchdog's thread the
+// first time. It throws std::bad_alloc, or std::system_error.
+std::shared_ptr<watch_t> new_watch();
+
+// Says the State's call runs until `deadline`, a watch_ticks, waking the watchdog when it's
+// sooner than the deadline it waits for.
+void arm_watch(watch_t& watch, int64_t deadline) noexcept;
+
+// Says the State runs no call.
+void disarm_watch(watch_t& watch) noexcept;
+
+} // namespace fbl
