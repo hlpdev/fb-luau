@@ -338,8 +338,13 @@ player.Health = 1        -- error: Player's Health is read-only
   `Player` isn't read as a Class it extends.
 - Its metatable is locked: `getmetatable` gives "The metatable is locked", and `setmetatable`,
   `rawget`, and `pairs` on the object are errors. `__index`, `__newindex`, and `__namecall`, which
-  makes `obj:Method()` one call, are the program's; `typeof` gives the Class's name, and
-  `tostring` its `ToString` when it has one.
+  makes `obj:Method()` one call, are the shim's: each member the registration has, a getter, a
+  setter, or a method, by reflection or added by hand, is given to the shim by its name, which
+  it keeps by the pointer of the name's interned Luau string, and a script's `obj.Health` finds
+  it by the key's pointer and calls the member's function in the program, given the object's
+  number, with no String made and no map of names in FutureBlitz between. A name that's no
+  member goes to the registration's own, which says there's none. `typeof` gives the Class's
+  name, and `tostring` its `ToString` when it has one.
 - `lua.Definitions()` gives a Luau definitions file of what's registered and set, the types of
   each member and function, for the type checker and for a mod's editor
   ([Type checking](#type-checking-and-diagnostics)).

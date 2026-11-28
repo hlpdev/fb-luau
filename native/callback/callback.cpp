@@ -12,8 +12,10 @@
 
 namespace {
 
-// The program's callback, which every State's functions call.
+// The program's callback, which every State's functions call, and the one its objects' members
+// call.
 std::atomic<fbl_callback_t> the_callback{ nullptr };
+std::atomic<fbl_member_callback_t> the_member_callback{ nullptr };
 
 // What a program's function holds: its number, in a userdata Luau collects with the function, and
 // whether its making finished, which its last step says, so one whose making failed halfway is
@@ -99,15 +101,29 @@ int call_back(lua_State* thread) {
     auto* state = static_cast<fbl::state_t*>(lua_callbacks(thread)->userdata);
     const auto* box = static_cast<const function_box_t*>(
         lua_touserdatatagged(thread, lua_upvalueindex(1), fbl::function_tag));
-    const fbl_callback_t callback = the_callback.load();
-    if (state == nullptr || box == nullptr || callback == nullptr) {
+    if (state == nullptr || box == nullptr) {
+        luaL_error(thread, "the program's function can't be called: it has no callback");
+    }
+    return fbl::called_back(thread, *state, box->function, nullptr);
+}
+
+} // namespace
+
+namespace fbl {
+
+int called_back(lua_State* thread, state_t& state_ref, int64_t function, const int64_t* object) {
+    state_t* const state = &state_ref;
+    const fbl_callback_t callback = the_callback.load(std::memory_order_relaxed);
+    const fbl_member_callback_t member = the_member_callback.load(std::memory_order_relaxed);
+    if (object == nullptr ? callback == nullptr : member == nullptr) {
         luaL_error(thread, "the program's function can't be called: it has no callback");
     }
     state->frames.push_back({ .thread = thread, .base = 0 });
     const auto frame = static_cast<int32_t>(state->frames.size() - 1);
     lua_State* const before = state->current;
     state->current = thread;
-    const int32_t status = callback(state->handle, frame, box->function);
+    const int32_t status = object == nullptr ? callback(state->handle, frame, function)
+                                             : member(state->handle, frame, function, *object);
     state->current = before;
     // Its frame, and any the program left open on it, which it shouldn't.
     state->frames.resize(std::min(state->frames.size(), static_cast<size_t>(frame)));
@@ -133,10 +149,6 @@ int call_back(lua_State* thread) {
     lua_error(thread);
 }
 
-} // namespace
-
-namespace fbl {
-
 void prepare_callbacks(lua_State* thread) noexcept {
     lua_setuserdatadtor(thread, function_tag, released);
 }
@@ -148,6 +160,17 @@ bool fbl_callback_set(fbl_callback_t callback) try {
         return fbl::fail("the callback can't be Null");
     }
     the_callback.store(callback);
+    return true;
+} catch (...) {
+    fbl::escaped();
+    return false;
+}
+
+bool fbl_callback_set_member(fbl_member_callback_t callback) try {
+    if (callback == nullptr) {
+        return fbl::fail("the member callback can't be Null");
+    }
+    the_member_callback.store(callback);
     return true;
 } catch (...) {
     fbl::escaped();

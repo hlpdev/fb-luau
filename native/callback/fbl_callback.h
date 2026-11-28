@@ -25,6 +25,17 @@ typedef int32_t (*fbl_callback_t)(uint64_t state, int32_t frame, int64_t functio
 // Sets the callback, the same for every State, and every thread; one that's Null is refused.
 FBL_API bool fbl_callback_set(fbl_callback_t callback);
 
+// The callback a registered type's members call, as fbl_udata_member gives them: the State, the
+// frame of the call, whose slot 0 is the object's userdata, the member's function, and the
+// object's number, which the userdata holds. A status, as the callback's.
+// NOLINTNEXTLINE(modernize-use-using): C has no `using`.
+typedef int32_t (*fbl_member_callback_t)(uint64_t state, int32_t frame, int64_t function,
+                                         int64_t object);
+
+// Sets the member callback, the same for every State, and every thread; one that's Null is
+// refused.
+FBL_API bool fbl_callback_set_member(fbl_member_callback_t callback);
+
 // Adds a Luau function to the frame that calls the callback with `function`, as `name` in Luau's
 // tracebacks and errors. A status.
 FBL_API int32_t fbl_callback_function(uint64_t state, int32_t frame, int64_t function,

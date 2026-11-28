@@ -55,6 +55,22 @@ struct require_walk_t {
     std::unordered_map<std::string, std::string> found;
 };
 
+// A registered type's member, as a script reaches it: the program's function, by its number, which
+// the member callback runs, or -1; and the registry's reference to a Luau function, which is
+// called when there's no number, or, for a method, what `object.name` reads, or LUA_NOREF.
+struct member_t {
+    int64_t function = -1;
+    int ref = LUA_NOREF;
+};
+
+// A registered type's members, by the interned Luau string of each one's name, which the State's
+// table of names keeps, so the same name is the same pointer for as long as the State lives.
+struct type_members_t {
+    std::unordered_map<const char*, member_t> getters;
+    std::unordered_map<const char*, member_t> setters;
+    std::unordered_map<const char*, member_t> methods;
+};
+
 // A State: a Luau VM of its own, with its allocator's count and limit, the options its code
 // compiles with, and what the program has open on it.
 struct state_t {
@@ -83,7 +99,6 @@ struct state_t {
     std::chrono::steady_clock::time_point deadline;
     std::shared_ptr<watch_t> watch;
     int64_t armed = watch_t::none;
-    bool timed_out = false;
     // What it was made with, and whether its globals are frozen.
     uint32_t libraries = 0;
     int32_t collect_garbage = 0;
@@ -95,6 +110,8 @@ struct state_t {
     bool failing_resume = false;
     // Whether it has Luau's code generator.
     bool code_generator = false;
+    // Whether the running call went past its time budget.
+    bool timed_out = false;
     lua_CompileOptions compile_options{};
     // The registry's reference to the C function protect() runs work in, made with the State, and
     // the work it runs next, which only protect() sets, and which that function takes and clears
@@ -122,6 +139,9 @@ struct state_t {
     int64_t live_objects = 0;
     std::vector<int64_t> released_objects;
     std::vector<int> type_refs;
+    // Each registered type's members, by type from 1, and the registry's table of their names.
+    std::vector<type_members_t> type_members;
+    int member_names_ref = LUA_NOREF;
     int objects_ref = LUA_NOREF;
     // The registry's weak table of each thread's number, and the last number given.
     int thread_ids_ref = LUA_NOREF;
@@ -217,6 +237,12 @@ constexpr int function_tag = 1;
 
 // Sets a new State up for the program's functions: their destructor.
 void prepare_callbacks(lua_State* thread) noexcept;
+
+// Calls the program's callback for its function `function`, or, with an object's number, the
+// member callback, with `thread`'s values as the call's frame, from a C function Luau called: what
+// that C function gives, the frame's values, or the yield of them, or it raises the error the
+// program left.
+int called_back(lua_State* thread, state_t& state, int64_t function, const int64_t* object);
 
 // The userdata tag of a program's object, whose destructor gives its number back.
 constexpr int object_tag = 2;

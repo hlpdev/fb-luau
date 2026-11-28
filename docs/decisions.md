@@ -733,3 +733,33 @@ Written while the PC was kept free for the user: none of it built or run until t
 - Found on the way: a driver's turn added the budget to the clock with no bound, so a budget past
   what the clock holds overflowed, and the turn was spent as it began. Both now arm the deadline
   the same way, bounded. A test fails without it.
+
+## 0.2.0, the game's rework, L1: members by the shim, and a call's State found with no lock (2026-11-27)
+
+- The rework measured a script's reach of a registered object's member at 320 to 450 ns, and a
+  plain function of the program's at 59: `__index` was the program's one function, which made a
+  String of the key, found the member in a Map by it, asked the library for the userdata's
+  number, found the object in a third Map, and pushed, five calls into the library on the way.
+- Now the shim has a type's members: `fbl_udata_member` gives one, a getter, setter, or method,
+  by its name, as the program's function's number, which a second callback, the member
+  callback, is called with, along with the object's number; or as a Luau function, for one
+  added by hand. The shim keeps them by the pointer of the name's interned Luau string, which a
+  table of the State's keeps alive, so the same name is the same pointer, and a script's key is
+  found by its own. The type's metatable has the shim's `__index`, `__newindex`, and
+  `__namecall`, and the program's three are what a name that's no member goes to, which says
+  there's none, as before; the program's `__namecall` is now given the method's name first.
+  The package's registration gives the shim each member as it finishes, and as `AddGetter`,
+  `AddSetter`, and `AddMethod` replace one; a member's body is given its object, so the same
+  body is a method's Luau function, which reads the object from its first argument.
+- Every call into the library found its State under the process's lock of States and asked the
+  thread's id: some 20 ns, more than once a crossing. The States are now in fixed chunks too,
+  read with no lock: a slot's handle, owner thread, and State. Only the thread that made a
+  State uses or closes it, so once the handle and owner are the caller's, it's the caller's own,
+  and no other thread frees it meanwhile; the chunks are never freed, as a reader may be in one.
+  A thread-local table was tried first, and was slower: MinGW's thread-locals are emulated, a
+  call each.
+- Measured (tests/bench, release, the user's PC), a script's reach in ns, before and after: a
+  getter 357 and 51; a setter 394 and 61; a method of one argument 449 and 73; a plain function
+  of the program's 56 and 38. The program's own calls went with it: a script's function of two
+  called 333 and 240, a table's field 444 and 360, a buffer's number 249 and 175, which L3, L4,
+  and L5 take further.

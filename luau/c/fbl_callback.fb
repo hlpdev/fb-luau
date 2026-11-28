@@ -3,6 +3,7 @@
 
 Package Extern "C" Lib "luau_native"
     Function fbl_callback_set(callback: Callback(UInt64, Int32, Int64): Int32): Bool
+    Function fbl_callback_set_member(callback: Callback(UInt64, Int32, Int64, Int64): Int32): Bool
     Function fbl_callback_function(state: UInt64, frame: Int32, function: Int64,
                                    name: CString): Int32
     Function fbl_callback_namecall(state: UInt64, frame: Int32, function: Int64,

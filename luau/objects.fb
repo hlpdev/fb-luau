@@ -180,10 +180,10 @@ Public Class LuauTypeBuilder<T: LuauObject>
     Package ReadOnly Field Number: Int32
     /// Its name, as typeof() gives it.
     Package ReadOnly Field Name: String
-    /// What a script reads, calls, and sets, by name.
-    Package Field Getters: Map<String, Func(LuauSlots): Int32>
-    Package Field Setters: Map<String, Func(LuauSlots): Int32>
-    Package Field Methods: Map<String, Func(LuauSlots): Int32>
+    /// What a script reads, calls, and sets, by name, each given the object first.
+    Package Field Getters: Map<String, Func(LuauSlots, T): Int32>
+    Package Field Setters: Map<String, Func(LuauSlots, T): Int32>
+    Package Field Methods: Map<String, Func(LuauSlots, T): Int32>
     /// Each Method as a Luau function, for `object.Name(object, ...)`, and what's added by hand.
     Package Field Functions: Map<String, LuauFunction>
     Package Field AddedGetters: Map<String, LuauFunction>
@@ -321,6 +321,47 @@ Public Class LuauTypeBuilder<T: LuauObject>
         If !RefEquals(function.Owner, Owner) Then Panic("a LuauFunction of another Luau State")
     End Method
 
+    /// Gives its objects member `name` of `kind`, an FBL_MEMBER_, in the library, which a script
+    /// reaches without the program's __index: the program's member `member`, from 0, or with -1,
+    /// `function`; a method has both, `function` being what `object.name` reads. -1 and Null take
+    /// it away.
+    @PanicsAtCaller
+    Package Method Given(kind: Int32, name: String, member: Int64,
+                         function: LuauFunction?) Throws LuauError
+        Local state = Owner
+        Local frame = state.Opened()
+        Defer state.Closed(frame)
+        Local slot: Int32 = -1
+        If function != Null
+            Try LuauFunction.ToLuau(LuauSlots(state, frame), function)
+            slot = 0
+        End If
+        Try state.Check(fbl_udata_member(state.Handle, frame, Number, name, kind, member, slot))
+    End Method
+
+    /// `body` as a Luau function's, whose first argument is the object: `object.name(object, ...)`.
+    Package Method Bound(name: String, body: Func(LuauSlots, T): Int32): Func(LuauSlots): Int32
+        Return Function(slots: LuauSlots): Int32
+            Try
+                Local object = Try slots.Argument<T>(0, name)
+                Return body(slots, object)
+            Catch error
+                Return slots.Raise(error)
+            End Try
+        End Function
+    End Method
+
+    /// `body` as a member the library calls, given the object's number, whose userdata is slot 0.
+    Package Method Member(body: Func(LuauSlots, T): Int32): Func(LuauSlots, Int64): Int32
+        Return Function(slots: LuauSlots, id: Int64): Int32
+            Try
+                Return body(slots, Try slots.Owner.ObjectNumbered<T>(id))
+            Catch error
+                Return slots.Raise(error)
+            End Try
+        End Function
+    End Method
+
     /// Adds a Method a script calls as `object:name(...)`, and reads as `object.name`: `function`,
     /// given the object first. It replaces whatever the type has by that name, of any kind.
     ///
@@ -332,6 +373,9 @@ Public Class LuauTypeBuilder<T: LuauObject>
                             function: LuauFunction): LuauTypeBuilder<T> Throws LuauError
         Mine(function)
         Declare(LuauDeclaredKind.METHOD, name, Null, "")
+        Try Given(FBL_MEMBER_GET, name, -1, Null)
+        Try Given(FBL_MEMBER_SET, name, -1, Null)
+        Try Given(FBL_MEMBER_METHOD, name, -1, function)
         Methods.Remove(name)
         Getters.Remove(name)
         Setters.Remove(name)
@@ -348,6 +392,8 @@ Public Class LuauTypeBuilder<T: LuauObject>
                             function: LuauFunction): LuauTypeBuilder<T> Throws LuauError
         Mine(function)
         Declare(LuauDeclaredKind.GETTER, name, Null, "")
+        Try Given(FBL_MEMBER_METHOD, name, -1, Null)
+        Try Given(FBL_MEMBER_GET, name, -1, function)
         Methods.Remove(name)
         Functions.Remove(name)
         Getters.Remove(name)
@@ -362,6 +408,8 @@ Public Class LuauTypeBuilder<T: LuauObject>
                             function: LuauFunction): LuauTypeBuilder<T> Throws LuauError
         Mine(function)
         Declare(LuauDeclaredKind.SETTER, name, Null, Null)
+        Try Given(FBL_MEMBER_METHOD, name, -1, Null)
+        Try Given(FBL_MEMBER_SET, name, -1, function)
         Methods.Remove(name)
         Functions.Remove(name)
         Setters.Remove(name)
@@ -402,44 +450,22 @@ Public Class LuauTypeBuilder<T: LuauObject>
         If Ids.Get(key) == id Then Ids.Remove(key)
     End Method
 
-    /// What a script's `object.key` reads: a field, a Method, or an error saying there's none.
+    /// What a script's `object.key` reads when the library has no member of that name: an error
+    /// saying there's none, as the library has every one the type has.
     Package Method Indexed(slots: LuauSlots): Int32
         Try
             Local key = Try slots.Argument<String>(1, "__index")
-            Local getter = Getters.Get(key)
-            If getter != Null
-                slots.Truncate(1)
-                Return getter(slots)
-            End If
-            Local added = AddedGetters.Get(key) ?? Functions.Get(key)
-            If added != Null
-                If AddedGetters.Contains(key)
-                    slots.Truncate(1)
-                    Return Try slots.CalledWith(added)
-                End If
-                Return Try slots.Result(added)
-            End If
             Throw LuauError(LuauErrorKind.RUNTIME, "{Name} has no member named '{key}'")
         Catch error
             Return slots.Raise(error)
         End Try
     End Method
 
-    /// What a script's `object.key = value` sets: a field, or an error saying it can't.
+    /// What a script's `object.key = value` sets when the library has no setter of that name: an
+    /// error saying it can't.
     Package Method NewIndexed(slots: LuauSlots): Int32
         Try
             Local key = Try slots.Argument<String>(1, "__newindex")
-            Local setter = Setters.Get(key)
-            If setter != Null
-                slots.Remove(1)
-                Return setter(slots)
-            End If
-            Local added = AddedSetters.Get(key)
-            If added != Null
-                slots.Remove(1)
-                Try slots.CalledWith(added)
-                Return slots.NoResult()
-            End If
             If Getters.Contains(key) || AddedGetters.Contains(key)
                 Throw LuauError(LuauErrorKind.RUNTIME, "{Name}'s {key} is read-only")
             End If
@@ -449,15 +475,11 @@ Public Class LuauTypeBuilder<T: LuauObject>
         End Try
     End Method
 
-    /// What a script's `object:name(...)` calls: a Method, or an error saying there's none.
+    /// What a script's `object:name(...)` calls when the library has no method of that name, given
+    /// the name first: an error saying there's none.
     Package Method NameCalled(slots: LuauSlots): Int32
         Try
             Local name = Try slots.Argument<String>(0, "__namecall")
-            slots.Remove(0)
-            Local method = Methods.Get(name)
-            If method != Null Then Return method(slots)
-            Local added = Functions.Get(name)
-            If added != Null Then Return Try slots.CalledWith(added)
             Throw LuauError(LuauErrorKind.RUNTIME, "{Name} has no method named '{name}'")
         Catch error
             Return slots.Raise(error)

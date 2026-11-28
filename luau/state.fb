@@ -197,6 +197,9 @@ Public Class LuauState
     Package Field Handle: UInt64
     /// The program's functions Luau has, by their numbers, each run with its call's slots.
     Package Field Functions: Map<Int64, Func(LuauSlots): Int32>
+    /// Its registered types' members, by their numbers, each run with its call's slots and its
+    /// object's number.
+    Package Field Members: (Func(LuauSlots, Int64): Int32)[]
     /// The numbers the next one takes.
     Field nextFunction: Int64 = 0
     /// The program's errors raised in Luau in the program's call that's running, by the message
@@ -244,6 +247,7 @@ Public Class LuauState
     @PanicsAtCaller
     Public New()
         Functions = {}
+        Members = []
         Raised = {}
         RaisedOrder = []
         Types = {}
@@ -290,6 +294,7 @@ Public Class LuauState
     @PanicsAtCaller
     Public New(options: LuauOptions) Throws LuauError
         Functions = {}
+        Members = []
         Raised = {}
         RaisedOrder = []
         Types = {}
@@ -351,6 +356,7 @@ Public Class LuauState
         If !fbl_state_close(Handle) Then Panic(LastError())
         Handle = 0
         Functions.Clear()
+        Members.Clear()
         Raised.Clear()
         RaisedOrder.Clear()
         // A registration the program still holds lets go of every object Luau had.
@@ -979,7 +985,7 @@ Public Class LuauState
     @PanicsAtCaller
     Package Method Finished<T: LuauObject>(type: LuauTypeBuilder<T>) Throws LuauError
         For entry In type.Methods
-            type.Functions[entry.0] = Try NewFunction(entry.0, entry.1)
+            type.Functions[entry.0] = Try NewFunction(entry.0, type.Bound(entry.0, entry.1))
         End For
         Local name = type.Name
         Local index = Try NewFunction(name + ".__index",
@@ -987,7 +993,7 @@ Public Class LuauState
         Local newIndex = Try NewFunction(name + ".__newindex",
                                          Function(slots: LuauSlots) => type.NewIndexed(slots))
         Local nameCall = Try NewFunction(name + ".__namecall",
-                                         Function(slots: LuauSlots) => type.NameCalled(slots), True)
+                                         Function(slots: LuauSlots) => type.NameCalled(slots))
         Local frame = Opened()
         Defer Closed(frame)
         Local slots = LuauSlots(Self, frame)
@@ -995,6 +1001,18 @@ Public Class LuauState
         Try LuauFunction.ToLuau(slots, newIndex)
         Try LuauFunction.ToLuau(slots, nameCall)
         Try Check(fbl_udata_type(Handle, frame, type.Number, name, 0, 1, 2))
+        // Each member the library calls, given the object's number, with no __index of the
+        // program's between.
+        For entry In type.Getters
+            Try type.Given(FBL_MEMBER_GET, entry.0, NewMember(type.Member(entry.1)), Null)
+        End For
+        For entry In type.Setters
+            Try type.Given(FBL_MEMBER_SET, entry.0, NewMember(type.Member(entry.1)), Null)
+        End For
+        For entry In type.Methods
+            Try type.Given(FBL_MEMBER_METHOD, entry.0, NewMember(type.Member(entry.1)),
+                           type.Functions.Get(entry.0))
+        End For
         Types[LuauTypeId<T>.Of()] = type
         TypesByNumber[type.Number] = Function(id: Int64) => type.Released(id)
         Emptiers.Add(Function() => type.Emptied())
@@ -1054,6 +1072,31 @@ Public Class LuauState
         Local invoke = Functions.Get(function)
         If invoke == Null Then Return FBL_OTHER
         Return invoke(LuauSlots(Self, frame))
+    End Method
+
+    /// Runs a registered type's member `member` for a script's reach of it, on object `object`,
+    /// whose frame is `frame`, as Invoked runs a function. FBL_OTHER for one it hasn't.
+    Package Method Membered(frame: Int32, member: Int64, object: Int64): Int32
+        If member < 0 || member >= Members.Count Then Return FBL_OTHER
+        Return Members[member As Int](LuauSlots(Self, frame), object)
+    End Method
+
+    /// Keeps `invoke`, a registered type's member, for the library to call: its number.
+    Package Method NewMember(invoke: Func(LuauSlots, Int64): Int32): Int64
+        Members.Add(invoke)
+        Return (Members.Count - 1) As Int64
+    End Method
+
+    /// The object numbered `id`, which Luau has, as a T.
+    Package Method ObjectNumbered<T: LuauObject>(id: Int64): T Throws LuauError
+        Local kept = Objects.Get(id)
+        Local box: LuauBox<T>? = Null
+        If kept != Null Then box = kept As? LuauBox<T>
+        If box == Null
+            Throw LuauError(LuauErrorKind.CONVERSION,
+                            "expected {TypeName<T>()}, got another type's object")
+        End If
+        Return box.Value
     End Method
 
     /// A new Luau function, named `name`, that runs `invoke` when Luau calls it; for a type's

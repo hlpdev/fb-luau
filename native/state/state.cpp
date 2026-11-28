@@ -25,6 +25,18 @@
 #include <thread>
 #include <vector>
 
+#ifdef _WIN32
+#ifndef WIN32_LEAN_AND_MEAN
+#define WIN32_LEAN_AND_MEAN
+#endif
+#ifndef NOMINMAX
+#define NOMINMAX
+#endif
+#include <windows.h>
+#else
+#include <pthread.h>
+#endif
+
 namespace {
 
 // A handle's kind, its low byte, so a handle of another kind is never taken for a State's.
@@ -47,6 +59,64 @@ std::atomic<int64_t> all_memory{ 0 };
 std::mutex slots_mutex;
 std::vector<slot_t> slots;
 std::vector<uint32_t> free_slots;
+
+// The calling thread, as a number the system gives, cheaply: it's every call's to ask.
+uint64_t this_thread() noexcept {
+#ifdef _WIN32
+    return GetCurrentThreadId();
+#else
+    // NOLINTNEXTLINE(cppcoreguidelines-pro-type-reinterpret-cast): pthread_t, as a number.
+    return reinterpret_cast<uint64_t>(pthread_self());
+#endif
+}
+
+// The open States again, by slot, read with no lock, which every call into the library does
+// first: a slot's handle, its owner thread, and its State. Only the thread that made a State uses
+// it or closes it, so once the handle and the owner are the caller's, the State is the caller's
+// own, and no other thread frees it meanwhile. They're in chunks made under the slots' lock and
+// never freed, as a reader may be in one.
+struct fast_slot_t {
+    std::atomic<uint64_t> handle{ 0 };
+    std::atomic<uint64_t> owner{ 0 };
+    std::atomic<fbl::state_t*> state{ nullptr };
+};
+constexpr size_t fast_chunk = 1024;
+std::array<std::atomic<fast_slot_t*>, 4096> fast_slots{};
+
+// The fast slot of `slot`, made if it's to be, under the slots' lock: null when it's past what
+// the chunks hold, or there's no memory for its chunk, and the State is found under the lock.
+fast_slot_t* fast_slot(uint32_t slot, bool make) noexcept {
+    const size_t chunk = slot / fast_chunk;
+    if (chunk >= fast_slots.size()) {
+        return nullptr;
+    }
+    fast_slot_t* chunk_slots = fast_slots[chunk].load(std::memory_order_acquire);
+    if (chunk_slots == nullptr && make) {
+        // NOLINTNEXTLINE(cppcoreguidelines-owning-memory): kept for the process's life.
+        chunk_slots = new (std::nothrow) fast_slot_t[fast_chunk];
+        fast_slots[chunk].store(chunk_slots, std::memory_order_release);
+    }
+    // NOLINTNEXTLINE(cppcoreguidelines-pro-bounds-pointer-arithmetic): within its chunk.
+    return chunk_slots == nullptr ? nullptr : &chunk_slots[slot % fast_chunk];
+}
+
+// Says slot `slot` holds `state`, under the slots' lock: the handle last, so a reader that sees it
+// sees the rest.
+void keep_fast(uint32_t slot, fbl::state_t* state) noexcept {
+    if (fast_slot_t* fast = fast_slot(slot, true)) {
+        fast->state.store(state, std::memory_order_relaxed);
+        fast->owner.store(this_thread(), std::memory_order_relaxed);
+        fast->handle.store(state->handle, std::memory_order_release);
+    }
+}
+
+// Says slot `slot` holds no State, under the slots' lock, as its State closes.
+void forget_fast(uint32_t slot) noexcept {
+    if (fast_slot_t* fast = fast_slot(slot, false)) {
+        fast->handle.store(0, std::memory_order_release);
+        fast->state.store(nullptr, std::memory_order_relaxed);
+    }
+}
 
 uint64_t handle_of(uint32_t slot, uint32_t generation) {
     return (static_cast<uint64_t>(slot) << 32U) |
@@ -543,6 +613,7 @@ void set_generation(uint64_t handle, uint32_t generation) noexcept {
     }
     slots[slot].generation = generation;
     slots[slot].state->handle = handle_of(slot, generation);
+    keep_fast(slot, slots[slot].state);
 }
 
 void native_compile(state_t& state, lua_State* stack, int index) noexcept {
@@ -591,6 +662,14 @@ int64_t memory_of_all_states() noexcept {
 }
 
 state_t* find_state(uint64_t handle) noexcept {
+    // This thread's own, as nearly every call's is: its handle is its State's now, or it's a
+    // closed one's, which the lock's way says.
+    if (const fast_slot_t* fast = fast_slot(static_cast<uint32_t>(handle >> 32U), false);
+        fast != nullptr && fast->handle.load(std::memory_order_acquire) == handle &&
+        fast->owner.load(std::memory_order_relaxed) == this_thread() &&
+        (handle & 0xFFU) == state_kind) {
+        return fast->state.load(std::memory_order_relaxed);
+    }
     if ((handle & 0xFFU) != state_kind) {
         misuse(formatted("{:#x} isn't a State's handle", handle));
         return nullptr;
@@ -864,6 +943,7 @@ uint64_t fbl_state_new(const fbl_state_options_t* options, int32_t* status) try 
             slots[slot].state = state.get();
             slots[slot].owner = state->owner;
             state->handle = handle_of(slot, slots[slot].generation);
+            keep_fast(slot, state.get());
         } catch (const std::exception&) {
             said = FBL_MEMORY;
             fbl::fail("not enough memory for a State");
@@ -897,6 +977,7 @@ bool fbl_state_close(uint64_t state) try {
     {
         const std::scoped_lock lock(slots_mutex);
         const auto slot = static_cast<uint32_t>(state >> 32U);
+        forget_fast(slot);
         slots[slot].state = nullptr;
         // Its slot is free for another State, whose handle its generation tells apart, unless its
         // generations are spent; there's room for it, which making the State reserved.

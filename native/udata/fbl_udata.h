@@ -14,11 +14,30 @@
 extern "C" {
 #endif
 
-// Registers type `type`, from 1, named `name`, as typeof() gives it and errors say it, whose
-// __index, __newindex, and __namecall are the functions in those slots of the frame. A status:
-// one already registered is refused.
+// Registers type `type`, from 1, named `name`, as typeof() gives it and errors say it. Its
+// __index, __newindex, and __namecall are the shim's, which find a member the program's given it
+// by fbl_udata_member, by the interned string of its name, and call it; for any other name, they
+// call the functions in those slots of the frame, as __index, __newindex, and __namecall are
+// called, but for __namecall's, which is given the method's name first, then the object, then the
+// arguments. A status: one already registered is refused.
 FBL_API int32_t fbl_udata_type(uint64_t state, int32_t frame, int32_t type, const char* name,
                                int32_t index_slot, int32_t newindex_slot, int32_t namecall_slot);
+
+// The kinds of a registered type's member: what a script's `object.name` reads, what its
+// `object.name = value` sets, and what its `object:name(...)` calls, which `object.name` reads as
+// a function, unless the type has a getter of that name.
+#define FBL_MEMBER_GET    0
+#define FBL_MEMBER_SET    1
+#define FBL_MEMBER_METHOD 2
+
+// Gives registered type `type` member `name` of `kind`, in place of any it had of that kind and
+// name: the program's function `function`, from 0, which the member callback is called with, with
+// a frame of the object's userdata and then a setter's value, or a method's arguments; or, with
+// `function` -1, the Luau function in `value_slot`, called with the same. A method's `value_slot`
+// is the function `object.name` reads, which a script can call as `object.name(object, ...)`, and
+// is wanted. `function` -1 and `value_slot` -1 take the member away. A status.
+FBL_API int32_t fbl_udata_member(uint64_t state, int32_t frame, int32_t type, const char* name,
+                                 int32_t kind, int64_t function, int32_t value_slot);
 
 // Sets another field of a registered type's metatable, like "__add" or "__tostring", to a slot's
 // value. A status: one of the three the type was registered with, or __metatable, is refused.

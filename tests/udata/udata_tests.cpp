@@ -47,7 +47,7 @@ void register_thing(const test_state_t& lua) {
     const int32_t frame = fbl_frame_open(lua.handle);
     REQUIRE(fbl_callback_function(lua.handle, frame, 1, "index") == FBL_OK);
     REQUIRE(fbl_callback_function(lua.handle, frame, 2, "newindex") == FBL_OK);
-    REQUIRE(fbl_callback_namecall(lua.handle, frame, 3, "namecall") == FBL_OK);
+    REQUIRE(fbl_callback_function(lua.handle, frame, 3, "namecall") == FBL_OK);
     REQUIRE(fbl_udata_type(lua.handle, frame, 1, "Thing", 0, 1, 2) == FBL_OK);
     REQUIRE(fbl_frame_close(lua.handle, frame));
 }
@@ -76,6 +76,45 @@ std::set<int64_t> released_objects(const test_state_t& lua) {
             return released;
         }
     }
+}
+
+// The members the tests give Thing: 10, a getter, gives the object's number and the slots' count
+// as one number, as a getter gives one; 11, a setter, keeps the value it's given; 12, a method,
+// gives the object's number and its arguments' count.
+double kept_value = 0;
+
+int32_t member_callback(uint64_t state, int32_t frame, int64_t function, int64_t object) {
+    const int32_t count = fbl_frame_count(state, frame);
+    if (function == 11) {
+        fbl_frame_number(state, frame, 1, &kept_value);
+        fbl_frame_truncate(state, frame, 0);
+        return FBL_OK;
+    }
+    fbl_frame_truncate(state, frame, 0);
+    if (function == 10) {
+        fbl_frame_push_number(state, frame, static_cast<double>((object * 10) + count));
+        return FBL_OK;
+    }
+    fbl_frame_push_number(state, frame, static_cast<double>(object));
+    fbl_frame_push_number(state, frame, count - 1);
+    return FBL_OK;
+}
+
+// Gives Thing member `name` of `kind`: the program's function `function`, or the Luau function
+// `source` gives, or neither, which takes it away.
+int32_t give_member(const test_state_t& lua, const char* name, int32_t kind, int64_t function,
+                    std::string_view source = {}) {
+    const int32_t frame = fbl_frame_open(lua.handle);
+    int32_t slot = -1;
+    if (!source.empty()) {
+        REQUIRE(fbl_load_source(lua.handle, frame, bytes_of(source),
+                                static_cast<int64_t>(source.size()), "=member") == FBL_OK);
+        REQUIRE(fbl_call_function(lua.handle, frame, 0, 1) == FBL_OK);
+        slot = 0;
+    }
+    const int32_t status = fbl_udata_member(lua.handle, frame, 1, name, kind, function, slot);
+    REQUIRE(fbl_frame_close(lua.handle, frame));
+    return status;
 }
 
 } // namespace
@@ -228,4 +267,61 @@ TEST_CASE("a type's metatable is frozen again when a set of it fails") {
     lua_getref(state->main, state->type_refs.at(0));
     CHECK(lua_getreadonly(state->main, -1) != 0);
     lua_pop(state->main, 1);
+}
+
+TEST_CASE("a type's members are reached by name, without the type's own metamethods") {
+    const test_state_t lua;
+    register_thing(lua);
+    REQUIRE(fbl_callback_set_member(member_callback));
+    set_object(lua, "thing", 7);
+    REQUIRE(give_member(lua, "health", FBL_MEMBER_GET, 10) == FBL_OK);
+    REQUIRE(give_member(lua, "health", FBL_MEMBER_SET, 11) == FBL_OK);
+    REQUIRE(give_member(lua, "near", FBL_MEMBER_METHOD, 12,
+                        "return function() return 'read' end") == FBL_OK);
+    // The getter's frame is the object alone; the method's, the object and its arguments.
+    CHECK(lua.run("assert(thing.health == 71)") == FBL_OK);
+    CHECK(lua.run("thing.health = 5") == FBL_OK);
+    CHECK(kept_value == 5);
+    CHECK(lua.run("local n, count = thing:near(1, 2) assert(n == 7 and count == 2)") == FBL_OK);
+    CHECK(lua.run("assert(thing.near() == 'read')") == FBL_OK);
+    // Any other name, or a key that isn't a string, is the type's own metamethods'; a method's,
+    // given its name first.
+    CHECK(lua.run("assert(thing.other == 2 and thing[1] == 2)") == FBL_OK);
+    CHECK(lua.run("assert(thing:other() == 'other')") == FBL_OK);
+    // Luau functions as members, given the same.
+    REQUIRE(give_member(lua, "label", FBL_MEMBER_GET, -1,
+                        "return function(self) return typeof(self) end") == FBL_OK);
+    REQUIRE(give_member(lua, "label", FBL_MEMBER_SET, -1,
+                        "return function(self, v) labelled = v end") == FBL_OK);
+    REQUIRE(give_member(lua, "twice", FBL_MEMBER_METHOD, -1,
+                        "return function(self, a) return a * 2, a end") == FBL_OK);
+    CHECK(lua.run("assert(thing.label == 'Thing')") == FBL_OK);
+    CHECK(lua.run("thing.label = 'x' assert(labelled == 'x')") == FBL_OK);
+    CHECK(lua.run("local a, b = thing:twice(4) assert(a == 8 and b == 4)") == FBL_OK);
+    // One taken away is the type's own again; another of its name stays.
+    REQUIRE(give_member(lua, "health", FBL_MEMBER_GET, -1) == FBL_OK);
+    CHECK(lua.run("assert(thing.health == 2)") == FBL_OK);
+    CHECK(lua.run("thing.health = 9") == FBL_OK);
+    CHECK(kept_value == 9);
+    REQUIRE(give_member(lua, "near", FBL_MEMBER_METHOD, -1) == FBL_OK);
+    CHECK(lua.run("assert(thing:near() == 'near')") == FBL_OK);
+    // A getter goes before a method of its name.
+    REQUIRE(give_member(lua, "label", FBL_MEMBER_METHOD, 12, "return function() end") == FBL_OK);
+    CHECK(lua.run("assert(thing.label == 'Thing')") == FBL_OK);
+}
+
+TEST_CASE("a member is given only to a registered type, of a kind, with what it needs") {
+    const test_state_t lua;
+    register_thing(lua);
+    const int32_t frame = fbl_frame_open(lua.handle);
+    CHECK(fbl_udata_member(lua.handle, frame, 2, "x", FBL_MEMBER_GET, 1, -1) == FBL_MISUSE);
+    CHECK(fbl_udata_member(lua.handle, frame, 1, nullptr, FBL_MEMBER_GET, 1, -1) == FBL_MISUSE);
+    CHECK(fbl_udata_member(lua.handle, frame, 1, "x", 3, 1, -1) == FBL_MISUSE);
+    CHECK(fbl_udata_member(lua.handle, frame, 1, "x", FBL_MEMBER_GET, -2, -1) == FBL_MISUSE);
+    // A method needs what `object.name` reads.
+    CHECK(fbl_udata_member(lua.handle, frame, 1, "x", FBL_MEMBER_METHOD, 1, -1) == FBL_MISUSE);
+    REQUIRE(fbl_frame_push_number(lua.handle, frame, 1) == FBL_OK);
+    CHECK(fbl_udata_member(lua.handle, frame, 1, "x", FBL_MEMBER_GET, -1, 0) == FBL_MISUSE);
+    CHECK(fbl_udata_member(lua.handle, frame, 1, "x", FBL_MEMBER_GET, -1, 1) == FBL_MISUSE);
+    REQUIRE(fbl_frame_close(lua.handle, frame));
 }

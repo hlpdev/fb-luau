@@ -302,3 +302,38 @@ Function AnExposedMethodGivesSomethingOrNilAsALuauValue() Throws LuauError
     // A LuauValue is any type, so the checker takes the item or nil.
     Expect(lua.Definitions().Contains("    read Item: any\n"))
 End Function
+
+/// A Class with a member of Door's name, so the two types' members are each their own.
+Class Window Implements LuauObject
+    @LuauExpose Method Open(): Bool => False
+
+    @LuauGet Method Wide(): Int => 3
+End Class
+
+@Test
+Function ATypesMembersAreItsOwnAndReplacedEachWay() Throws LuauError
+    Local lua = LuauState()
+    Local doors = Try lua.Register<Door>()
+    Try lua.Register<Window>()
+    Try lua.Set("door", Door())
+    Try lua.Set("window", Window())
+    Expect(Try lua.Evaluate<Bool>("return door:Open() and not window:Open()"))
+    // A Method read by dot, given another type's object, is refused.
+    Local wrong = ExpectThrows<LuauError>(lua.Run("door.Open(window)"))?.Message ?? ""
+    Expect(wrong.Contains("expected Door"), wrong)
+    // A getter in a Method's place: read as a field, and no method.
+    Try doors.AddGetter("Open", Try lua.Wrap(Function(door: Door) => 5))
+    Expect(Try lua.Evaluate<Int>("return door.Open") == 5)
+    Local gone = ExpectThrows<LuauError>(lua.Run("door:Open()"))?.Message ?? ""
+    Expect(gone.Contains("Door has no method named 'Open'"), gone)
+    Expect(!(Try lua.Evaluate<Bool>("return window:Open()")))
+    // A setter for a getter that had none.
+    Local width = 0
+    Local windows = Try lua.Register<Window>()
+    Expect(ExpectThrows<LuauError>(lua.Run("window.Wide = 4")) != Null)
+    Try windows.AddSetter("Wide", Try lua.Wrap(Function(window: Window, value: Int)
+        width = value
+    End Function))
+    Try lua.Run("window.Wide = 4")
+    Expect(width == 4 && Try lua.Evaluate<Int>("return window.Wide") == 3)
+End Function

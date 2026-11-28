@@ -8,6 +8,8 @@
 #include <lua.h>
 #include <lualib.h>
 #include <string_view>
+#include <unordered_map>
+#include <utility>
 
 namespace {
 
@@ -61,6 +63,125 @@ bool keyable(int64_t object) noexcept {
 found_t find(uint64_t state, int32_t frame) noexcept {
     fbl::state_t* found = fbl::find_state(state);
     return { .state = found, .frame = found == nullptr ? nullptr : fbl::find_frame(*found, frame) };
+}
+
+// The State a C function of the shim's runs in.
+fbl::state_t& state_of(lua_State* thread) {
+    auto* state = static_cast<fbl::state_t*>(lua_callbacks(thread)->userdata);
+    if (state == nullptr) {
+        luaL_error(thread, "the program's object has no State");
+    }
+    return *state;
+}
+
+// The members of the type of the object at index 1, a userdata of the program's, and the object's
+// number into `object`; or null, for what isn't one.
+const fbl::type_members_t* members_of(lua_State* thread, const fbl::state_t& state,
+                                      int64_t& object) {
+    const auto* box =
+        static_cast<const object_box_t*>(lua_touserdatatagged(thread, 1, fbl::object_tag));
+    if (box == nullptr || box->type < 1 || std::cmp_greater(box->type, state.type_members.size())) {
+        return nullptr;
+    }
+    object = box->object;
+    return &state.type_members[static_cast<size_t>(box->type - 1)];
+}
+
+// The member of `table` named by the string at `index`, or null, for one it hasn't, or a key that
+// isn't a string.
+const fbl::member_t* member_named(lua_State* thread, int index,
+                                  const std::unordered_map<const char*, fbl::member_t>& table) {
+    if (table.empty() || lua_type(thread, index) != LUA_TSTRING) {
+        return nullptr;
+    }
+    const auto found = table.find(lua_tostring(thread, index));
+    return found == table.end() ? nullptr : &found->second;
+}
+
+// Calls the program's function in upvalue 1, the type's own for a name that's no member here, with
+// the call's values: its results.
+int fallen_back(lua_State* thread) {
+    const int arguments = lua_gettop(thread);
+    lua_pushvalue(thread, lua_upvalueindex(1));
+    lua_insert(thread, 1);
+    lua_call(thread, arguments, LUA_MULTRET);
+    return lua_gettop(thread);
+}
+
+// A registered type's __index: `object.name`, the getter's value, or the method's function, as the
+// type's members have them, or what the type's own __index gives.
+int member_index(lua_State* thread) {
+    fbl::state_t& state = state_of(thread);
+    int64_t object = 0;
+    const fbl::type_members_t* members = members_of(thread, state, object);
+    if (members != nullptr) {
+        if (const fbl::member_t* getter = member_named(thread, 2, members->getters)) {
+            lua_settop(thread, 1);
+            if (getter->function >= 0) {
+                return fbl::called_back(thread, state, getter->function, &object);
+            }
+            lua_getref(thread, getter->ref);
+            lua_insert(thread, 1);
+            lua_call(thread, 1, 1);
+            return 1;
+        }
+        if (const fbl::member_t* method = member_named(thread, 2, members->methods)) {
+            lua_getref(thread, method->ref);
+            return 1;
+        }
+    }
+    return fallen_back(thread);
+}
+
+// A registered type's __newindex: `object.name = value`, the setter's call, or what the type's own
+// __newindex does.
+int member_newindex(lua_State* thread) {
+    fbl::state_t& state = state_of(thread);
+    int64_t object = 0;
+    const fbl::type_members_t* members = members_of(thread, state, object);
+    if (members != nullptr) {
+        if (const fbl::member_t* setter = member_named(thread, 2, members->setters)) {
+            lua_settop(thread, 3);
+            lua_remove(thread, 2);
+            if (setter->function >= 0) {
+                fbl::called_back(thread, state, setter->function, &object);
+                return 0;
+            }
+            lua_getref(thread, setter->ref);
+            lua_insert(thread, 1);
+            lua_call(thread, 2, 0);
+            return 0;
+        }
+    }
+    return fallen_back(thread);
+}
+
+// A registered type's __namecall: `object:name(...)`, the method's call, or what the type's own
+// __namecall gives, which is given the method's name first.
+int member_namecall(lua_State* thread) {
+    fbl::state_t& state = state_of(thread);
+    const char* name = lua_namecallatom(thread, nullptr);
+    if (name == nullptr) {
+        luaL_error(thread, "a method is called with ':'");
+    }
+    int64_t object = 0;
+    const fbl::type_members_t* members = members_of(thread, state, object);
+    if (members != nullptr) {
+        const auto found = members->methods.find(name);
+        if (found != members->methods.end()) {
+            if (found->second.function >= 0) {
+                return fbl::called_back(thread, state, found->second.function, &object);
+            }
+            const int arguments = lua_gettop(thread);
+            lua_getref(thread, found->second.ref);
+            lua_insert(thread, 1);
+            lua_call(thread, arguments, LUA_MULTRET);
+            return lua_gettop(thread);
+        }
+    }
+    lua_pushstring(thread, name);
+    lua_insert(thread, 1);
+    return fallen_back(thread);
 }
 
 } // namespace
@@ -124,13 +245,24 @@ int32_t fbl_udata_type(uint64_t state, int32_t frame, int32_t type, const char* 
         lua_pushvalue(thread, index);
     }
     int made = LUA_NOREF;
+    try {
+        if (found.state->type_members.size() < static_cast<size_t>(type)) {
+            found.state->type_members.resize(static_cast<size_t>(type));
+        }
+    } catch (const std::exception&) {
+        lua_pop(thread, 3);
+        return fbl::record_error(*found.state, FBL_MEMORY, "not enough memory");
+    }
     auto work = [name, &made](lua_State* stack) {
         lua_createtable(stack, 0, 6);
         lua_pushvalue(stack, 1);
+        lua_pushcclosurek(stack, member_index, "__index", 1, nullptr);
         lua_setfield(stack, -2, "__index");
         lua_pushvalue(stack, 2);
+        lua_pushcclosurek(stack, member_newindex, "__newindex", 1, nullptr);
         lua_setfield(stack, -2, "__newindex");
         lua_pushvalue(stack, 3);
+        lua_pushcclosurek(stack, member_namecall, "__namecall", 1, nullptr);
         lua_setfield(stack, -2, "__namecall");
         lua_pushstring(stack, name);
         lua_setfield(stack, -2, "__type");
@@ -319,4 +451,106 @@ int32_t fbl_udata_released(uint64_t state, int64_t* objects, int32_t capacity) t
 } catch (...) {
     fbl::escaped();
     return -1;
+}
+
+int32_t fbl_udata_member(uint64_t state, int32_t frame, int32_t type, const char* name,
+                         int32_t kind, int64_t function, int32_t value_slot) try {
+    const found_t found = find(state, frame);
+    if (!found) {
+        return FBL_MISUSE;
+    }
+    if (type_ref(*found.state, type) == LUA_NOREF ||
+        std::cmp_greater(type, found.state->type_members.size())) {
+        return fbl::misuse(fbl::formatted("type {} isn't registered", type));
+    }
+    if (name == nullptr) {
+        return fbl::misuse("a member needs a name");
+    }
+    if (kind < FBL_MEMBER_GET || kind > FBL_MEMBER_METHOD) {
+        return fbl::misuse(fbl::formatted("{} isn't a member's kind", kind));
+    }
+    if (function < -1) {
+        return fbl::misuse(fbl::formatted("{} isn't a function's number", function));
+    }
+    lua_State* thread = found.frame->thread;
+    int value = 0;
+    if (value_slot != -1) {
+        value = fbl::slot_index(*found.frame, value_slot);
+        if (value == 0) {
+            return FBL_MISUSE;
+        }
+        if (lua_type(thread, value) != LUA_TFUNCTION) {
+            return fbl::misuse(fbl::formatted("slot {} isn't a function", value_slot));
+        }
+    }
+    const bool removing = function == -1 && value == 0;
+    if (kind == FBL_MEMBER_METHOD && !removing && value == 0) {
+        return fbl::misuse("a method needs the function `object.name` reads");
+    }
+    fbl::type_members_t& members = found.state->type_members[static_cast<size_t>(type - 1)];
+    std::unordered_map<const char*, fbl::member_t>* chosen = &members.methods;
+    if (kind == FBL_MEMBER_GET) {
+        chosen = &members.getters;
+    } else if (kind == FBL_MEMBER_SET) {
+        chosen = &members.setters;
+    }
+    std::unordered_map<const char*, fbl::member_t>& table = *chosen;
+    // Room for the value, the names' table, the name, and an error.
+    if (lua_checkstack(thread, 4) == 0) {
+        return fbl::record_error(*found.state, FBL_MEMORY, "not enough memory");
+    }
+    if (value != 0) {
+        lua_pushvalue(thread, value);
+    }
+    // The name, interned and kept in the State's table of names, so its pointer is the name's for
+    // as long as the State lives; and a reference to the value.
+    const char* key = nullptr;
+    int made = LUA_NOREF;
+    fbl::state_t* const naming = found.state;
+    auto work = [name, value, &key, &made, naming](lua_State* stack) {
+        if (naming->member_names_ref == LUA_NOREF) {
+            lua_newtable(stack);
+            naming->member_names_ref = lua_ref(stack, -1);
+            lua_pop(stack, 1);
+        }
+        lua_getref(stack, naming->member_names_ref);
+        lua_pushstring(stack, name);
+        key = lua_tostring(stack, -1);
+        lua_pushboolean(stack, 1);
+        lua_rawset(stack, -3);
+        lua_pop(stack, 1);
+        fbl::failure_point(stack, *naming);
+        if (value != 0) {
+            made = lua_ref(stack, 1);
+        }
+        return 0;
+    };
+    const int arguments = value != 0 ? 1 : 0;
+    const int status = fbl::protect(*found.state, thread, arguments, 0, work);
+    if (status == fbl::no_room) {
+        lua_pop(thread, arguments);
+    }
+    const int32_t settled = fbl::settle(*found.state, thread, status);
+    if (settled != FBL_OK) {
+        return settled;
+    }
+    try {
+        const auto existing = table.find(key);
+        if (existing != table.end()) {
+            lua_unref(thread, existing->second.ref);
+            if (removing) {
+                table.erase(existing);
+            } else {
+                existing->second = { .function = function, .ref = made };
+            }
+        } else if (!removing) {
+            table.emplace(key, fbl::member_t{ .function = function, .ref = made });
+        }
+    } catch (const std::exception&) {
+        lua_unref(thread, made);
+        return fbl::record_error(*found.state, FBL_MEMORY, "not enough memory");
+    }
+    return FBL_OK;
+} catch (...) {
+    return fbl::escaped();
 }

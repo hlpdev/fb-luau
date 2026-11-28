@@ -247,10 +247,15 @@ def function_methods(count):
     return lines
 
 
-def invoker(indent, reads, call, gives, throws):
+def invoker(indent, reads, call, gives, throws, given=False):
     """A lambda that runs a member for a call of it from Luau: reads its slots, calls, and gives its
-    result or raises its error."""
-    lines = [f"{indent}Function(slots: LuauSlots): Int32", f"{indent}    Try"]
+    result or raises its error; `given`, it's given its object, which its slot 0 holds."""
+    head = "Function(slots: LuauSlots, object: T): Int32" if given else "Function(slots: LuauSlots): Int32"
+    # Nothing to read, and nothing given back, of a call that can't throw: nothing to catch.
+    if not reads and not gives and not throws:
+        return [f"{indent}{head}", f"{indent}    {call}", f"{indent}    Return slots.NoResult()",
+                f"{indent}End Function"]
+    lines = [f"{indent}{head}", f"{indent}    Try"]
     lines += [f"{indent}        {read}" for read in reads]
     call = ("Try " if throws else "") + call
     if gives:
@@ -307,27 +312,26 @@ def expose_members():
     body = []
     for count in range(MOST):
         names = arguments(count)
-        reads = ["Local object = Try slots.Argument<T>(0, name)"]
-        reads += [f"Local a{index} = Try slots.Argument<A{index}>({index}, name)" for index in range(1, count + 1)]
+        reads = [f"Local a{index} = Try slots.Argument<A{index}>({index}, name)" for index in range(1, count + 1)]
         call = f"m.Call({', '.join(['object'] + [f'a{index}' for index in range(1, count + 1)])})"
         for gives in (True, False):
             for throws in (False, True):
                 func = f"Func({', '.join(names)})" + (": R" if gives else "") + (" Throws E" if throws else "")
                 body += loop("LuauExpose" if gives else "LuauAction", func, names + (["R"] if gives else []),
                              throws)
-                made = invoker("        ", reads, call, gives, throws)
+                made = invoker("        ", reads, call, gives, throws, True)
                 made[0] = "        type.Methods[name] = " + made[0].strip()
                 body += made
                 body.append("    End For")
     for throws in (False, True):
         body += loop("LuauGet", "Func(): R" + (" Throws E" if throws else ""), ["R"], throws)
-        made = invoker("        ", ["Local object = Try slots.Argument<T>(0, name)"], "m.Call(object)", True, throws)
+        made = invoker("        ", [], "m.Call(object)", True, throws, True)
         made[0] = "        type.Getters[name] = " + made[0].strip()
         body += made
         body.append("    End For")
         body += loop("LuauSet", "Func(V)" + (" Throws E" if throws else ""), ["V"], throws)
-        reads = ["Local object = Try slots.Argument<T>(0, name)", "Local value = Try slots.Argument<V>(1, name)"]
-        made = invoker("        ", reads, "m.Call(object, value)", False, throws)
+        reads = ["Local value = Try slots.Argument<V>(1, name)"]
+        made = invoker("        ", reads, "m.Call(object, value)", False, throws, True)
         made[0] = "        type.Setters[name] = " + made[0].strip()
         body += made
         body.append("    End For")

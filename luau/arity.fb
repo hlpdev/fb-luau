@@ -3729,9 +3729,8 @@ Extend LuauState
             type.Claim(0, name, m.Name)
             Local types: String[] = []
             type.Declare(LuauDeclaredKind.METHOD, name, types, TypeName<R>())
-            type.Methods[name] = Function(slots: LuauSlots): Int32
+            type.Methods[name] = Function(slots: LuauSlots, object: T): Int32
                 Try
-                    Local object = Try slots.Argument<T>(0, name)
                     Return Try slots.Result(m.Call(object))
                 Catch error
                     Return slots.Raise(error)
@@ -3747,9 +3746,8 @@ Extend LuauState
             type.Claim(0, name, m.Name)
             Local types: String[] = []
             type.Declare(LuauDeclaredKind.METHOD, name, types, TypeName<R>())
-            type.Methods[name] = Function(slots: LuauSlots): Int32
+            type.Methods[name] = Function(slots: LuauSlots, object: T): Int32
                 Try
-                    Local object = Try slots.Argument<T>(0, name)
                     Return Try slots.Result(Try m.Call(object))
                 Catch error
                     Return slots.Raise(error)
@@ -3763,14 +3761,9 @@ Extend LuauState
             type.Claim(0, name, m.Name)
             Local types: String[] = []
             type.Declare(LuauDeclaredKind.METHOD, name, types, Null)
-            type.Methods[name] = Function(slots: LuauSlots): Int32
-                Try
-                    Local object = Try slots.Argument<T>(0, name)
-                    m.Call(object)
-                    Return slots.NoResult()
-                Catch error
-                    Return slots.Raise(error)
-                End Try
+            type.Methods[name] = Function(slots: LuauSlots, object: T): Int32
+                m.Call(object)
+                Return slots.NoResult()
             End Function
         End For
         For Method m: M In T
@@ -3781,9 +3774,8 @@ Extend LuauState
             type.Claim(0, name, m.Name)
             Local types: String[] = []
             type.Declare(LuauDeclaredKind.METHOD, name, types, Null)
-            type.Methods[name] = Function(slots: LuauSlots): Int32
+            type.Methods[name] = Function(slots: LuauSlots, object: T): Int32
                 Try
-                    Local object = Try slots.Argument<T>(0, name)
                     Try m.Call(object)
                     Return slots.NoResult()
                 Catch error
@@ -3800,9 +3792,8 @@ Extend LuauState
             type.Claim(0, name, m.Name)
             Local types: String[] = [TypeName<A1>()]
             type.Declare(LuauDeclaredKind.METHOD, name, types, TypeName<R>())
-            type.Methods[name] = Function(slots: LuauSlots): Int32
+            type.Methods[name] = Function(slots: LuauSlots, object: T): Int32
                 Try
-                    Local object = Try slots.Argument<T>(0, name)
                     Local a1 = Try slots.Argument<A1>(1, name)
                     Return Try slots.Result(m.Call(object, a1))
                 Catch error
@@ -3820,9 +3811,8 @@ Extend LuauState
             type.Claim(0, name, m.Name)
             Local types: String[] = [TypeName<A1>()]
             type.Declare(LuauDeclaredKind.METHOD, name, types, TypeName<R>())
-            type.Methods[name] = Function(slots: LuauSlots): Int32
+            type.Methods[name] = Function(slots: LuauSlots, object: T): Int32
                 Try
-                    Local object = Try slots.Argument<T>(0, name)
                     Local a1 = Try slots.Argument<A1>(1, name)
                     Return Try slots.Result(Try m.Call(object, a1))
                 Catch error
@@ -3838,9 +3828,8 @@ Extend LuauState
             type.Claim(0, name, m.Name)
             Local types: String[] = [TypeName<A1>()]
             type.Declare(LuauDeclaredKind.METHOD, name, types, Null)
-            type.Methods[name] = Function(slots: LuauSlots): Int32
+            type.Methods[name] = Function(slots: LuauSlots, object: T): Int32
                 Try
-                    Local object = Try slots.Argument<T>(0, name)
                     Local a1 = Try slots.Argument<A1>(1, name)
                     m.Call(object, a1)
                     Return slots.NoResult()
@@ -3858,9 +3847,8 @@ Extend LuauState
             type.Claim(0, name, m.Name)
             Local types: String[] = [TypeName<A1>()]
             type.Declare(LuauDeclaredKind.METHOD, name, types, Null)
-            type.Methods[name] = Function(slots: LuauSlots): Int32
+            type.Methods[name] = Function(slots: LuauSlots, object: T): Int32
                 Try
-                    Local object = Try slots.Argument<T>(0, name)
                     Local a1 = Try slots.Argument<A1>(1, name)
                     Try m.Call(object, a1)
                     Return slots.NoResult()
@@ -3879,9 +3867,8 @@ Extend LuauState
             type.Claim(0, name, m.Name)
             Local types: String[] = [TypeName<A1>(), TypeName<A2>()]
             type.Declare(LuauDeclaredKind.METHOD, name, types, TypeName<R>())
-            type.Methods[name] = Function(slots: LuauSlots): Int32
+            type.Methods[name] = Function(slots: LuauSlots, object: T): Int32
                 Try
-                    Local object = Try slots.Argument<T>(0, name)
                     Local a1 = Try slots.Argument<A1>(1, name)
                     Local a2 = Try slots.Argument<A2>(2, name)
                     Return Try slots.Result(m.Call(object, a1, a2))
@@ -3901,9 +3888,8 @@ Extend LuauState
             type.Claim(0, name, m.Name)
             Local types: String[] = [TypeName<A1>(), TypeName<A2>()]
             type.Declare(LuauDeclaredKind.METHOD, name, types, TypeName<R>())
-            type.Methods[name] = Function(slots: LuauSlots): Int32
+            type.Methods[name] = Function(slots: LuauSlots, object: T): Int32
                 Try
-                    Local object = Try slots.Argument<T>(0, name)
                     Local a1 = Try slots.Argument<A1>(1, name)
                     Local a2 = Try slots.Argument<A2>(2, name)
                     Return Try slots.Result(Try m.Call(object, a1, a2))
@@ -3921,9 +3907,8 @@ Extend LuauState
             type.Claim(0, name, m.Name)
             Local types: String[] = [TypeName<A1>(), TypeName<A2>()]
             type.Declare(LuauDeclaredKind.METHOD, name, types, Null)
-            type.Methods[name] = Function(slots: LuauSlots): Int32
+            type.Methods[name] = Function(slots: LuauSlots, object: T): Int32
                 Try
-                    Local object = Try slots.Argument<T>(0, name)
                     Local a1 = Try slots.Argument<A1>(1, name)
                     Local a2 = Try slots.Argument<A2>(2, name)
                     m.Call(object, a1, a2)
@@ -3943,9 +3928,8 @@ Extend LuauState
             type.Claim(0, name, m.Name)
             Local types: String[] = [TypeName<A1>(), TypeName<A2>()]
             type.Declare(LuauDeclaredKind.METHOD, name, types, Null)
-            type.Methods[name] = Function(slots: LuauSlots): Int32
+            type.Methods[name] = Function(slots: LuauSlots, object: T): Int32
                 Try
-                    Local object = Try slots.Argument<T>(0, name)
                     Local a1 = Try slots.Argument<A1>(1, name)
                     Local a2 = Try slots.Argument<A2>(2, name)
                     Try m.Call(object, a1, a2)
@@ -3966,9 +3950,8 @@ Extend LuauState
             type.Claim(0, name, m.Name)
             Local types: String[] = [TypeName<A1>(), TypeName<A2>(), TypeName<A3>()]
             type.Declare(LuauDeclaredKind.METHOD, name, types, TypeName<R>())
-            type.Methods[name] = Function(slots: LuauSlots): Int32
+            type.Methods[name] = Function(slots: LuauSlots, object: T): Int32
                 Try
-                    Local object = Try slots.Argument<T>(0, name)
                     Local a1 = Try slots.Argument<A1>(1, name)
                     Local a2 = Try slots.Argument<A2>(2, name)
                     Local a3 = Try slots.Argument<A3>(3, name)
@@ -3990,9 +3973,8 @@ Extend LuauState
             type.Claim(0, name, m.Name)
             Local types: String[] = [TypeName<A1>(), TypeName<A2>(), TypeName<A3>()]
             type.Declare(LuauDeclaredKind.METHOD, name, types, TypeName<R>())
-            type.Methods[name] = Function(slots: LuauSlots): Int32
+            type.Methods[name] = Function(slots: LuauSlots, object: T): Int32
                 Try
-                    Local object = Try slots.Argument<T>(0, name)
                     Local a1 = Try slots.Argument<A1>(1, name)
                     Local a2 = Try slots.Argument<A2>(2, name)
                     Local a3 = Try slots.Argument<A3>(3, name)
@@ -4012,9 +3994,8 @@ Extend LuauState
             type.Claim(0, name, m.Name)
             Local types: String[] = [TypeName<A1>(), TypeName<A2>(), TypeName<A3>()]
             type.Declare(LuauDeclaredKind.METHOD, name, types, Null)
-            type.Methods[name] = Function(slots: LuauSlots): Int32
+            type.Methods[name] = Function(slots: LuauSlots, object: T): Int32
                 Try
-                    Local object = Try slots.Argument<T>(0, name)
                     Local a1 = Try slots.Argument<A1>(1, name)
                     Local a2 = Try slots.Argument<A2>(2, name)
                     Local a3 = Try slots.Argument<A3>(3, name)
@@ -4036,9 +4017,8 @@ Extend LuauState
             type.Claim(0, name, m.Name)
             Local types: String[] = [TypeName<A1>(), TypeName<A2>(), TypeName<A3>()]
             type.Declare(LuauDeclaredKind.METHOD, name, types, Null)
-            type.Methods[name] = Function(slots: LuauSlots): Int32
+            type.Methods[name] = Function(slots: LuauSlots, object: T): Int32
                 Try
-                    Local object = Try slots.Argument<T>(0, name)
                     Local a1 = Try slots.Argument<A1>(1, name)
                     Local a2 = Try slots.Argument<A2>(2, name)
                     Local a3 = Try slots.Argument<A3>(3, name)
@@ -4061,9 +4041,8 @@ Extend LuauState
             type.Claim(0, name, m.Name)
             Local types: String[] = [TypeName<A1>(), TypeName<A2>(), TypeName<A3>(), TypeName<A4>()]
             type.Declare(LuauDeclaredKind.METHOD, name, types, TypeName<R>())
-            type.Methods[name] = Function(slots: LuauSlots): Int32
+            type.Methods[name] = Function(slots: LuauSlots, object: T): Int32
                 Try
-                    Local object = Try slots.Argument<T>(0, name)
                     Local a1 = Try slots.Argument<A1>(1, name)
                     Local a2 = Try slots.Argument<A2>(2, name)
                     Local a3 = Try slots.Argument<A3>(3, name)
@@ -4087,9 +4066,8 @@ Extend LuauState
             type.Claim(0, name, m.Name)
             Local types: String[] = [TypeName<A1>(), TypeName<A2>(), TypeName<A3>(), TypeName<A4>()]
             type.Declare(LuauDeclaredKind.METHOD, name, types, TypeName<R>())
-            type.Methods[name] = Function(slots: LuauSlots): Int32
+            type.Methods[name] = Function(slots: LuauSlots, object: T): Int32
                 Try
-                    Local object = Try slots.Argument<T>(0, name)
                     Local a1 = Try slots.Argument<A1>(1, name)
                     Local a2 = Try slots.Argument<A2>(2, name)
                     Local a3 = Try slots.Argument<A3>(3, name)
@@ -4111,9 +4089,8 @@ Extend LuauState
             type.Claim(0, name, m.Name)
             Local types: String[] = [TypeName<A1>(), TypeName<A2>(), TypeName<A3>(), TypeName<A4>()]
             type.Declare(LuauDeclaredKind.METHOD, name, types, Null)
-            type.Methods[name] = Function(slots: LuauSlots): Int32
+            type.Methods[name] = Function(slots: LuauSlots, object: T): Int32
                 Try
-                    Local object = Try slots.Argument<T>(0, name)
                     Local a1 = Try slots.Argument<A1>(1, name)
                     Local a2 = Try slots.Argument<A2>(2, name)
                     Local a3 = Try slots.Argument<A3>(3, name)
@@ -4137,9 +4114,8 @@ Extend LuauState
             type.Claim(0, name, m.Name)
             Local types: String[] = [TypeName<A1>(), TypeName<A2>(), TypeName<A3>(), TypeName<A4>()]
             type.Declare(LuauDeclaredKind.METHOD, name, types, Null)
-            type.Methods[name] = Function(slots: LuauSlots): Int32
+            type.Methods[name] = Function(slots: LuauSlots, object: T): Int32
                 Try
-                    Local object = Try slots.Argument<T>(0, name)
                     Local a1 = Try slots.Argument<A1>(1, name)
                     Local a2 = Try slots.Argument<A2>(2, name)
                     Local a3 = Try slots.Argument<A3>(3, name)
@@ -4165,9 +4141,8 @@ Extend LuauState
             Local types: String[] = [TypeName<A1>(), TypeName<A2>(), TypeName<A3>(), TypeName<A4>(),
                                      TypeName<A5>()]
             type.Declare(LuauDeclaredKind.METHOD, name, types, TypeName<R>())
-            type.Methods[name] = Function(slots: LuauSlots): Int32
+            type.Methods[name] = Function(slots: LuauSlots, object: T): Int32
                 Try
-                    Local object = Try slots.Argument<T>(0, name)
                     Local a1 = Try slots.Argument<A1>(1, name)
                     Local a2 = Try slots.Argument<A2>(2, name)
                     Local a3 = Try slots.Argument<A3>(3, name)
@@ -4194,9 +4169,8 @@ Extend LuauState
             Local types: String[] = [TypeName<A1>(), TypeName<A2>(), TypeName<A3>(), TypeName<A4>(),
                                      TypeName<A5>()]
             type.Declare(LuauDeclaredKind.METHOD, name, types, TypeName<R>())
-            type.Methods[name] = Function(slots: LuauSlots): Int32
+            type.Methods[name] = Function(slots: LuauSlots, object: T): Int32
                 Try
-                    Local object = Try slots.Argument<T>(0, name)
                     Local a1 = Try slots.Argument<A1>(1, name)
                     Local a2 = Try slots.Argument<A2>(2, name)
                     Local a3 = Try slots.Argument<A3>(3, name)
@@ -4221,9 +4195,8 @@ Extend LuauState
             Local types: String[] = [TypeName<A1>(), TypeName<A2>(), TypeName<A3>(), TypeName<A4>(),
                                      TypeName<A5>()]
             type.Declare(LuauDeclaredKind.METHOD, name, types, Null)
-            type.Methods[name] = Function(slots: LuauSlots): Int32
+            type.Methods[name] = Function(slots: LuauSlots, object: T): Int32
                 Try
-                    Local object = Try slots.Argument<T>(0, name)
                     Local a1 = Try slots.Argument<A1>(1, name)
                     Local a2 = Try slots.Argument<A2>(2, name)
                     Local a3 = Try slots.Argument<A3>(3, name)
@@ -4250,9 +4223,8 @@ Extend LuauState
             Local types: String[] = [TypeName<A1>(), TypeName<A2>(), TypeName<A3>(), TypeName<A4>(),
                                      TypeName<A5>()]
             type.Declare(LuauDeclaredKind.METHOD, name, types, Null)
-            type.Methods[name] = Function(slots: LuauSlots): Int32
+            type.Methods[name] = Function(slots: LuauSlots, object: T): Int32
                 Try
-                    Local object = Try slots.Argument<T>(0, name)
                     Local a1 = Try slots.Argument<A1>(1, name)
                     Local a2 = Try slots.Argument<A2>(2, name)
                     Local a3 = Try slots.Argument<A3>(3, name)
@@ -4280,9 +4252,8 @@ Extend LuauState
             Local types: String[] = [TypeName<A1>(), TypeName<A2>(), TypeName<A3>(), TypeName<A4>(),
                                      TypeName<A5>(), TypeName<A6>()]
             type.Declare(LuauDeclaredKind.METHOD, name, types, TypeName<R>())
-            type.Methods[name] = Function(slots: LuauSlots): Int32
+            type.Methods[name] = Function(slots: LuauSlots, object: T): Int32
                 Try
-                    Local object = Try slots.Argument<T>(0, name)
                     Local a1 = Try slots.Argument<A1>(1, name)
                     Local a2 = Try slots.Argument<A2>(2, name)
                     Local a3 = Try slots.Argument<A3>(3, name)
@@ -4311,9 +4282,8 @@ Extend LuauState
             Local types: String[] = [TypeName<A1>(), TypeName<A2>(), TypeName<A3>(), TypeName<A4>(),
                                      TypeName<A5>(), TypeName<A6>()]
             type.Declare(LuauDeclaredKind.METHOD, name, types, TypeName<R>())
-            type.Methods[name] = Function(slots: LuauSlots): Int32
+            type.Methods[name] = Function(slots: LuauSlots, object: T): Int32
                 Try
-                    Local object = Try slots.Argument<T>(0, name)
                     Local a1 = Try slots.Argument<A1>(1, name)
                     Local a2 = Try slots.Argument<A2>(2, name)
                     Local a3 = Try slots.Argument<A3>(3, name)
@@ -4340,9 +4310,8 @@ Extend LuauState
             Local types: String[] = [TypeName<A1>(), TypeName<A2>(), TypeName<A3>(), TypeName<A4>(),
                                      TypeName<A5>(), TypeName<A6>()]
             type.Declare(LuauDeclaredKind.METHOD, name, types, Null)
-            type.Methods[name] = Function(slots: LuauSlots): Int32
+            type.Methods[name] = Function(slots: LuauSlots, object: T): Int32
                 Try
-                    Local object = Try slots.Argument<T>(0, name)
                     Local a1 = Try slots.Argument<A1>(1, name)
                     Local a2 = Try slots.Argument<A2>(2, name)
                     Local a3 = Try slots.Argument<A3>(3, name)
@@ -4371,9 +4340,8 @@ Extend LuauState
             Local types: String[] = [TypeName<A1>(), TypeName<A2>(), TypeName<A3>(), TypeName<A4>(),
                                      TypeName<A5>(), TypeName<A6>()]
             type.Declare(LuauDeclaredKind.METHOD, name, types, Null)
-            type.Methods[name] = Function(slots: LuauSlots): Int32
+            type.Methods[name] = Function(slots: LuauSlots, object: T): Int32
                 Try
-                    Local object = Try slots.Argument<T>(0, name)
                     Local a1 = Try slots.Argument<A1>(1, name)
                     Local a2 = Try slots.Argument<A2>(2, name)
                     Local a3 = Try slots.Argument<A3>(3, name)
@@ -4403,9 +4371,8 @@ Extend LuauState
             Local types: String[] = [TypeName<A1>(), TypeName<A2>(), TypeName<A3>(), TypeName<A4>(),
                                      TypeName<A5>(), TypeName<A6>(), TypeName<A7>()]
             type.Declare(LuauDeclaredKind.METHOD, name, types, TypeName<R>())
-            type.Methods[name] = Function(slots: LuauSlots): Int32
+            type.Methods[name] = Function(slots: LuauSlots, object: T): Int32
                 Try
-                    Local object = Try slots.Argument<T>(0, name)
                     Local a1 = Try slots.Argument<A1>(1, name)
                     Local a2 = Try slots.Argument<A2>(2, name)
                     Local a3 = Try slots.Argument<A3>(3, name)
@@ -4436,9 +4403,8 @@ Extend LuauState
             Local types: String[] = [TypeName<A1>(), TypeName<A2>(), TypeName<A3>(), TypeName<A4>(),
                                      TypeName<A5>(), TypeName<A6>(), TypeName<A7>()]
             type.Declare(LuauDeclaredKind.METHOD, name, types, TypeName<R>())
-            type.Methods[name] = Function(slots: LuauSlots): Int32
+            type.Methods[name] = Function(slots: LuauSlots, object: T): Int32
                 Try
-                    Local object = Try slots.Argument<T>(0, name)
                     Local a1 = Try slots.Argument<A1>(1, name)
                     Local a2 = Try slots.Argument<A2>(2, name)
                     Local a3 = Try slots.Argument<A3>(3, name)
@@ -4467,9 +4433,8 @@ Extend LuauState
             Local types: String[] = [TypeName<A1>(), TypeName<A2>(), TypeName<A3>(), TypeName<A4>(),
                                      TypeName<A5>(), TypeName<A6>(), TypeName<A7>()]
             type.Declare(LuauDeclaredKind.METHOD, name, types, Null)
-            type.Methods[name] = Function(slots: LuauSlots): Int32
+            type.Methods[name] = Function(slots: LuauSlots, object: T): Int32
                 Try
-                    Local object = Try slots.Argument<T>(0, name)
                     Local a1 = Try slots.Argument<A1>(1, name)
                     Local a2 = Try slots.Argument<A2>(2, name)
                     Local a3 = Try slots.Argument<A3>(3, name)
@@ -4500,9 +4465,8 @@ Extend LuauState
             Local types: String[] = [TypeName<A1>(), TypeName<A2>(), TypeName<A3>(), TypeName<A4>(),
                                      TypeName<A5>(), TypeName<A6>(), TypeName<A7>()]
             type.Declare(LuauDeclaredKind.METHOD, name, types, Null)
-            type.Methods[name] = Function(slots: LuauSlots): Int32
+            type.Methods[name] = Function(slots: LuauSlots, object: T): Int32
                 Try
-                    Local object = Try slots.Argument<T>(0, name)
                     Local a1 = Try slots.Argument<A1>(1, name)
                     Local a2 = Try slots.Argument<A2>(2, name)
                     Local a3 = Try slots.Argument<A3>(3, name)
@@ -4525,9 +4489,8 @@ Extend LuauState
             type.Claim(1, name, m.Name)
             Local types: String[] = []
             type.Declare(LuauDeclaredKind.GETTER, name, types, TypeName<R>())
-            type.Getters[name] = Function(slots: LuauSlots): Int32
+            type.Getters[name] = Function(slots: LuauSlots, object: T): Int32
                 Try
-                    Local object = Try slots.Argument<T>(0, name)
                     Return Try slots.Result(m.Call(object))
                 Catch error
                     Return slots.Raise(error)
@@ -4542,9 +4505,8 @@ Extend LuauState
             type.Claim(2, name, m.Name)
             Local types: String[] = [TypeName<V>()]
             type.Declare(LuauDeclaredKind.SETTER, name, types, Null)
-            type.Setters[name] = Function(slots: LuauSlots): Int32
+            type.Setters[name] = Function(slots: LuauSlots, object: T): Int32
                 Try
-                    Local object = Try slots.Argument<T>(0, name)
                     Local value = Try slots.Argument<V>(1, name)
                     m.Call(object, value)
                     Return slots.NoResult()
@@ -4562,9 +4524,8 @@ Extend LuauState
             type.Claim(1, name, m.Name)
             Local types: String[] = []
             type.Declare(LuauDeclaredKind.GETTER, name, types, TypeName<R>())
-            type.Getters[name] = Function(slots: LuauSlots): Int32
+            type.Getters[name] = Function(slots: LuauSlots, object: T): Int32
                 Try
-                    Local object = Try slots.Argument<T>(0, name)
                     Return Try slots.Result(Try m.Call(object))
                 Catch error
                     Return slots.Raise(error)
@@ -4580,9 +4541,8 @@ Extend LuauState
             type.Claim(2, name, m.Name)
             Local types: String[] = [TypeName<V>()]
             type.Declare(LuauDeclaredKind.SETTER, name, types, Null)
-            type.Setters[name] = Function(slots: LuauSlots): Int32
+            type.Setters[name] = Function(slots: LuauSlots, object: T): Int32
                 Try
-                    Local object = Try slots.Argument<T>(0, name)
                     Local value = Try slots.Argument<V>(1, name)
                     Try m.Call(object, value)
                     Return slots.NoResult()
