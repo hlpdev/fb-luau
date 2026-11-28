@@ -942,3 +942,11 @@ Written while the PC was kept free for the user: none of it built or run until t
   method of one argument 62 to 52; the program's call of a script's function of two 118 to 99
   with a budget, 105 to 82 without. The API had no users to keep, as the lane said, so the
   callbacks' signatures changed.
+- After the lane's timing of 879cf60 (their call of a script's function 133 to 146 ns against
+  this bench's 99): their call passes a piece's table and an object of the program's. tests/bench
+  has that shape now, 129 ns: the table costs 9 over a number, the object 26, a Map lookup by its
+  identity, 11 ns in FutureBlitz, and the library's lookup of its userdata in the weak table of
+  objects. A held reference is now a flag by its number, not a hash set's, and a registered
+  type's registration is found by its id in an array, not a Map: 124 ns. What's left is finding
+  the userdata Luau has for the object, which a game skips by passing the object once, as a
+  field of the piece's table, and the piece's table alone each call.

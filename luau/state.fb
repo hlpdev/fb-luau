@@ -213,6 +213,7 @@ Public Class LuauState
     /// Its registered types, by their names, each a LuauTypeBuilder, and what lets go of an
     /// object of each type, by its number.
     Package Field Types: Map<Int64, Object>
+    Package Field TypesById: Object?[]
     Package Field TypesByNumber: Map<Int32, Func(Int64)>
     /// What empties each registration, as the State closes.
     Package Field Emptiers: Func()[]
@@ -258,6 +259,7 @@ Public Class LuauState
         Raised = {}
         RaisedOrder = []
         Types = {}
+        TypesById = []
         TypesByNumber = {}
         Emptiers = []
         Objects = {}
@@ -307,6 +309,7 @@ Public Class LuauState
         Raised = {}
         RaisedOrder = []
         Types = {}
+        TypesById = []
         TypesByNumber = {}
         Emptiers = []
         Objects = {}
@@ -376,6 +379,7 @@ Public Class LuauState
         End For
         Emptiers.Clear()
         Types.Clear()
+        TypesById.Clear()
         TypesByNumber.Clear()
         Objects.Clear()
         ObjectTypes.Clear()
@@ -1024,9 +1028,15 @@ Public Class LuauState
 
     /// T's registration, if it has one.
     Package Method KeptType<T: LuauObject>(): LuauTypeBuilder<T>?
-        Local kept = Types.Get(LuauTypeId<T>.Of())
+        Local kept = TypeById(LuauTypeId<T>.Of())
         If kept == Null Then Return Null
         Return kept As LuauTypeBuilder<T>
+    End Method
+
+    /// The registration of the type of id `id`, by the array's place, with no hash, or Null.
+    Method TypeById(id: Int64): Object?
+        If id < 0 || id >= TypesById.Count Then Return Null
+        Return TypesById[id As Int]
     End Method
 
     /// A new registration of T, which Finished finishes.
@@ -1072,6 +1082,11 @@ Public Class LuauState
                            type.Functions.Get(entry.0))
         End For
         Types[LuauTypeId<T>.Of()] = type
+        Local place = LuauTypeId<T>.Of() As Int
+        While TypesById.Count <= place
+            TypesById.Add(Null)
+        End While
+        TypesById[place] = type
         TypesByNumber[type.Number] = Function(id: Int64) => type.Released(id)
         Emptiers.Add(Function() => type.Emptied())
         For entry In type.Pending
@@ -1082,7 +1097,7 @@ Public Class LuauState
     /// T's registration, panicking at the caller when it has none.
     @PanicsAtCaller
     Package Method TypeOf<T: LuauObject>(): LuauTypeBuilder<T>
-        Local kept = Types.Get(LuauTypeId<T>.Of())
+        Local kept = TypeById(LuauTypeId<T>.Of())
         If kept == Null Then Panic("{TypeName<T>()} isn't registered; Register<{TypeName<T>()}>() first")
         Return kept As LuauTypeBuilder<T>
     End Method

@@ -14,6 +14,7 @@
 #include <thread>
 #include <unordered_map>
 #include <unordered_set>
+#include <utility>
 #include <vector>
 
 namespace fbl {
@@ -69,6 +70,35 @@ struct type_members_t {
     std::unordered_map<const char*, member_t> getters;
     std::unordered_map<const char*, member_t> setters;
     std::unordered_map<const char*, member_t> methods;
+};
+
+// The registry's references the program holds, a flag by each one's number, which Luau gives from
+// 0 up, so a stale one is refused in one look, not a hash's.
+class held_refs_t {
+public:
+    [[nodiscard]] bool contains(int ref) const noexcept {
+        return ref >= 0 && std::cmp_less(ref, m_held.size()) && m_held[static_cast<size_t>(ref)];
+    }
+    // Throws std::bad_alloc, or std::length_error, keeping nothing.
+    void insert(int ref) {
+        if (ref < 0) {
+            return;
+        }
+        if (m_held.size() <= static_cast<size_t>(ref)) {
+            m_held.resize(static_cast<size_t>(ref) + 1, false);
+        }
+        m_held[static_cast<size_t>(ref)] = true;
+    }
+    size_t erase(int ref) noexcept {
+        if (!contains(ref)) {
+            return 0;
+        }
+        m_held[static_cast<size_t>(ref)] = false;
+        return 1;
+    }
+
+private:
+    std::vector<bool> m_held;
 };
 
 // A State: a Luau VM of its own, with its allocator's count and limit, the options its code
@@ -130,7 +160,7 @@ struct state_t {
     std::vector<lua_State*> runner_threads;
     int depth = 0;
     // The registry's references the program holds, by their numbers, so a stale one is refused.
-    std::unordered_set<int> refs;
+    held_refs_t refs;
     // The program's functions Luau has, and the numbers of those it's collected, which the
     // program takes; there's always room for each live one's number, so a destructor never needs
     // memory.
