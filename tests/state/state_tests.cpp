@@ -280,6 +280,9 @@ struct nested_t {
     std::string error;
 };
 
+// Whether nest runs its script inside a driver's turn, as a program's tick resumes its threads.
+bool nest_in_turn = false;
+
 void nest(nested_t* result) {
     const fbl_state_options_t options = default_options();
     int32_t made = FBL_OTHER;
@@ -294,8 +297,12 @@ void nest(nested_t* result) {
     const int32_t frame = fbl_frame_open(state);
     result->status = fbl_load_source(state, frame, bytes_of(source),
                                      static_cast<int64_t>(source.size()), "=nest");
+    const bool turned = nest_in_turn && fbl_state_turn(state, 1) == FBL_OK;
     if (result->status == FBL_OK) {
         result->status = fbl_call_function(state, frame, 0, 0);
+    }
+    if (turned) {
+        fbl_state_turn(state, 0);
     }
     int64_t length = 0;
     const uint8_t* message = fbl_state_error_message(state, &length);
@@ -353,6 +360,19 @@ TEST_CASE("a script nesting C calls on a small stack meets the guard's error, no
     // of a Release build's levels without it.
     nested_t result;
     REQUIRE(nested_on(size_t{ 256 } * 1024, result));
+    INFO(result.error);
+    CHECK(result.status == FBL_RUNTIME);
+    CHECK(result.error.contains("deeper than the program's native stack holds"));
+}
+
+TEST_CASE("a script nesting C calls in a driver's turn meets the guard's error, not a crash") {
+    // As above, but the call is inside a turn, so it isn't the outermost: the turn's floor guards
+    // it.
+    nest_in_turn = true;
+    nested_t result;
+    const bool ran = nested_on(size_t{ 256 } * 1024, result);
+    nest_in_turn = false;
+    REQUIRE(ran);
     INFO(result.error);
     CHECK(result.status == FBL_RUNTIME);
     CHECK(result.error.contains("deeper than the program's native stack holds"));

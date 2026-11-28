@@ -14,7 +14,8 @@ target_link_libraries(fbl_objects PUBLIC ${fbl_luau_libraries})
 # libpthread: whatever links the shim, the library, its tests, or the fuzzers, links it too.
 if(CMAKE_SYSTEM_NAME MATCHES "Linux|Darwin")
   find_package(Threads REQUIRED)
-  target_link_libraries(fbl_objects PUBLIC Threads::Threads)
+  # The time budget's watchdog pins the library with dlopen, which glibc before 2.34 has in libdl.
+  target_link_libraries(fbl_objects PUBLIC Threads::Threads ${CMAKE_DL_LIBS})
 endif()
 set_target_properties(fbl_objects PROPERTIES POSITION_INDEPENDENT_CODE ON)
 if(NOT WIN32)
@@ -26,7 +27,7 @@ fbl_add_shared(luau_native fbl_ "${PROJECT_SOURCE_DIR}/luau/native/${FBL_TARGET}
                $<TARGET_OBJECTS:fbl_objects>)
 target_link_libraries(luau_native PRIVATE ${fbl_luau_libraries})
 if(CMAKE_SYSTEM_NAME MATCHES "Linux|Darwin")
-  target_link_libraries(luau_native PRIVATE Threads::Threads)
+  target_link_libraries(luau_native PRIVATE Threads::Threads ${CMAKE_DL_LIBS})
 endif()
 
 add_library(fbl_internal STATIC $<TARGET_OBJECTS:fbl_objects>)

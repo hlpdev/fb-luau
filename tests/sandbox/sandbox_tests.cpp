@@ -8,8 +8,46 @@
 #include <stdexcept>
 #include <string>
 #include <string_view>
+#include <thread>
 
 namespace {
+
+// Waits, up to 5 seconds, until `done` says it's so: whether it was.
+template <typename Done>
+bool waited_for(Done done) {
+    const auto until = std::chrono::steady_clock::now() + std::chrono::seconds(5);
+    while (!done()) {
+        if (std::chrono::steady_clock::now() > until) {
+            return false;
+        }
+        std::this_thread::sleep_for(std::chrono::milliseconds(1));
+    }
+    return true;
+}
+
+// What the probe function saw of its State's watch, as a call ran it: whether the watchdog's mark
+// was the running call's deadline.
+bool probe_marked = false;
+int probes = 0;
+
+int32_t probe_callback(uint64_t state, int32_t frame, int64_t /*function*/) {
+    const fbl::state_t* found = fbl::find_state(state);
+    if (found != nullptr && found->watch != nullptr) {
+        probe_marked = found->watch->expired.load() == found->armed;
+        probes++;
+    }
+    fbl_frame_truncate(state, frame, 0);
+    return FBL_OK;
+}
+
+// Gives the State the global `probe`, which probe_callback runs.
+void give_probe(const test_state_t& lua) {
+    REQUIRE(fbl_callback_set(probe_callback));
+    const int32_t frame = fbl_frame_open(lua.handle);
+    REQUIRE(fbl_callback_function(lua.handle, frame, 1, "probe") == FBL_OK);
+    REQUIRE(fbl_frame_set_global(lua.handle, frame, bytes_of("probe"), 5, 0) == FBL_OK);
+    REQUIRE(fbl_frame_close(lua.handle, frame));
+}
 
 // Runs `source` in a new environment of the State's: the status.
 int32_t run_in_environment(const test_state_t& lua, std::string_view source) {
@@ -337,6 +375,10 @@ TEST_CASE("a call times out while the watchdog waits for another State's later d
     later.time_budget = 60000000;
     const test_state_t waiting(later);
     REQUIRE(fbl_state_turn(waiting.handle, 1) == FBL_OK);
+    const fbl::state_t* held = fbl::find_state(waiting.handle);
+    REQUIRE(held != nullptr);
+    // Once it's what the watchdog waits for, the next is sooner.
+    REQUIRE(waited_for([held] { return fbl::watchdog_stats().waiting_for == held->armed; }));
     fbl_state_options_t sooner = default_options();
     sooner.time_budget = 20000;
     const test_state_t lua(sooner);
@@ -352,18 +394,47 @@ TEST_CASE("a timeout's mark isn't the next call's, nor a later State's") {
     options.time_budget = 20000;
     for (int made = 0; made < 3; made++) {
         const test_state_t lua(options);
+        give_probe(lua);
+        const fbl::state_t* state = fbl::find_state(lua.handle);
+        REQUIRE(state != nullptr);
+        // A new State's watch has no mark.
+        probes = 0;
+        CHECK(lua.run("probe()") == FBL_OK);
+        CHECK((probes == 1 && !probe_marked));
         for (int again = 0; again < 3; again++) {
             CHECK(lua.run("while true do end") == FBL_TIMEOUT);
-            CHECK(lua.run("local n = 0 for i = 1, 100000 do n += i end") == FBL_OK);
+            // The mark stays, the last call's deadline, and the next call isn't marked by it.
+            CHECK(state->watch->expired.load() != INT64_MIN);
+            probes = 0;
+            CHECK(lua.run("probe() local n = 0 for i = 1, 100000 do n += i end") == FBL_OK);
+            CHECK((probes == 1 && !probe_marked));
         }
     }
 }
 
-TEST_CASE("a driver's turn with a budget past what the clock holds is no overflow") {
+TEST_CASE("the watchdog lets go of the watches of States closed without a call") {
     fbl_state_options_t options = default_options();
-    options.time_budget = INT64_MAX;
-    const test_state_t lua(options);
-    REQUIRE(fbl_state_turn(lua.handle, 1) == FBL_OK);
-    CHECK(fbl_state_turn(lua.handle, 2) == 0);
-    REQUIRE(fbl_state_turn(lua.handle, 0) == FBL_OK);
+    options.time_budget = 20000;
+    for (int made = 0; made < 200; made++) {
+        const test_state_t lua(options);
+    }
+    const test_state_t last(options);
+    CHECK(fbl::watchdog_stats().watches <= 3);
+}
+
+TEST_CASE("a driver's turn with a budget past what the clock holds is no overflow") {
+    // Past what the clock holds, and a hundred years, which it does: neither is spent, and the
+    // watchdog waits for neither by spinning.
+    for (const int64_t budget : { INT64_MAX, int64_t{ 100 } * 365 * 24 * 3600 * 1000000 }) {
+        fbl_state_options_t options = default_options();
+        options.time_budget = budget;
+        const test_state_t lua(options);
+        REQUIRE(fbl_state_turn(lua.handle, 1) == FBL_OK);
+        CHECK(fbl_state_turn(lua.handle, 2) == 0);
+        const int64_t before = fbl::watchdog_stats().wakes;
+        std::this_thread::sleep_for(std::chrono::milliseconds(100));
+        CHECK(fbl::watchdog_stats().wakes - before <= 2);
+        CHECK(fbl_state_turn(lua.handle, 2) == 0);
+        REQUIRE(fbl_state_turn(lua.handle, 0) == FBL_OK);
+    }
 }
