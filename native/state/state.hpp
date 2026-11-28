@@ -238,6 +238,13 @@ constexpr int function_tag = 1;
 // Sets a new State up for the program's functions: their destructor.
 void prepare_callbacks(lua_State* thread) noexcept;
 
+// Whether the State of `handle` is open and no thread's, as its thread ended and left it, for the
+// tests.
+bool is_ownerless(uint64_t handle) noexcept;
+
+// Whether the function at `index` is one of the program's, and its number, into `number`.
+bool function_number(lua_State* thread, int index, int64_t& number) noexcept;
+
 // Calls the program's callback for its function `function`, or, with an object's number, the
 // member callback, with `thread`'s values as the call's frame, from a C function Luau called: what
 // that C function gives, the frame's values, or the yield of them, or it raises the error the

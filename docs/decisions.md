@@ -788,3 +788,23 @@ Written while the PC was kept free for the user: none of it built or run until t
   years, finds the watchdog woken twice at most in 100 ms. Its waits are at most an hour now, so
   a deadline years away is one the system takes; Windows took the hundred years' without, so
   that test passes without the clamp too.
+
+## 0.2.0, the review of the rework's crossings: the members' and the slots' findings (2026-11-27)
+
+- 9 and 11: a type's own __index, __newindex, and __namecall, for a name that's no member, were
+  called through lua_call from the shim's C function, so the program's error was raised where
+  that C function was, losing "chunk:line: ", and a __namecall's yield met a C call's boundary.
+  The shim calls the program's function from its own frame now, as Luau called it before, by its
+  number, which its closure's box holds; a Luau function in its place is still lua_call's. The
+  header says a program's can yield and a Luau function's can't. Tests: the four errors' whole
+  messages, "mod:2: Player has no member named 'secret'" and the others, and a type's own
+  __namecall that yields from a coroutine; each fails as it was.
+- 13: a member's name is kept alive by the State's table of names, as the shim finds a member by
+  its interned string's pointer. A test gives one by a name no script has, collects twice, and
+  reads it from a chunk loaded after; it fails without the table's keeping it.
+- 2: a State a thread left open, as the thread ended, passed for a later thread's that the system
+  gave the same id, its stack's end too. A thread's first State makes a thread-local whose
+  destructor, as the thread ends, makes its open States no one's, in the slots and the fast ones,
+  so no thread uses them; forgetting a fast slot clears its owner too. The test makes a State on
+  a thread that ends, and finds it no one's, which fails without it; it also makes threads until
+  one has the ended one's id, which Windows didn't give in 2,000 here, so that half warns.

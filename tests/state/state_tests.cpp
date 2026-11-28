@@ -377,3 +377,46 @@ TEST_CASE("a script nesting C calls in a driver's turn meets the guard's error, 
     CHECK(result.status == FBL_RUNTIME);
     CHECK(result.error.contains("deeper than the program's native stack holds"));
 }
+
+namespace {
+
+// The calling thread, as the system numbers it, which it gives a later thread once this one ends.
+uint64_t system_thread() {
+#ifdef _WIN32
+    return GetCurrentThreadId();
+#else
+    // NOLINTNEXTLINE(cppcoreguidelines-pro-type-reinterpret-cast): pthread_t, as a number.
+    return reinterpret_cast<uint64_t>(pthread_self());
+#endif
+}
+
+} // namespace
+
+TEST_CASE("a State its thread left open isn't a later thread's of the same id") {
+    uint64_t handle = 0;
+    uint64_t made_on = 0;
+    std::thread([&] {
+        const fbl_state_options_t options = default_options();
+        int32_t status = FBL_OTHER;
+        handle = fbl_state_new(&options, &status);
+        made_on = system_thread();
+    }).join();
+    REQUIRE(handle != 0);
+    CHECK(fbl::is_ownerless(handle));
+    // Threads, until the system gives one the ended thread's id, as it may.
+    bool reused = false;
+    bool found = false;
+    for (int tried = 0; tried < 2000 && !reused; tried++) {
+        std::thread([&] {
+            if (system_thread() == made_on) {
+                reused = true;
+                found = fbl::find_state(handle) != nullptr;
+            }
+        }).join();
+    }
+    if (!reused) {
+        WARN("no thread was given the ended thread's id");
+        return;
+    }
+    CHECK_FALSE(found);
+}

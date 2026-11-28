@@ -19,7 +19,9 @@ extern "C" {
 // by fbl_udata_member, by the interned string of its name, and call it; for any other name, they
 // call the functions in those slots of the frame, as __index, __newindex, and __namecall are
 // called, but for __namecall's, which is given the method's name first, then the object, then the
-// arguments. A status: one already registered is refused.
+// arguments. A function of the program's is called as Luau calls it, so its error is raised where
+// the script reached the member, and __namecall's can yield, as a method's can; a Luau function's
+// can't. A status: one already registered is refused.
 FBL_API int32_t fbl_udata_type(uint64_t state, int32_t frame, int32_t type, const char* name,
                                int32_t index_slot, int32_t newindex_slot, int32_t namecall_slot);
 
