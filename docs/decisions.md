@@ -763,3 +763,28 @@ Written while the PC was kept free for the user: none of it built or run until t
   of the program's 56 and 38. The program's own calls went with it: a script's function of two
   called 333 and 240, a table's field 444 and 360, a buffer's number 249 and 175, which L3, L4,
   and L5 take further.
+## 0.2.0, the review of the rework's crossings: the time budget's findings (2026-11-27)
+
+- 1, from before 0.2.0: a driver's turn counts as a call, so the resumes in it are none of them
+  outermost, and none set the native stack's floor, which the interrupt guards against: nested C
+  calls in a turn on a small stack crashed. A turn sets the floor as it begins, and clears it as
+  it ends. Its test, a turn's script nesting string.gsub's callbacks on a 256 KB thread, crashes
+  without it.
+- 3: the watchdog's thread runs at Windows' time-critical priority, and elsewhere at SCHED_FIFO's
+  most when the system lets it, which Linux gives only a process that may have it. With every
+  core of 32 busy, a 20 ms budget ran 41 ms at worst and 23 on average, 45 and 27 without: what's
+  left is the runaway script's own thread waiting for a core, as the timeout comes at its next
+  safe point. No test: what it measures is the machine's load, which CI's runners share.
+- 4: the watchdog's thread runs in the library until the process ends, so the library pins itself
+  as it starts it (GetModuleHandleExW's PIN, or dlopen's RTLD_NODELETE), and the header says so.
+  A test loads the library, makes a State with a budget, lets go of the library, and finds it
+  still loaded; it passes without the pin too here, as the C++ runtime holds a library while a
+  thread's thread-locals it made wait for their destructors, which the pin doesn't depend on.
+- 5: the watches of States closed without a call heaped up while the watchdog had nothing to wake
+  for; they're swept as a watch is added. Its test, 200 States made and closed, fails without it.
+- 6, 7, 8, the tests: the stale mark's is seen, through a program function the second call runs,
+  which finds its State's watch's mark isn't the call's; the wake's waits until the watchdog
+  waits for the minute-long deadline; and a turn of a budget past the clock's, and of a hundred
+  years, finds the watchdog woken twice at most in 100 ms. Its waits are at most an hour now, so
+  a deadline years away is one the system takes; Windows took the hundred years' without, so
+  that test passes without the clamp too.

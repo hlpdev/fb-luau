@@ -558,16 +558,19 @@ void close_state(fbl::state_t* state) {
 
 namespace fbl {
 
+void set_stack_floor(state_t& state) noexcept {
+    // NOLINTNEXTLINE(cppcoreguidelines-pro-type-reinterpret-cast): the stack's place, as a number.
+    const auto base = reinterpret_cast<uintptr_t>(__builtin_frame_address(0));
+    uintptr_t floor = fbl::stack_floor(native_stack_reserve);
+    if (floor == 0 || floor >= base) {
+        floor = base > most_native_stack ? base - most_native_stack : 1;
+    }
+    state.stack_floor = floor;
+}
+
 entered_t::entered_t(state_t& state) noexcept : m_state(state), m_outermost(state.depth == 0) {
     if (m_outermost) {
-        // NOLINTNEXTLINE(cppcoreguidelines-pro-type-reinterpret-cast): the stack's place, as a
-        // number.
-        const auto base = reinterpret_cast<uintptr_t>(__builtin_frame_address(0));
-        uintptr_t floor = fbl::stack_floor(native_stack_reserve);
-        if (floor == 0 || floor >= base) {
-            floor = base > most_native_stack ? base - most_native_stack : 1;
-        }
-        m_state.stack_floor = floor;
+        set_stack_floor(m_state);
         m_state.timed_out = false;
         arm_deadline(m_state);
     }
@@ -1042,6 +1045,8 @@ int32_t fbl_state_turn(uint64_t state, int32_t what) try {
         }
         found->turn_open = true;
         found->timed_out = false;
+        // Its resumes are within the turn, none outermost, so the stack's guard is the turn's.
+        fbl::set_stack_floor(*found);
         fbl::arm_deadline(*found);
         found->depth++;
         return FBL_OK;
@@ -1052,6 +1057,7 @@ int32_t fbl_state_turn(uint64_t state, int32_t what) try {
         found->turn_open = false;
         found->depth--;
         fbl::disarm_deadline(*found);
+        found->stack_floor = 0;
         return FBL_OK;
     case 3:
         return found->depth != 0 ? 1 : 0;
