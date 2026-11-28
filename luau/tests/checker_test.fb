@@ -326,3 +326,42 @@ Function DefinitionFilesAddedAsOneNameEachOthersTypes() Throws LuauError
          ("bad", "\ndeclare function (\n")]))?.Message ?? ""
     Expect(error.StartsWith("bad:2: "), error)
 End Function
+
+@Test
+Function ALibraryOverAProgramsTableKeepsItsOtherKeysAndASetReplacesIt() Throws LuauError
+    Local lua = LuauState()
+    Local doors = Try lua.NewTable()
+    Try doors.Set("count", 2)
+    Try lua.Set("Doors", doors)
+    Try lua.SetFunction("Doors.Near", Function(far: Float64): Bool => far < 10.0)
+    Try lua.SetFunction("Lights.On", Function(): Int => 1)
+    Try lua.Set("Lights", 3)
+    Local text = lua.Definitions()
+    Expect(text.Contains(
+        "declare Doors: {{\n    Near: (a1: number) -> boolean,\n    [any]: any,\n}}\n"),
+           text)
+    Expect(!text.Contains("declare Doors: {{ [any]: any }}"), text)
+    Expect(text.Contains("declare Lights: number\n") && !text.Contains("On: "), text)
+    Local checker = Over({
+        "mod.luau": "--!strict\nlocal n: number = Doors.count + Lights\nprint(n, Doors.Near(1))\n"})
+    Try checker.AddDefinitions(text, "game")
+    Local found = Try checker.Check("mod")
+    Expect(found.Count == 0, found.Count > 0 ? found[0].ToString() : "")
+End Function
+
+@Test
+Function ADefinitionSetsErrorIsTheFileThatFails() Throws LuauError
+    // An unclosed type is its own file's, not the one after's, at its own line.
+    Local error = ExpectThrows<LuauError>(Over({}).AddDefinitions(
+        [("types", "declare extern type Door with\n    open: boolean\n"),
+         ("doors", "declare function door(): Door\n")]))?.Message ?? ""
+    Expect(error.StartsWith("types:"), error)
+    // Two sets added one after another are each their own, and the second names the first's.
+    Local checker =
+        Over({"mod.luau": "--!strict\nlocal open: boolean = door().open\nprint(open)\n"})
+    Try checker.AddDefinitions([("types",
+                                 "declare extern type Door with\n    open: boolean\nend\n")])
+    Try checker.AddDefinitions([("doors", "declare function door(): Door\n")])
+    Local found = Try checker.Check("mod")
+    Expect(found.Count == 0, found.Count > 0 ? found[0].ToString() : "")
+End Function

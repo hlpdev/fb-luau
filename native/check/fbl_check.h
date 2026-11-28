@@ -54,6 +54,12 @@ FBL_API int32_t fbl_check_definitions(uint64_t checker, const uint8_t* text, int
 FBL_API int32_t fbl_check_definitions_at(uint64_t checker, const uint8_t* text, int64_t length,
                                          const char* name, int32_t* line);
 
+// Parses a definitions file of `length` bytes alone, as Luau's definitions' syntax has it, checking
+// no type: FBL_OK, or FBL_SYNTAX with its first error's line, from 1, in `line`, and its message
+// as this thread's last error. So a program that loaded files joined finds which one doesn't
+// parse, as an unclosed one is blamed on the one after it.
+FBL_API int32_t fbl_check_parse_definitions(const uint8_t* text, int64_t length, int32_t* line);
+
 // Whether the checker's mode and Luau's default lint stand whatever a module's files say, when
 // `enforced` isn't 0: a module's "--!strict", "--!nonstrict", "--!nocheck", and "--!nolint" lines
 // are passed over, and a .luaurc gives only its aliases, not its languageMode, lint, lintErrors,

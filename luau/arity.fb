@@ -23,12 +23,17 @@ Extend LuauState
     ///
     /// A LuauError of MEMORY, or of CONVERSION when the library's name is a
     /// global that isn't a table.
+    ///
+    /// # Panics
+    ///
+    /// For a name of two parts that aren't each a Luau name, of more
+    /// than two, or of one of Luau's own libraries, like `math`.
     @PanicsAtCaller
     Public Method SetFunction<R: LuauType>(name: String, f: Func(): R) Throws LuauError
         Try SetNamedFunction(name, Try Wrap(f, name))
         Local types: String[] = []
         DeclareFunction(name, types, TypeName<R>())
-        R.LuauDeclare(DeclaredRecords)
+        R.LuauDeclare(Self, False)
     End Method
 
     /// `f`, a function of no arguments that gives a result, as a Luau function, named `name` in
@@ -62,12 +67,17 @@ Extend LuauState
     ///
     /// A LuauError of MEMORY, or of CONVERSION when the library's name is a
     /// global that isn't a table.
+    ///
+    /// # Panics
+    ///
+    /// For a name of two parts that aren't each a Luau name, of more
+    /// than two, or of one of Luau's own libraries, like `math`.
     @PanicsAtCaller
     Public Method SetFunction<R: LuauType>(name: String, f: Func(): R Throws Error) Throws LuauError
         Try SetNamedFunction(name, Try Wrap(f, name))
         Local types: String[] = []
         DeclareFunction(name, types, TypeName<R>())
-        R.LuauDeclare(DeclaredRecords)
+        R.LuauDeclare(Self, False)
     End Method
 
     /// `f`, a function of no arguments that gives a result, and throws, as a Luau function, named `name` in
@@ -101,6 +111,11 @@ Extend LuauState
     ///
     /// A LuauError of MEMORY, or of CONVERSION when the library's name is a
     /// global that isn't a table.
+    ///
+    /// # Panics
+    ///
+    /// For a name of two parts that aren't each a Luau name, of more
+    /// than two, or of one of Luau's own libraries, like `math`.
     @PanicsAtCaller
     Public Method SetFunction(name: String, f: Func()) Throws LuauError
         Try SetNamedFunction(name, Try Wrap(f, name))
@@ -135,6 +150,11 @@ Extend LuauState
     ///
     /// A LuauError of MEMORY, or of CONVERSION when the library's name is a
     /// global that isn't a table.
+    ///
+    /// # Panics
+    ///
+    /// For a name of two parts that aren't each a Luau name, of more
+    /// than two, or of one of Luau's own libraries, like `math`.
     @PanicsAtCaller
     Public Method SetFunction(name: String, f: Func() Throws Error) Throws LuauError
         Try SetNamedFunction(name, Try Wrap(f, name))
@@ -174,6 +194,11 @@ Extend LuauState
     ///
     /// A LuauError of MEMORY, or of CONVERSION when the library's name is a
     /// global that isn't a table.
+    ///
+    /// # Panics
+    ///
+    /// For a name of two parts that aren't each a Luau name, of more
+    /// than two, or of one of Luau's own libraries, like `math`.
     @PanicsAtCaller
     Public Method SetFunction<A1, R>(name: String, f: Func(A1): R) Throws LuauError
         Where A1: LuauType
@@ -181,8 +206,8 @@ Extend LuauState
         Try SetNamedFunction(name, Try Wrap(f, name))
         Local types: String[] = [TypeName<A1>()]
         DeclareFunction(name, types, TypeName<R>())
-        A1.LuauDeclare(DeclaredRecords)
-        R.LuauDeclare(DeclaredRecords)
+        A1.LuauDeclare(Self, True)
+        R.LuauDeclare(Self, False)
     End Method
 
     /// `f`, a function of one argument that gives a result, as a Luau function, named `name` in
@@ -219,6 +244,11 @@ Extend LuauState
     ///
     /// A LuauError of MEMORY, or of CONVERSION when the library's name is a
     /// global that isn't a table.
+    ///
+    /// # Panics
+    ///
+    /// For a name of two parts that aren't each a Luau name, of more
+    /// than two, or of one of Luau's own libraries, like `math`.
     @PanicsAtCaller
     Public Method SetFunction<A1, R>(name: String, f: Func(A1): R Throws Error) Throws LuauError
         Where A1: LuauType
@@ -226,8 +256,8 @@ Extend LuauState
         Try SetNamedFunction(name, Try Wrap(f, name))
         Local types: String[] = [TypeName<A1>()]
         DeclareFunction(name, types, TypeName<R>())
-        A1.LuauDeclare(DeclaredRecords)
-        R.LuauDeclare(DeclaredRecords)
+        A1.LuauDeclare(Self, True)
+        R.LuauDeclare(Self, False)
     End Method
 
     /// `f`, a function of one argument that gives a result, and throws, as a Luau function, named `name` in
@@ -264,12 +294,17 @@ Extend LuauState
     ///
     /// A LuauError of MEMORY, or of CONVERSION when the library's name is a
     /// global that isn't a table.
+    ///
+    /// # Panics
+    ///
+    /// For a name of two parts that aren't each a Luau name, of more
+    /// than two, or of one of Luau's own libraries, like `math`.
     @PanicsAtCaller
     Public Method SetFunction<A1: LuauType>(name: String, f: Func(A1)) Throws LuauError
         Try SetNamedFunction(name, Try Wrap(f, name))
         Local types: String[] = [TypeName<A1>()]
         DeclareFunction(name, types, Null)
-        A1.LuauDeclare(DeclaredRecords)
+        A1.LuauDeclare(Self, True)
     End Method
 
     /// `f`, a function of one argument that gives nothing, as a Luau function, named `name` in
@@ -305,12 +340,17 @@ Extend LuauState
     ///
     /// A LuauError of MEMORY, or of CONVERSION when the library's name is a
     /// global that isn't a table.
+    ///
+    /// # Panics
+    ///
+    /// For a name of two parts that aren't each a Luau name, of more
+    /// than two, or of one of Luau's own libraries, like `math`.
     @PanicsAtCaller
     Public Method SetFunction<A1: LuauType>(name: String, f: Func(A1) Throws Error) Throws LuauError
         Try SetNamedFunction(name, Try Wrap(f, name))
         Local types: String[] = [TypeName<A1>()]
         DeclareFunction(name, types, Null)
-        A1.LuauDeclare(DeclaredRecords)
+        A1.LuauDeclare(Self, True)
     End Method
 
     /// `f`, a function of one argument that gives nothing, and throws, as a Luau function, named `name` in
@@ -346,6 +386,11 @@ Extend LuauState
     ///
     /// A LuauError of MEMORY, or of CONVERSION when the library's name is a
     /// global that isn't a table.
+    ///
+    /// # Panics
+    ///
+    /// For a name of two parts that aren't each a Luau name, of more
+    /// than two, or of one of Luau's own libraries, like `math`.
     @PanicsAtCaller
     Public Method SetFunction<A1, A2, R>(name: String, f: Func(A1, A2): R) Throws LuauError
         Where A1: LuauType
@@ -354,9 +399,9 @@ Extend LuauState
         Try SetNamedFunction(name, Try Wrap(f, name))
         Local types: String[] = [TypeName<A1>(), TypeName<A2>()]
         DeclareFunction(name, types, TypeName<R>())
-        A1.LuauDeclare(DeclaredRecords)
-        A2.LuauDeclare(DeclaredRecords)
-        R.LuauDeclare(DeclaredRecords)
+        A1.LuauDeclare(Self, True)
+        A2.LuauDeclare(Self, True)
+        R.LuauDeclare(Self, False)
     End Method
 
     /// `f`, a function of 2 arguments that gives a result, as a Luau function, named `name` in
@@ -395,6 +440,11 @@ Extend LuauState
     ///
     /// A LuauError of MEMORY, or of CONVERSION when the library's name is a
     /// global that isn't a table.
+    ///
+    /// # Panics
+    ///
+    /// For a name of two parts that aren't each a Luau name, of more
+    /// than two, or of one of Luau's own libraries, like `math`.
     @PanicsAtCaller
     Public Method SetFunction<A1, A2, R>(name: String,
                                          f: Func(A1, A2): R Throws Error) Throws LuauError
@@ -404,9 +454,9 @@ Extend LuauState
         Try SetNamedFunction(name, Try Wrap(f, name))
         Local types: String[] = [TypeName<A1>(), TypeName<A2>()]
         DeclareFunction(name, types, TypeName<R>())
-        A1.LuauDeclare(DeclaredRecords)
-        A2.LuauDeclare(DeclaredRecords)
-        R.LuauDeclare(DeclaredRecords)
+        A1.LuauDeclare(Self, True)
+        A2.LuauDeclare(Self, True)
+        R.LuauDeclare(Self, False)
     End Method
 
     /// `f`, a function of 2 arguments that gives a result, and throws, as a Luau function, named `name` in
@@ -445,6 +495,11 @@ Extend LuauState
     ///
     /// A LuauError of MEMORY, or of CONVERSION when the library's name is a
     /// global that isn't a table.
+    ///
+    /// # Panics
+    ///
+    /// For a name of two parts that aren't each a Luau name, of more
+    /// than two, or of one of Luau's own libraries, like `math`.
     @PanicsAtCaller
     Public Method SetFunction<A1, A2>(name: String, f: Func(A1, A2)) Throws LuauError
         Where A1: LuauType
@@ -452,8 +507,8 @@ Extend LuauState
         Try SetNamedFunction(name, Try Wrap(f, name))
         Local types: String[] = [TypeName<A1>(), TypeName<A2>()]
         DeclareFunction(name, types, Null)
-        A1.LuauDeclare(DeclaredRecords)
-        A2.LuauDeclare(DeclaredRecords)
+        A1.LuauDeclare(Self, True)
+        A2.LuauDeclare(Self, True)
     End Method
 
     /// `f`, a function of 2 arguments that gives nothing, as a Luau function, named `name` in
@@ -492,6 +547,11 @@ Extend LuauState
     ///
     /// A LuauError of MEMORY, or of CONVERSION when the library's name is a
     /// global that isn't a table.
+    ///
+    /// # Panics
+    ///
+    /// For a name of two parts that aren't each a Luau name, of more
+    /// than two, or of one of Luau's own libraries, like `math`.
     @PanicsAtCaller
     Public Method SetFunction<A1, A2>(name: String, f: Func(A1, A2) Throws Error) Throws LuauError
         Where A1: LuauType
@@ -499,8 +559,8 @@ Extend LuauState
         Try SetNamedFunction(name, Try Wrap(f, name))
         Local types: String[] = [TypeName<A1>(), TypeName<A2>()]
         DeclareFunction(name, types, Null)
-        A1.LuauDeclare(DeclaredRecords)
-        A2.LuauDeclare(DeclaredRecords)
+        A1.LuauDeclare(Self, True)
+        A2.LuauDeclare(Self, True)
     End Method
 
     /// `f`, a function of 2 arguments that gives nothing, and throws, as a Luau function, named `name` in
@@ -539,6 +599,11 @@ Extend LuauState
     ///
     /// A LuauError of MEMORY, or of CONVERSION when the library's name is a
     /// global that isn't a table.
+    ///
+    /// # Panics
+    ///
+    /// For a name of two parts that aren't each a Luau name, of more
+    /// than two, or of one of Luau's own libraries, like `math`.
     @PanicsAtCaller
     Public Method SetFunction<A1, A2, A3, R>(name: String, f: Func(A1, A2, A3): R) Throws LuauError
         Where A1: LuauType
@@ -548,10 +613,10 @@ Extend LuauState
         Try SetNamedFunction(name, Try Wrap(f, name))
         Local types: String[] = [TypeName<A1>(), TypeName<A2>(), TypeName<A3>()]
         DeclareFunction(name, types, TypeName<R>())
-        A1.LuauDeclare(DeclaredRecords)
-        A2.LuauDeclare(DeclaredRecords)
-        A3.LuauDeclare(DeclaredRecords)
-        R.LuauDeclare(DeclaredRecords)
+        A1.LuauDeclare(Self, True)
+        A2.LuauDeclare(Self, True)
+        A3.LuauDeclare(Self, True)
+        R.LuauDeclare(Self, False)
     End Method
 
     /// `f`, a function of 3 arguments that gives a result, as a Luau function, named `name` in
@@ -592,6 +657,11 @@ Extend LuauState
     ///
     /// A LuauError of MEMORY, or of CONVERSION when the library's name is a
     /// global that isn't a table.
+    ///
+    /// # Panics
+    ///
+    /// For a name of two parts that aren't each a Luau name, of more
+    /// than two, or of one of Luau's own libraries, like `math`.
     @PanicsAtCaller
     Public Method SetFunction<A1, A2, A3, R>(name: String,
                                              f: Func(A1, A2, A3): R Throws Error) Throws LuauError
@@ -602,10 +672,10 @@ Extend LuauState
         Try SetNamedFunction(name, Try Wrap(f, name))
         Local types: String[] = [TypeName<A1>(), TypeName<A2>(), TypeName<A3>()]
         DeclareFunction(name, types, TypeName<R>())
-        A1.LuauDeclare(DeclaredRecords)
-        A2.LuauDeclare(DeclaredRecords)
-        A3.LuauDeclare(DeclaredRecords)
-        R.LuauDeclare(DeclaredRecords)
+        A1.LuauDeclare(Self, True)
+        A2.LuauDeclare(Self, True)
+        A3.LuauDeclare(Self, True)
+        R.LuauDeclare(Self, False)
     End Method
 
     /// `f`, a function of 3 arguments that gives a result, and throws, as a Luau function, named `name` in
@@ -646,6 +716,11 @@ Extend LuauState
     ///
     /// A LuauError of MEMORY, or of CONVERSION when the library's name is a
     /// global that isn't a table.
+    ///
+    /// # Panics
+    ///
+    /// For a name of two parts that aren't each a Luau name, of more
+    /// than two, or of one of Luau's own libraries, like `math`.
     @PanicsAtCaller
     Public Method SetFunction<A1, A2, A3>(name: String, f: Func(A1, A2, A3)) Throws LuauError
         Where A1: LuauType
@@ -654,9 +729,9 @@ Extend LuauState
         Try SetNamedFunction(name, Try Wrap(f, name))
         Local types: String[] = [TypeName<A1>(), TypeName<A2>(), TypeName<A3>()]
         DeclareFunction(name, types, Null)
-        A1.LuauDeclare(DeclaredRecords)
-        A2.LuauDeclare(DeclaredRecords)
-        A3.LuauDeclare(DeclaredRecords)
+        A1.LuauDeclare(Self, True)
+        A2.LuauDeclare(Self, True)
+        A3.LuauDeclare(Self, True)
     End Method
 
     /// `f`, a function of 3 arguments that gives nothing, as a Luau function, named `name` in
@@ -697,6 +772,11 @@ Extend LuauState
     ///
     /// A LuauError of MEMORY, or of CONVERSION when the library's name is a
     /// global that isn't a table.
+    ///
+    /// # Panics
+    ///
+    /// For a name of two parts that aren't each a Luau name, of more
+    /// than two, or of one of Luau's own libraries, like `math`.
     @PanicsAtCaller
     Public Method SetFunction<A1, A2, A3>(name: String,
                                           f: Func(A1, A2, A3) Throws Error) Throws LuauError
@@ -706,9 +786,9 @@ Extend LuauState
         Try SetNamedFunction(name, Try Wrap(f, name))
         Local types: String[] = [TypeName<A1>(), TypeName<A2>(), TypeName<A3>()]
         DeclareFunction(name, types, Null)
-        A1.LuauDeclare(DeclaredRecords)
-        A2.LuauDeclare(DeclaredRecords)
-        A3.LuauDeclare(DeclaredRecords)
+        A1.LuauDeclare(Self, True)
+        A2.LuauDeclare(Self, True)
+        A3.LuauDeclare(Self, True)
     End Method
 
     /// `f`, a function of 3 arguments that gives nothing, and throws, as a Luau function, named `name` in
@@ -749,6 +829,11 @@ Extend LuauState
     ///
     /// A LuauError of MEMORY, or of CONVERSION when the library's name is a
     /// global that isn't a table.
+    ///
+    /// # Panics
+    ///
+    /// For a name of two parts that aren't each a Luau name, of more
+    /// than two, or of one of Luau's own libraries, like `math`.
     @PanicsAtCaller
     Public Method SetFunction<A1, A2, A3, A4, R>(name: String,
                                                  f: Func(A1, A2, A3, A4): R) Throws LuauError
@@ -760,11 +845,11 @@ Extend LuauState
         Try SetNamedFunction(name, Try Wrap(f, name))
         Local types: String[] = [TypeName<A1>(), TypeName<A2>(), TypeName<A3>(), TypeName<A4>()]
         DeclareFunction(name, types, TypeName<R>())
-        A1.LuauDeclare(DeclaredRecords)
-        A2.LuauDeclare(DeclaredRecords)
-        A3.LuauDeclare(DeclaredRecords)
-        A4.LuauDeclare(DeclaredRecords)
-        R.LuauDeclare(DeclaredRecords)
+        A1.LuauDeclare(Self, True)
+        A2.LuauDeclare(Self, True)
+        A3.LuauDeclare(Self, True)
+        A4.LuauDeclare(Self, True)
+        R.LuauDeclare(Self, False)
     End Method
 
     /// `f`, a function of 4 arguments that gives a result, as a Luau function, named `name` in
@@ -807,6 +892,11 @@ Extend LuauState
     ///
     /// A LuauError of MEMORY, or of CONVERSION when the library's name is a
     /// global that isn't a table.
+    ///
+    /// # Panics
+    ///
+    /// For a name of two parts that aren't each a Luau name, of more
+    /// than two, or of one of Luau's own libraries, like `math`.
     @PanicsAtCaller
     Public Method SetFunction<A1, A2, A3, A4, R>(name: String,
                                                  f: Func(A1, A2, A3,
@@ -819,11 +909,11 @@ Extend LuauState
         Try SetNamedFunction(name, Try Wrap(f, name))
         Local types: String[] = [TypeName<A1>(), TypeName<A2>(), TypeName<A3>(), TypeName<A4>()]
         DeclareFunction(name, types, TypeName<R>())
-        A1.LuauDeclare(DeclaredRecords)
-        A2.LuauDeclare(DeclaredRecords)
-        A3.LuauDeclare(DeclaredRecords)
-        A4.LuauDeclare(DeclaredRecords)
-        R.LuauDeclare(DeclaredRecords)
+        A1.LuauDeclare(Self, True)
+        A2.LuauDeclare(Self, True)
+        A3.LuauDeclare(Self, True)
+        A4.LuauDeclare(Self, True)
+        R.LuauDeclare(Self, False)
     End Method
 
     /// `f`, a function of 4 arguments that gives a result, and throws, as a Luau function, named `name` in
@@ -866,6 +956,11 @@ Extend LuauState
     ///
     /// A LuauError of MEMORY, or of CONVERSION when the library's name is a
     /// global that isn't a table.
+    ///
+    /// # Panics
+    ///
+    /// For a name of two parts that aren't each a Luau name, of more
+    /// than two, or of one of Luau's own libraries, like `math`.
     @PanicsAtCaller
     Public Method SetFunction<A1, A2, A3, A4>(name: String,
                                               f: Func(A1, A2, A3, A4)) Throws LuauError
@@ -876,10 +971,10 @@ Extend LuauState
         Try SetNamedFunction(name, Try Wrap(f, name))
         Local types: String[] = [TypeName<A1>(), TypeName<A2>(), TypeName<A3>(), TypeName<A4>()]
         DeclareFunction(name, types, Null)
-        A1.LuauDeclare(DeclaredRecords)
-        A2.LuauDeclare(DeclaredRecords)
-        A3.LuauDeclare(DeclaredRecords)
-        A4.LuauDeclare(DeclaredRecords)
+        A1.LuauDeclare(Self, True)
+        A2.LuauDeclare(Self, True)
+        A3.LuauDeclare(Self, True)
+        A4.LuauDeclare(Self, True)
     End Method
 
     /// `f`, a function of 4 arguments that gives nothing, as a Luau function, named `name` in
@@ -922,6 +1017,11 @@ Extend LuauState
     ///
     /// A LuauError of MEMORY, or of CONVERSION when the library's name is a
     /// global that isn't a table.
+    ///
+    /// # Panics
+    ///
+    /// For a name of two parts that aren't each a Luau name, of more
+    /// than two, or of one of Luau's own libraries, like `math`.
     @PanicsAtCaller
     Public Method SetFunction<A1, A2, A3, A4>(name: String,
                                               f: Func(A1, A2, A3, A4) Throws Error) Throws LuauError
@@ -932,10 +1032,10 @@ Extend LuauState
         Try SetNamedFunction(name, Try Wrap(f, name))
         Local types: String[] = [TypeName<A1>(), TypeName<A2>(), TypeName<A3>(), TypeName<A4>()]
         DeclareFunction(name, types, Null)
-        A1.LuauDeclare(DeclaredRecords)
-        A2.LuauDeclare(DeclaredRecords)
-        A3.LuauDeclare(DeclaredRecords)
-        A4.LuauDeclare(DeclaredRecords)
+        A1.LuauDeclare(Self, True)
+        A2.LuauDeclare(Self, True)
+        A3.LuauDeclare(Self, True)
+        A4.LuauDeclare(Self, True)
     End Method
 
     /// `f`, a function of 4 arguments that gives nothing, and throws, as a Luau function, named `name` in
@@ -978,6 +1078,11 @@ Extend LuauState
     ///
     /// A LuauError of MEMORY, or of CONVERSION when the library's name is a
     /// global that isn't a table.
+    ///
+    /// # Panics
+    ///
+    /// For a name of two parts that aren't each a Luau name, of more
+    /// than two, or of one of Luau's own libraries, like `math`.
     @PanicsAtCaller
     Public Method SetFunction<A1, A2, A3, A4, A5, R>(name: String,
                                                      f: Func(A1, A2, A3, A4,
@@ -992,12 +1097,12 @@ Extend LuauState
         Local types: String[] = [TypeName<A1>(), TypeName<A2>(), TypeName<A3>(), TypeName<A4>(),
                                  TypeName<A5>()]
         DeclareFunction(name, types, TypeName<R>())
-        A1.LuauDeclare(DeclaredRecords)
-        A2.LuauDeclare(DeclaredRecords)
-        A3.LuauDeclare(DeclaredRecords)
-        A4.LuauDeclare(DeclaredRecords)
-        A5.LuauDeclare(DeclaredRecords)
-        R.LuauDeclare(DeclaredRecords)
+        A1.LuauDeclare(Self, True)
+        A2.LuauDeclare(Self, True)
+        A3.LuauDeclare(Self, True)
+        A4.LuauDeclare(Self, True)
+        A5.LuauDeclare(Self, True)
+        R.LuauDeclare(Self, False)
     End Method
 
     /// `f`, a function of 5 arguments that gives a result, as a Luau function, named `name` in
@@ -1043,6 +1148,11 @@ Extend LuauState
     ///
     /// A LuauError of MEMORY, or of CONVERSION when the library's name is a
     /// global that isn't a table.
+    ///
+    /// # Panics
+    ///
+    /// For a name of two parts that aren't each a Luau name, of more
+    /// than two, or of one of Luau's own libraries, like `math`.
     @PanicsAtCaller
     Public Method SetFunction<A1, A2, A3, A4, A5, R>(name: String,
                                                      f: Func(A1, A2, A3, A4,
@@ -1057,12 +1167,12 @@ Extend LuauState
         Local types: String[] = [TypeName<A1>(), TypeName<A2>(), TypeName<A3>(), TypeName<A4>(),
                                  TypeName<A5>()]
         DeclareFunction(name, types, TypeName<R>())
-        A1.LuauDeclare(DeclaredRecords)
-        A2.LuauDeclare(DeclaredRecords)
-        A3.LuauDeclare(DeclaredRecords)
-        A4.LuauDeclare(DeclaredRecords)
-        A5.LuauDeclare(DeclaredRecords)
-        R.LuauDeclare(DeclaredRecords)
+        A1.LuauDeclare(Self, True)
+        A2.LuauDeclare(Self, True)
+        A3.LuauDeclare(Self, True)
+        A4.LuauDeclare(Self, True)
+        A5.LuauDeclare(Self, True)
+        R.LuauDeclare(Self, False)
     End Method
 
     /// `f`, a function of 5 arguments that gives a result, and throws, as a Luau function, named `name` in
@@ -1108,6 +1218,11 @@ Extend LuauState
     ///
     /// A LuauError of MEMORY, or of CONVERSION when the library's name is a
     /// global that isn't a table.
+    ///
+    /// # Panics
+    ///
+    /// For a name of two parts that aren't each a Luau name, of more
+    /// than two, or of one of Luau's own libraries, like `math`.
     @PanicsAtCaller
     Public Method SetFunction<A1, A2, A3, A4, A5>(name: String,
                                                   f: Func(A1, A2, A3, A4, A5)) Throws LuauError
@@ -1120,11 +1235,11 @@ Extend LuauState
         Local types: String[] = [TypeName<A1>(), TypeName<A2>(), TypeName<A3>(), TypeName<A4>(),
                                  TypeName<A5>()]
         DeclareFunction(name, types, Null)
-        A1.LuauDeclare(DeclaredRecords)
-        A2.LuauDeclare(DeclaredRecords)
-        A3.LuauDeclare(DeclaredRecords)
-        A4.LuauDeclare(DeclaredRecords)
-        A5.LuauDeclare(DeclaredRecords)
+        A1.LuauDeclare(Self, True)
+        A2.LuauDeclare(Self, True)
+        A3.LuauDeclare(Self, True)
+        A4.LuauDeclare(Self, True)
+        A5.LuauDeclare(Self, True)
     End Method
 
     /// `f`, a function of 5 arguments that gives nothing, as a Luau function, named `name` in
@@ -1169,6 +1284,11 @@ Extend LuauState
     ///
     /// A LuauError of MEMORY, or of CONVERSION when the library's name is a
     /// global that isn't a table.
+    ///
+    /// # Panics
+    ///
+    /// For a name of two parts that aren't each a Luau name, of more
+    /// than two, or of one of Luau's own libraries, like `math`.
     @PanicsAtCaller
     Public Method SetFunction<A1, A2, A3, A4, A5>(name: String,
                                                   f: Func(A1, A2, A3, A4,
@@ -1182,11 +1302,11 @@ Extend LuauState
         Local types: String[] = [TypeName<A1>(), TypeName<A2>(), TypeName<A3>(), TypeName<A4>(),
                                  TypeName<A5>()]
         DeclareFunction(name, types, Null)
-        A1.LuauDeclare(DeclaredRecords)
-        A2.LuauDeclare(DeclaredRecords)
-        A3.LuauDeclare(DeclaredRecords)
-        A4.LuauDeclare(DeclaredRecords)
-        A5.LuauDeclare(DeclaredRecords)
+        A1.LuauDeclare(Self, True)
+        A2.LuauDeclare(Self, True)
+        A3.LuauDeclare(Self, True)
+        A4.LuauDeclare(Self, True)
+        A5.LuauDeclare(Self, True)
     End Method
 
     /// `f`, a function of 5 arguments that gives nothing, and throws, as a Luau function, named `name` in
@@ -1231,6 +1351,11 @@ Extend LuauState
     ///
     /// A LuauError of MEMORY, or of CONVERSION when the library's name is a
     /// global that isn't a table.
+    ///
+    /// # Panics
+    ///
+    /// For a name of two parts that aren't each a Luau name, of more
+    /// than two, or of one of Luau's own libraries, like `math`.
     @PanicsAtCaller
     Public Method SetFunction<A1, A2, A3, A4, A5, A6, R>(name: String,
                                                          f: Func(A1, A2, A3, A4, A5,
@@ -1246,13 +1371,13 @@ Extend LuauState
         Local types: String[] = [TypeName<A1>(), TypeName<A2>(), TypeName<A3>(), TypeName<A4>(),
                                  TypeName<A5>(), TypeName<A6>()]
         DeclareFunction(name, types, TypeName<R>())
-        A1.LuauDeclare(DeclaredRecords)
-        A2.LuauDeclare(DeclaredRecords)
-        A3.LuauDeclare(DeclaredRecords)
-        A4.LuauDeclare(DeclaredRecords)
-        A5.LuauDeclare(DeclaredRecords)
-        A6.LuauDeclare(DeclaredRecords)
-        R.LuauDeclare(DeclaredRecords)
+        A1.LuauDeclare(Self, True)
+        A2.LuauDeclare(Self, True)
+        A3.LuauDeclare(Self, True)
+        A4.LuauDeclare(Self, True)
+        A5.LuauDeclare(Self, True)
+        A6.LuauDeclare(Self, True)
+        R.LuauDeclare(Self, False)
     End Method
 
     /// `f`, a function of 6 arguments that gives a result, as a Luau function, named `name` in
@@ -1300,6 +1425,11 @@ Extend LuauState
     ///
     /// A LuauError of MEMORY, or of CONVERSION when the library's name is a
     /// global that isn't a table.
+    ///
+    /// # Panics
+    ///
+    /// For a name of two parts that aren't each a Luau name, of more
+    /// than two, or of one of Luau's own libraries, like `math`.
     @PanicsAtCaller
     Public Method SetFunction<A1, A2, A3, A4, A5, A6, R>(name: String,
                                                          f: Func(
@@ -1316,13 +1446,13 @@ Extend LuauState
         Local types: String[] = [TypeName<A1>(), TypeName<A2>(), TypeName<A3>(), TypeName<A4>(),
                                  TypeName<A5>(), TypeName<A6>()]
         DeclareFunction(name, types, TypeName<R>())
-        A1.LuauDeclare(DeclaredRecords)
-        A2.LuauDeclare(DeclaredRecords)
-        A3.LuauDeclare(DeclaredRecords)
-        A4.LuauDeclare(DeclaredRecords)
-        A5.LuauDeclare(DeclaredRecords)
-        A6.LuauDeclare(DeclaredRecords)
-        R.LuauDeclare(DeclaredRecords)
+        A1.LuauDeclare(Self, True)
+        A2.LuauDeclare(Self, True)
+        A3.LuauDeclare(Self, True)
+        A4.LuauDeclare(Self, True)
+        A5.LuauDeclare(Self, True)
+        A6.LuauDeclare(Self, True)
+        R.LuauDeclare(Self, False)
     End Method
 
     /// `f`, a function of 6 arguments that gives a result, and throws, as a Luau function, named `name` in
@@ -1370,6 +1500,11 @@ Extend LuauState
     ///
     /// A LuauError of MEMORY, or of CONVERSION when the library's name is a
     /// global that isn't a table.
+    ///
+    /// # Panics
+    ///
+    /// For a name of two parts that aren't each a Luau name, of more
+    /// than two, or of one of Luau's own libraries, like `math`.
     @PanicsAtCaller
     Public Method SetFunction<A1, A2, A3, A4, A5, A6>(name: String,
                                                       f: Func(A1, A2, A3, A4, A5,
@@ -1384,12 +1519,12 @@ Extend LuauState
         Local types: String[] = [TypeName<A1>(), TypeName<A2>(), TypeName<A3>(), TypeName<A4>(),
                                  TypeName<A5>(), TypeName<A6>()]
         DeclareFunction(name, types, Null)
-        A1.LuauDeclare(DeclaredRecords)
-        A2.LuauDeclare(DeclaredRecords)
-        A3.LuauDeclare(DeclaredRecords)
-        A4.LuauDeclare(DeclaredRecords)
-        A5.LuauDeclare(DeclaredRecords)
-        A6.LuauDeclare(DeclaredRecords)
+        A1.LuauDeclare(Self, True)
+        A2.LuauDeclare(Self, True)
+        A3.LuauDeclare(Self, True)
+        A4.LuauDeclare(Self, True)
+        A5.LuauDeclare(Self, True)
+        A6.LuauDeclare(Self, True)
     End Method
 
     /// `f`, a function of 6 arguments that gives nothing, as a Luau function, named `name` in
@@ -1437,6 +1572,11 @@ Extend LuauState
     ///
     /// A LuauError of MEMORY, or of CONVERSION when the library's name is a
     /// global that isn't a table.
+    ///
+    /// # Panics
+    ///
+    /// For a name of two parts that aren't each a Luau name, of more
+    /// than two, or of one of Luau's own libraries, like `math`.
     @PanicsAtCaller
     Public Method SetFunction<A1, A2, A3, A4, A5, A6>(name: String,
                                                       f: Func(A1, A2, A3, A4, A5,
@@ -1451,12 +1591,12 @@ Extend LuauState
         Local types: String[] = [TypeName<A1>(), TypeName<A2>(), TypeName<A3>(), TypeName<A4>(),
                                  TypeName<A5>(), TypeName<A6>()]
         DeclareFunction(name, types, Null)
-        A1.LuauDeclare(DeclaredRecords)
-        A2.LuauDeclare(DeclaredRecords)
-        A3.LuauDeclare(DeclaredRecords)
-        A4.LuauDeclare(DeclaredRecords)
-        A5.LuauDeclare(DeclaredRecords)
-        A6.LuauDeclare(DeclaredRecords)
+        A1.LuauDeclare(Self, True)
+        A2.LuauDeclare(Self, True)
+        A3.LuauDeclare(Self, True)
+        A4.LuauDeclare(Self, True)
+        A5.LuauDeclare(Self, True)
+        A6.LuauDeclare(Self, True)
     End Method
 
     /// `f`, a function of 6 arguments that gives nothing, and throws, as a Luau function, named `name` in
@@ -1504,6 +1644,11 @@ Extend LuauState
     ///
     /// A LuauError of MEMORY, or of CONVERSION when the library's name is a
     /// global that isn't a table.
+    ///
+    /// # Panics
+    ///
+    /// For a name of two parts that aren't each a Luau name, of more
+    /// than two, or of one of Luau's own libraries, like `math`.
     @PanicsAtCaller
     Public Method SetFunction<A1, A2, A3, A4, A5, A6, A7, R>(name: String,
                                                              f: Func(A1, A2, A3, A4, A5, A6,
@@ -1520,14 +1665,14 @@ Extend LuauState
         Local types: String[] = [TypeName<A1>(), TypeName<A2>(), TypeName<A3>(), TypeName<A4>(),
                                  TypeName<A5>(), TypeName<A6>(), TypeName<A7>()]
         DeclareFunction(name, types, TypeName<R>())
-        A1.LuauDeclare(DeclaredRecords)
-        A2.LuauDeclare(DeclaredRecords)
-        A3.LuauDeclare(DeclaredRecords)
-        A4.LuauDeclare(DeclaredRecords)
-        A5.LuauDeclare(DeclaredRecords)
-        A6.LuauDeclare(DeclaredRecords)
-        A7.LuauDeclare(DeclaredRecords)
-        R.LuauDeclare(DeclaredRecords)
+        A1.LuauDeclare(Self, True)
+        A2.LuauDeclare(Self, True)
+        A3.LuauDeclare(Self, True)
+        A4.LuauDeclare(Self, True)
+        A5.LuauDeclare(Self, True)
+        A6.LuauDeclare(Self, True)
+        A7.LuauDeclare(Self, True)
+        R.LuauDeclare(Self, False)
     End Method
 
     /// `f`, a function of 7 arguments that gives a result, as a Luau function, named `name` in
@@ -1577,6 +1722,11 @@ Extend LuauState
     ///
     /// A LuauError of MEMORY, or of CONVERSION when the library's name is a
     /// global that isn't a table.
+    ///
+    /// # Panics
+    ///
+    /// For a name of two parts that aren't each a Luau name, of more
+    /// than two, or of one of Luau's own libraries, like `math`.
     @PanicsAtCaller
     Public Method SetFunction<A1, A2, A3, A4, A5, A6, A7, R>(
             name: String, f: Func(A1, A2, A3, A4, A5, A6, A7): R Throws Error) Throws LuauError
@@ -1592,14 +1742,14 @@ Extend LuauState
         Local types: String[] = [TypeName<A1>(), TypeName<A2>(), TypeName<A3>(), TypeName<A4>(),
                                  TypeName<A5>(), TypeName<A6>(), TypeName<A7>()]
         DeclareFunction(name, types, TypeName<R>())
-        A1.LuauDeclare(DeclaredRecords)
-        A2.LuauDeclare(DeclaredRecords)
-        A3.LuauDeclare(DeclaredRecords)
-        A4.LuauDeclare(DeclaredRecords)
-        A5.LuauDeclare(DeclaredRecords)
-        A6.LuauDeclare(DeclaredRecords)
-        A7.LuauDeclare(DeclaredRecords)
-        R.LuauDeclare(DeclaredRecords)
+        A1.LuauDeclare(Self, True)
+        A2.LuauDeclare(Self, True)
+        A3.LuauDeclare(Self, True)
+        A4.LuauDeclare(Self, True)
+        A5.LuauDeclare(Self, True)
+        A6.LuauDeclare(Self, True)
+        A7.LuauDeclare(Self, True)
+        R.LuauDeclare(Self, False)
     End Method
 
     /// `f`, a function of 7 arguments that gives a result, and throws, as a Luau function, named `name` in
@@ -1650,6 +1800,11 @@ Extend LuauState
     ///
     /// A LuauError of MEMORY, or of CONVERSION when the library's name is a
     /// global that isn't a table.
+    ///
+    /// # Panics
+    ///
+    /// For a name of two parts that aren't each a Luau name, of more
+    /// than two, or of one of Luau's own libraries, like `math`.
     @PanicsAtCaller
     Public Method SetFunction<A1, A2, A3, A4, A5, A6, A7>(name: String,
                                                           f: Func(A1, A2, A3, A4, A5, A6,
@@ -1665,13 +1820,13 @@ Extend LuauState
         Local types: String[] = [TypeName<A1>(), TypeName<A2>(), TypeName<A3>(), TypeName<A4>(),
                                  TypeName<A5>(), TypeName<A6>(), TypeName<A7>()]
         DeclareFunction(name, types, Null)
-        A1.LuauDeclare(DeclaredRecords)
-        A2.LuauDeclare(DeclaredRecords)
-        A3.LuauDeclare(DeclaredRecords)
-        A4.LuauDeclare(DeclaredRecords)
-        A5.LuauDeclare(DeclaredRecords)
-        A6.LuauDeclare(DeclaredRecords)
-        A7.LuauDeclare(DeclaredRecords)
+        A1.LuauDeclare(Self, True)
+        A2.LuauDeclare(Self, True)
+        A3.LuauDeclare(Self, True)
+        A4.LuauDeclare(Self, True)
+        A5.LuauDeclare(Self, True)
+        A6.LuauDeclare(Self, True)
+        A7.LuauDeclare(Self, True)
     End Method
 
     /// `f`, a function of 7 arguments that gives nothing, as a Luau function, named `name` in
@@ -1721,6 +1876,11 @@ Extend LuauState
     ///
     /// A LuauError of MEMORY, or of CONVERSION when the library's name is a
     /// global that isn't a table.
+    ///
+    /// # Panics
+    ///
+    /// For a name of two parts that aren't each a Luau name, of more
+    /// than two, or of one of Luau's own libraries, like `math`.
     @PanicsAtCaller
     Public Method SetFunction<A1, A2, A3, A4, A5, A6, A7>(name: String,
                                                           f: Func(A1, A2, A3, A4, A5, A6,
@@ -1736,13 +1896,13 @@ Extend LuauState
         Local types: String[] = [TypeName<A1>(), TypeName<A2>(), TypeName<A3>(), TypeName<A4>(),
                                  TypeName<A5>(), TypeName<A6>(), TypeName<A7>()]
         DeclareFunction(name, types, Null)
-        A1.LuauDeclare(DeclaredRecords)
-        A2.LuauDeclare(DeclaredRecords)
-        A3.LuauDeclare(DeclaredRecords)
-        A4.LuauDeclare(DeclaredRecords)
-        A5.LuauDeclare(DeclaredRecords)
-        A6.LuauDeclare(DeclaredRecords)
-        A7.LuauDeclare(DeclaredRecords)
+        A1.LuauDeclare(Self, True)
+        A2.LuauDeclare(Self, True)
+        A3.LuauDeclare(Self, True)
+        A4.LuauDeclare(Self, True)
+        A5.LuauDeclare(Self, True)
+        A6.LuauDeclare(Self, True)
+        A7.LuauDeclare(Self, True)
     End Method
 
     /// `f`, a function of 7 arguments that gives nothing, and throws, as a Luau function, named `name` in
@@ -1792,6 +1952,11 @@ Extend LuauState
     ///
     /// A LuauError of MEMORY, or of CONVERSION when the library's name is a
     /// global that isn't a table.
+    ///
+    /// # Panics
+    ///
+    /// For a name of two parts that aren't each a Luau name, of more
+    /// than two, or of one of Luau's own libraries, like `math`.
     @PanicsAtCaller
     Public Method SetFunction<A1, A2, A3, A4, A5, A6, A7, A8, R>(name: String,
                                                                  f: Func(A1, A2, A3, A4, A5, A6, A7,
@@ -1809,15 +1974,15 @@ Extend LuauState
         Local types: String[] = [TypeName<A1>(), TypeName<A2>(), TypeName<A3>(), TypeName<A4>(),
                                  TypeName<A5>(), TypeName<A6>(), TypeName<A7>(), TypeName<A8>()]
         DeclareFunction(name, types, TypeName<R>())
-        A1.LuauDeclare(DeclaredRecords)
-        A2.LuauDeclare(DeclaredRecords)
-        A3.LuauDeclare(DeclaredRecords)
-        A4.LuauDeclare(DeclaredRecords)
-        A5.LuauDeclare(DeclaredRecords)
-        A6.LuauDeclare(DeclaredRecords)
-        A7.LuauDeclare(DeclaredRecords)
-        A8.LuauDeclare(DeclaredRecords)
-        R.LuauDeclare(DeclaredRecords)
+        A1.LuauDeclare(Self, True)
+        A2.LuauDeclare(Self, True)
+        A3.LuauDeclare(Self, True)
+        A4.LuauDeclare(Self, True)
+        A5.LuauDeclare(Self, True)
+        A6.LuauDeclare(Self, True)
+        A7.LuauDeclare(Self, True)
+        A8.LuauDeclare(Self, True)
+        R.LuauDeclare(Self, False)
     End Method
 
     /// `f`, a function of 8 arguments that gives a result, as a Luau function, named `name` in
@@ -1870,6 +2035,11 @@ Extend LuauState
     ///
     /// A LuauError of MEMORY, or of CONVERSION when the library's name is a
     /// global that isn't a table.
+    ///
+    /// # Panics
+    ///
+    /// For a name of two parts that aren't each a Luau name, of more
+    /// than two, or of one of Luau's own libraries, like `math`.
     @PanicsAtCaller
     Public Method SetFunction<A1, A2, A3, A4, A5, A6, A7, A8, R>(name: String, f: Func(A1, A2, A3, A4, A5, A6, A7, A8): R Throws Error) Throws LuauError
         Where A1: LuauType
@@ -1885,15 +2055,15 @@ Extend LuauState
         Local types: String[] = [TypeName<A1>(), TypeName<A2>(), TypeName<A3>(), TypeName<A4>(),
                                  TypeName<A5>(), TypeName<A6>(), TypeName<A7>(), TypeName<A8>()]
         DeclareFunction(name, types, TypeName<R>())
-        A1.LuauDeclare(DeclaredRecords)
-        A2.LuauDeclare(DeclaredRecords)
-        A3.LuauDeclare(DeclaredRecords)
-        A4.LuauDeclare(DeclaredRecords)
-        A5.LuauDeclare(DeclaredRecords)
-        A6.LuauDeclare(DeclaredRecords)
-        A7.LuauDeclare(DeclaredRecords)
-        A8.LuauDeclare(DeclaredRecords)
-        R.LuauDeclare(DeclaredRecords)
+        A1.LuauDeclare(Self, True)
+        A2.LuauDeclare(Self, True)
+        A3.LuauDeclare(Self, True)
+        A4.LuauDeclare(Self, True)
+        A5.LuauDeclare(Self, True)
+        A6.LuauDeclare(Self, True)
+        A7.LuauDeclare(Self, True)
+        A8.LuauDeclare(Self, True)
+        R.LuauDeclare(Self, False)
     End Method
 
     /// `f`, a function of 8 arguments that gives a result, and throws, as a Luau function, named `name` in
@@ -1946,6 +2116,11 @@ Extend LuauState
     ///
     /// A LuauError of MEMORY, or of CONVERSION when the library's name is a
     /// global that isn't a table.
+    ///
+    /// # Panics
+    ///
+    /// For a name of two parts that aren't each a Luau name, of more
+    /// than two, or of one of Luau's own libraries, like `math`.
     @PanicsAtCaller
     Public Method SetFunction<A1, A2, A3, A4, A5, A6, A7, A8>(name: String,
                                                               f: Func(A1, A2, A3, A4, A5, A6, A7,
@@ -1962,14 +2137,14 @@ Extend LuauState
         Local types: String[] = [TypeName<A1>(), TypeName<A2>(), TypeName<A3>(), TypeName<A4>(),
                                  TypeName<A5>(), TypeName<A6>(), TypeName<A7>(), TypeName<A8>()]
         DeclareFunction(name, types, Null)
-        A1.LuauDeclare(DeclaredRecords)
-        A2.LuauDeclare(DeclaredRecords)
-        A3.LuauDeclare(DeclaredRecords)
-        A4.LuauDeclare(DeclaredRecords)
-        A5.LuauDeclare(DeclaredRecords)
-        A6.LuauDeclare(DeclaredRecords)
-        A7.LuauDeclare(DeclaredRecords)
-        A8.LuauDeclare(DeclaredRecords)
+        A1.LuauDeclare(Self, True)
+        A2.LuauDeclare(Self, True)
+        A3.LuauDeclare(Self, True)
+        A4.LuauDeclare(Self, True)
+        A5.LuauDeclare(Self, True)
+        A6.LuauDeclare(Self, True)
+        A7.LuauDeclare(Self, True)
+        A8.LuauDeclare(Self, True)
     End Method
 
     /// `f`, a function of 8 arguments that gives nothing, as a Luau function, named `name` in
@@ -2021,6 +2196,11 @@ Extend LuauState
     ///
     /// A LuauError of MEMORY, or of CONVERSION when the library's name is a
     /// global that isn't a table.
+    ///
+    /// # Panics
+    ///
+    /// For a name of two parts that aren't each a Luau name, of more
+    /// than two, or of one of Luau's own libraries, like `math`.
     @PanicsAtCaller
     Public Method SetFunction<A1, A2, A3, A4, A5, A6, A7, A8>(name: String,
                                                               f: Func(
@@ -2038,14 +2218,14 @@ Extend LuauState
         Local types: String[] = [TypeName<A1>(), TypeName<A2>(), TypeName<A3>(), TypeName<A4>(),
                                  TypeName<A5>(), TypeName<A6>(), TypeName<A7>(), TypeName<A8>()]
         DeclareFunction(name, types, Null)
-        A1.LuauDeclare(DeclaredRecords)
-        A2.LuauDeclare(DeclaredRecords)
-        A3.LuauDeclare(DeclaredRecords)
-        A4.LuauDeclare(DeclaredRecords)
-        A5.LuauDeclare(DeclaredRecords)
-        A6.LuauDeclare(DeclaredRecords)
-        A7.LuauDeclare(DeclaredRecords)
-        A8.LuauDeclare(DeclaredRecords)
+        A1.LuauDeclare(Self, True)
+        A2.LuauDeclare(Self, True)
+        A3.LuauDeclare(Self, True)
+        A4.LuauDeclare(Self, True)
+        A5.LuauDeclare(Self, True)
+        A6.LuauDeclare(Self, True)
+        A7.LuauDeclare(Self, True)
+        A8.LuauDeclare(Self, True)
     End Method
 
     /// `f`, a function of 8 arguments that gives nothing, and throws, as a Luau function, named `name` in
@@ -2091,17 +2271,24 @@ Extend LuauState
     End Method
 
     /// Sets the global `name` to `f`, a function of no arguments that gives a Task of a result, as a Luau
-    /// function, as [WrapAsync] makes it.
+    /// function, as [WrapAsync] makes it: for a name of two parts, like `Doors.Open`, `Open`
+    /// in the global table `Doors`, a library, which is made when there's none.
     ///
     /// # Errors
     ///
-    /// A LuauError of MEMORY.
+    /// A LuauError of MEMORY, or of CONVERSION when the library's name is a
+    /// global that isn't a table.
+    ///
+    /// # Panics
+    ///
+    /// For a name of two parts that aren't each a Luau name, of more
+    /// than two, or of one of Luau's own libraries, like `math`.
     @PanicsAtCaller
     Public Method SetAsync<R: LuauType>(name: String, f: Func(): Task<R>) Throws LuauError
         Try SetNamedFunction(name, Try WrapAsync(f, name))
         Local types: String[] = []
         DeclareFunction(name, types, TypeName<R>())
-        R.LuauDeclare(DeclaredRecords)
+        R.LuauDeclare(Self, False)
     End Method
 
     /// `f`, a function of no arguments that gives a Task of a result, an Async Function's, as a Luau
@@ -2128,18 +2315,25 @@ Extend LuauState
     End Method
 
     /// Sets the global `name` to `f`, a function of no arguments that gives a Task of a result, which throws, as a Luau
-    /// function, as [WrapAsync] makes it.
+    /// function, as [WrapAsync] makes it: for a name of two parts, like `Doors.Open`, `Open`
+    /// in the global table `Doors`, a library, which is made when there's none.
     ///
     /// # Errors
     ///
-    /// A LuauError of MEMORY.
+    /// A LuauError of MEMORY, or of CONVERSION when the library's name is a
+    /// global that isn't a table.
+    ///
+    /// # Panics
+    ///
+    /// For a name of two parts that aren't each a Luau name, of more
+    /// than two, or of one of Luau's own libraries, like `math`.
     @PanicsAtCaller
     Public Method SetAsync<R: LuauType>(name: String,
                                         f: Func(): (Task<R> Throws Error)) Throws LuauError
         Try SetNamedFunction(name, Try WrapAsync(f, name))
         Local types: String[] = []
         DeclareFunction(name, types, TypeName<R>())
-        R.LuauDeclare(DeclaredRecords)
+        R.LuauDeclare(Self, False)
     End Method
 
     /// `f`, a function of no arguments that gives a Task of a result, which throws, an Async Function's, as a Luau
@@ -2167,11 +2361,18 @@ Extend LuauState
     End Method
 
     /// Sets the global `name` to `f`, a function of no arguments that gives a Task, as a Luau
-    /// function, as [WrapAsync] makes it.
+    /// function, as [WrapAsync] makes it: for a name of two parts, like `Doors.Open`, `Open`
+    /// in the global table `Doors`, a library, which is made when there's none.
     ///
     /// # Errors
     ///
-    /// A LuauError of MEMORY.
+    /// A LuauError of MEMORY, or of CONVERSION when the library's name is a
+    /// global that isn't a table.
+    ///
+    /// # Panics
+    ///
+    /// For a name of two parts that aren't each a Luau name, of more
+    /// than two, or of one of Luau's own libraries, like `math`.
     @PanicsAtCaller
     Public Method SetAsync(name: String, f: Func(): Task) Throws LuauError
         Try SetNamedFunction(name, Try WrapAsync(f, name))
@@ -2203,11 +2404,18 @@ Extend LuauState
     End Method
 
     /// Sets the global `name` to `f`, a function of no arguments that gives a Task, which throws, as a Luau
-    /// function, as [WrapAsync] makes it.
+    /// function, as [WrapAsync] makes it: for a name of two parts, like `Doors.Open`, `Open`
+    /// in the global table `Doors`, a library, which is made when there's none.
     ///
     /// # Errors
     ///
-    /// A LuauError of MEMORY.
+    /// A LuauError of MEMORY, or of CONVERSION when the library's name is a
+    /// global that isn't a table.
+    ///
+    /// # Panics
+    ///
+    /// For a name of two parts that aren't each a Luau name, of more
+    /// than two, or of one of Luau's own libraries, like `math`.
     @PanicsAtCaller
     Public Method SetAsync(name: String, f: Func(): (Task Throws Error)) Throws LuauError
         Try SetNamedFunction(name, Try WrapAsync(f, name))
@@ -2240,11 +2448,18 @@ Extend LuauState
     End Method
 
     /// Sets the global `name` to `f`, a function of one argument that gives a Task of a result, as a Luau
-    /// function, as [WrapAsync] makes it.
+    /// function, as [WrapAsync] makes it: for a name of two parts, like `Doors.Open`, `Open`
+    /// in the global table `Doors`, a library, which is made when there's none.
     ///
     /// # Errors
     ///
-    /// A LuauError of MEMORY.
+    /// A LuauError of MEMORY, or of CONVERSION when the library's name is a
+    /// global that isn't a table.
+    ///
+    /// # Panics
+    ///
+    /// For a name of two parts that aren't each a Luau name, of more
+    /// than two, or of one of Luau's own libraries, like `math`.
     @PanicsAtCaller
     Public Method SetAsync<A1, R>(name: String, f: Func(A1): Task<R>) Throws LuauError
         Where A1: LuauType
@@ -2252,8 +2467,8 @@ Extend LuauState
         Try SetNamedFunction(name, Try WrapAsync(f, name))
         Local types: String[] = [TypeName<A1>()]
         DeclareFunction(name, types, TypeName<R>())
-        A1.LuauDeclare(DeclaredRecords)
-        R.LuauDeclare(DeclaredRecords)
+        A1.LuauDeclare(Self, True)
+        R.LuauDeclare(Self, False)
     End Method
 
     /// `f`, a function of one argument that gives a Task of a result, an Async Function's, as a Luau
@@ -2283,11 +2498,18 @@ Extend LuauState
     End Method
 
     /// Sets the global `name` to `f`, a function of one argument that gives a Task of a result, which throws, as a Luau
-    /// function, as [WrapAsync] makes it.
+    /// function, as [WrapAsync] makes it: for a name of two parts, like `Doors.Open`, `Open`
+    /// in the global table `Doors`, a library, which is made when there's none.
     ///
     /// # Errors
     ///
-    /// A LuauError of MEMORY.
+    /// A LuauError of MEMORY, or of CONVERSION when the library's name is a
+    /// global that isn't a table.
+    ///
+    /// # Panics
+    ///
+    /// For a name of two parts that aren't each a Luau name, of more
+    /// than two, or of one of Luau's own libraries, like `math`.
     @PanicsAtCaller
     Public Method SetAsync<A1, R>(name: String,
                                   f: Func(A1): (Task<R> Throws Error)) Throws LuauError
@@ -2296,8 +2518,8 @@ Extend LuauState
         Try SetNamedFunction(name, Try WrapAsync(f, name))
         Local types: String[] = [TypeName<A1>()]
         DeclareFunction(name, types, TypeName<R>())
-        A1.LuauDeclare(DeclaredRecords)
-        R.LuauDeclare(DeclaredRecords)
+        A1.LuauDeclare(Self, True)
+        R.LuauDeclare(Self, False)
     End Method
 
     /// `f`, a function of one argument that gives a Task of a result, which throws, an Async Function's, as a Luau
@@ -2328,17 +2550,24 @@ Extend LuauState
     End Method
 
     /// Sets the global `name` to `f`, a function of one argument that gives a Task, as a Luau
-    /// function, as [WrapAsync] makes it.
+    /// function, as [WrapAsync] makes it: for a name of two parts, like `Doors.Open`, `Open`
+    /// in the global table `Doors`, a library, which is made when there's none.
     ///
     /// # Errors
     ///
-    /// A LuauError of MEMORY.
+    /// A LuauError of MEMORY, or of CONVERSION when the library's name is a
+    /// global that isn't a table.
+    ///
+    /// # Panics
+    ///
+    /// For a name of two parts that aren't each a Luau name, of more
+    /// than two, or of one of Luau's own libraries, like `math`.
     @PanicsAtCaller
     Public Method SetAsync<A1: LuauType>(name: String, f: Func(A1): Task) Throws LuauError
         Try SetNamedFunction(name, Try WrapAsync(f, name))
         Local types: String[] = [TypeName<A1>()]
         DeclareFunction(name, types, Null)
-        A1.LuauDeclare(DeclaredRecords)
+        A1.LuauDeclare(Self, True)
     End Method
 
     /// `f`, a function of one argument that gives a Task, an Async Function's, as a Luau
@@ -2366,18 +2595,25 @@ Extend LuauState
     End Method
 
     /// Sets the global `name` to `f`, a function of one argument that gives a Task, which throws, as a Luau
-    /// function, as [WrapAsync] makes it.
+    /// function, as [WrapAsync] makes it: for a name of two parts, like `Doors.Open`, `Open`
+    /// in the global table `Doors`, a library, which is made when there's none.
     ///
     /// # Errors
     ///
-    /// A LuauError of MEMORY.
+    /// A LuauError of MEMORY, or of CONVERSION when the library's name is a
+    /// global that isn't a table.
+    ///
+    /// # Panics
+    ///
+    /// For a name of two parts that aren't each a Luau name, of more
+    /// than two, or of one of Luau's own libraries, like `math`.
     @PanicsAtCaller
     Public Method SetAsync<A1: LuauType>(name: String,
                                          f: Func(A1): (Task Throws Error)) Throws LuauError
         Try SetNamedFunction(name, Try WrapAsync(f, name))
         Local types: String[] = [TypeName<A1>()]
         DeclareFunction(name, types, Null)
-        A1.LuauDeclare(DeclaredRecords)
+        A1.LuauDeclare(Self, True)
     End Method
 
     /// `f`, a function of one argument that gives a Task, which throws, an Async Function's, as a Luau
@@ -2406,11 +2642,18 @@ Extend LuauState
     End Method
 
     /// Sets the global `name` to `f`, a function of 2 arguments that gives a Task of a result, as a Luau
-    /// function, as [WrapAsync] makes it.
+    /// function, as [WrapAsync] makes it: for a name of two parts, like `Doors.Open`, `Open`
+    /// in the global table `Doors`, a library, which is made when there's none.
     ///
     /// # Errors
     ///
-    /// A LuauError of MEMORY.
+    /// A LuauError of MEMORY, or of CONVERSION when the library's name is a
+    /// global that isn't a table.
+    ///
+    /// # Panics
+    ///
+    /// For a name of two parts that aren't each a Luau name, of more
+    /// than two, or of one of Luau's own libraries, like `math`.
     @PanicsAtCaller
     Public Method SetAsync<A1, A2, R>(name: String, f: Func(A1, A2): Task<R>) Throws LuauError
         Where A1: LuauType
@@ -2419,9 +2662,9 @@ Extend LuauState
         Try SetNamedFunction(name, Try WrapAsync(f, name))
         Local types: String[] = [TypeName<A1>(), TypeName<A2>()]
         DeclareFunction(name, types, TypeName<R>())
-        A1.LuauDeclare(DeclaredRecords)
-        A2.LuauDeclare(DeclaredRecords)
-        R.LuauDeclare(DeclaredRecords)
+        A1.LuauDeclare(Self, True)
+        A2.LuauDeclare(Self, True)
+        R.LuauDeclare(Self, False)
     End Method
 
     /// `f`, a function of 2 arguments that gives a Task of a result, an Async Function's, as a Luau
@@ -2453,11 +2696,18 @@ Extend LuauState
     End Method
 
     /// Sets the global `name` to `f`, a function of 2 arguments that gives a Task of a result, which throws, as a Luau
-    /// function, as [WrapAsync] makes it.
+    /// function, as [WrapAsync] makes it: for a name of two parts, like `Doors.Open`, `Open`
+    /// in the global table `Doors`, a library, which is made when there's none.
     ///
     /// # Errors
     ///
-    /// A LuauError of MEMORY.
+    /// A LuauError of MEMORY, or of CONVERSION when the library's name is a
+    /// global that isn't a table.
+    ///
+    /// # Panics
+    ///
+    /// For a name of two parts that aren't each a Luau name, of more
+    /// than two, or of one of Luau's own libraries, like `math`.
     @PanicsAtCaller
     Public Method SetAsync<A1, A2, R>(name: String,
                                       f: Func(A1, A2): (Task<R> Throws Error)) Throws LuauError
@@ -2467,9 +2717,9 @@ Extend LuauState
         Try SetNamedFunction(name, Try WrapAsync(f, name))
         Local types: String[] = [TypeName<A1>(), TypeName<A2>()]
         DeclareFunction(name, types, TypeName<R>())
-        A1.LuauDeclare(DeclaredRecords)
-        A2.LuauDeclare(DeclaredRecords)
-        R.LuauDeclare(DeclaredRecords)
+        A1.LuauDeclare(Self, True)
+        A2.LuauDeclare(Self, True)
+        R.LuauDeclare(Self, False)
     End Method
 
     /// `f`, a function of 2 arguments that gives a Task of a result, which throws, an Async Function's, as a Luau
@@ -2502,11 +2752,18 @@ Extend LuauState
     End Method
 
     /// Sets the global `name` to `f`, a function of 2 arguments that gives a Task, as a Luau
-    /// function, as [WrapAsync] makes it.
+    /// function, as [WrapAsync] makes it: for a name of two parts, like `Doors.Open`, `Open`
+    /// in the global table `Doors`, a library, which is made when there's none.
     ///
     /// # Errors
     ///
-    /// A LuauError of MEMORY.
+    /// A LuauError of MEMORY, or of CONVERSION when the library's name is a
+    /// global that isn't a table.
+    ///
+    /// # Panics
+    ///
+    /// For a name of two parts that aren't each a Luau name, of more
+    /// than two, or of one of Luau's own libraries, like `math`.
     @PanicsAtCaller
     Public Method SetAsync<A1, A2>(name: String, f: Func(A1, A2): Task) Throws LuauError
         Where A1: LuauType
@@ -2514,8 +2771,8 @@ Extend LuauState
         Try SetNamedFunction(name, Try WrapAsync(f, name))
         Local types: String[] = [TypeName<A1>(), TypeName<A2>()]
         DeclareFunction(name, types, Null)
-        A1.LuauDeclare(DeclaredRecords)
-        A2.LuauDeclare(DeclaredRecords)
+        A1.LuauDeclare(Self, True)
+        A2.LuauDeclare(Self, True)
     End Method
 
     /// `f`, a function of 2 arguments that gives a Task, an Async Function's, as a Luau
@@ -2546,11 +2803,18 @@ Extend LuauState
     End Method
 
     /// Sets the global `name` to `f`, a function of 2 arguments that gives a Task, which throws, as a Luau
-    /// function, as [WrapAsync] makes it.
+    /// function, as [WrapAsync] makes it: for a name of two parts, like `Doors.Open`, `Open`
+    /// in the global table `Doors`, a library, which is made when there's none.
     ///
     /// # Errors
     ///
-    /// A LuauError of MEMORY.
+    /// A LuauError of MEMORY, or of CONVERSION when the library's name is a
+    /// global that isn't a table.
+    ///
+    /// # Panics
+    ///
+    /// For a name of two parts that aren't each a Luau name, of more
+    /// than two, or of one of Luau's own libraries, like `math`.
     @PanicsAtCaller
     Public Method SetAsync<A1, A2>(name: String,
                                    f: Func(A1, A2): (Task Throws Error)) Throws LuauError
@@ -2559,8 +2823,8 @@ Extend LuauState
         Try SetNamedFunction(name, Try WrapAsync(f, name))
         Local types: String[] = [TypeName<A1>(), TypeName<A2>()]
         DeclareFunction(name, types, Null)
-        A1.LuauDeclare(DeclaredRecords)
-        A2.LuauDeclare(DeclaredRecords)
+        A1.LuauDeclare(Self, True)
+        A2.LuauDeclare(Self, True)
     End Method
 
     /// `f`, a function of 2 arguments that gives a Task, which throws, an Async Function's, as a Luau
@@ -2592,11 +2856,18 @@ Extend LuauState
     End Method
 
     /// Sets the global `name` to `f`, a function of 3 arguments that gives a Task of a result, as a Luau
-    /// function, as [WrapAsync] makes it.
+    /// function, as [WrapAsync] makes it: for a name of two parts, like `Doors.Open`, `Open`
+    /// in the global table `Doors`, a library, which is made when there's none.
     ///
     /// # Errors
     ///
-    /// A LuauError of MEMORY.
+    /// A LuauError of MEMORY, or of CONVERSION when the library's name is a
+    /// global that isn't a table.
+    ///
+    /// # Panics
+    ///
+    /// For a name of two parts that aren't each a Luau name, of more
+    /// than two, or of one of Luau's own libraries, like `math`.
     @PanicsAtCaller
     Public Method SetAsync<A1, A2, A3, R>(name: String,
                                           f: Func(A1, A2, A3): Task<R>) Throws LuauError
@@ -2607,10 +2878,10 @@ Extend LuauState
         Try SetNamedFunction(name, Try WrapAsync(f, name))
         Local types: String[] = [TypeName<A1>(), TypeName<A2>(), TypeName<A3>()]
         DeclareFunction(name, types, TypeName<R>())
-        A1.LuauDeclare(DeclaredRecords)
-        A2.LuauDeclare(DeclaredRecords)
-        A3.LuauDeclare(DeclaredRecords)
-        R.LuauDeclare(DeclaredRecords)
+        A1.LuauDeclare(Self, True)
+        A2.LuauDeclare(Self, True)
+        A3.LuauDeclare(Self, True)
+        R.LuauDeclare(Self, False)
     End Method
 
     /// `f`, a function of 3 arguments that gives a Task of a result, an Async Function's, as a Luau
@@ -2644,11 +2915,18 @@ Extend LuauState
     End Method
 
     /// Sets the global `name` to `f`, a function of 3 arguments that gives a Task of a result, which throws, as a Luau
-    /// function, as [WrapAsync] makes it.
+    /// function, as [WrapAsync] makes it: for a name of two parts, like `Doors.Open`, `Open`
+    /// in the global table `Doors`, a library, which is made when there's none.
     ///
     /// # Errors
     ///
-    /// A LuauError of MEMORY.
+    /// A LuauError of MEMORY, or of CONVERSION when the library's name is a
+    /// global that isn't a table.
+    ///
+    /// # Panics
+    ///
+    /// For a name of two parts that aren't each a Luau name, of more
+    /// than two, or of one of Luau's own libraries, like `math`.
     @PanicsAtCaller
     Public Method SetAsync<A1, A2, A3, R>(name: String,
                                           f: Func(A1, A2,
@@ -2660,10 +2938,10 @@ Extend LuauState
         Try SetNamedFunction(name, Try WrapAsync(f, name))
         Local types: String[] = [TypeName<A1>(), TypeName<A2>(), TypeName<A3>()]
         DeclareFunction(name, types, TypeName<R>())
-        A1.LuauDeclare(DeclaredRecords)
-        A2.LuauDeclare(DeclaredRecords)
-        A3.LuauDeclare(DeclaredRecords)
-        R.LuauDeclare(DeclaredRecords)
+        A1.LuauDeclare(Self, True)
+        A2.LuauDeclare(Self, True)
+        A3.LuauDeclare(Self, True)
+        R.LuauDeclare(Self, False)
     End Method
 
     /// `f`, a function of 3 arguments that gives a Task of a result, which throws, an Async Function's, as a Luau
@@ -2698,11 +2976,18 @@ Extend LuauState
     End Method
 
     /// Sets the global `name` to `f`, a function of 3 arguments that gives a Task, as a Luau
-    /// function, as [WrapAsync] makes it.
+    /// function, as [WrapAsync] makes it: for a name of two parts, like `Doors.Open`, `Open`
+    /// in the global table `Doors`, a library, which is made when there's none.
     ///
     /// # Errors
     ///
-    /// A LuauError of MEMORY.
+    /// A LuauError of MEMORY, or of CONVERSION when the library's name is a
+    /// global that isn't a table.
+    ///
+    /// # Panics
+    ///
+    /// For a name of two parts that aren't each a Luau name, of more
+    /// than two, or of one of Luau's own libraries, like `math`.
     @PanicsAtCaller
     Public Method SetAsync<A1, A2, A3>(name: String, f: Func(A1, A2, A3): Task) Throws LuauError
         Where A1: LuauType
@@ -2711,9 +2996,9 @@ Extend LuauState
         Try SetNamedFunction(name, Try WrapAsync(f, name))
         Local types: String[] = [TypeName<A1>(), TypeName<A2>(), TypeName<A3>()]
         DeclareFunction(name, types, Null)
-        A1.LuauDeclare(DeclaredRecords)
-        A2.LuauDeclare(DeclaredRecords)
-        A3.LuauDeclare(DeclaredRecords)
+        A1.LuauDeclare(Self, True)
+        A2.LuauDeclare(Self, True)
+        A3.LuauDeclare(Self, True)
     End Method
 
     /// `f`, a function of 3 arguments that gives a Task, an Async Function's, as a Luau
@@ -2746,11 +3031,18 @@ Extend LuauState
     End Method
 
     /// Sets the global `name` to `f`, a function of 3 arguments that gives a Task, which throws, as a Luau
-    /// function, as [WrapAsync] makes it.
+    /// function, as [WrapAsync] makes it: for a name of two parts, like `Doors.Open`, `Open`
+    /// in the global table `Doors`, a library, which is made when there's none.
     ///
     /// # Errors
     ///
-    /// A LuauError of MEMORY.
+    /// A LuauError of MEMORY, or of CONVERSION when the library's name is a
+    /// global that isn't a table.
+    ///
+    /// # Panics
+    ///
+    /// For a name of two parts that aren't each a Luau name, of more
+    /// than two, or of one of Luau's own libraries, like `math`.
     @PanicsAtCaller
     Public Method SetAsync<A1, A2, A3>(name: String,
                                        f: Func(A1, A2, A3): (Task Throws Error)) Throws LuauError
@@ -2760,9 +3052,9 @@ Extend LuauState
         Try SetNamedFunction(name, Try WrapAsync(f, name))
         Local types: String[] = [TypeName<A1>(), TypeName<A2>(), TypeName<A3>()]
         DeclareFunction(name, types, Null)
-        A1.LuauDeclare(DeclaredRecords)
-        A2.LuauDeclare(DeclaredRecords)
-        A3.LuauDeclare(DeclaredRecords)
+        A1.LuauDeclare(Self, True)
+        A2.LuauDeclare(Self, True)
+        A3.LuauDeclare(Self, True)
     End Method
 
     /// `f`, a function of 3 arguments that gives a Task, which throws, an Async Function's, as a Luau
@@ -2796,11 +3088,18 @@ Extend LuauState
     End Method
 
     /// Sets the global `name` to `f`, a function of 4 arguments that gives a Task of a result, as a Luau
-    /// function, as [WrapAsync] makes it.
+    /// function, as [WrapAsync] makes it: for a name of two parts, like `Doors.Open`, `Open`
+    /// in the global table `Doors`, a library, which is made when there's none.
     ///
     /// # Errors
     ///
-    /// A LuauError of MEMORY.
+    /// A LuauError of MEMORY, or of CONVERSION when the library's name is a
+    /// global that isn't a table.
+    ///
+    /// # Panics
+    ///
+    /// For a name of two parts that aren't each a Luau name, of more
+    /// than two, or of one of Luau's own libraries, like `math`.
     @PanicsAtCaller
     Public Method SetAsync<A1, A2, A3, A4, R>(name: String,
                                               f: Func(A1, A2, A3, A4): Task<R>) Throws LuauError
@@ -2812,11 +3111,11 @@ Extend LuauState
         Try SetNamedFunction(name, Try WrapAsync(f, name))
         Local types: String[] = [TypeName<A1>(), TypeName<A2>(), TypeName<A3>(), TypeName<A4>()]
         DeclareFunction(name, types, TypeName<R>())
-        A1.LuauDeclare(DeclaredRecords)
-        A2.LuauDeclare(DeclaredRecords)
-        A3.LuauDeclare(DeclaredRecords)
-        A4.LuauDeclare(DeclaredRecords)
-        R.LuauDeclare(DeclaredRecords)
+        A1.LuauDeclare(Self, True)
+        A2.LuauDeclare(Self, True)
+        A3.LuauDeclare(Self, True)
+        A4.LuauDeclare(Self, True)
+        R.LuauDeclare(Self, False)
     End Method
 
     /// `f`, a function of 4 arguments that gives a Task of a result, an Async Function's, as a Luau
@@ -2853,11 +3152,18 @@ Extend LuauState
     End Method
 
     /// Sets the global `name` to `f`, a function of 4 arguments that gives a Task of a result, which throws, as a Luau
-    /// function, as [WrapAsync] makes it.
+    /// function, as [WrapAsync] makes it: for a name of two parts, like `Doors.Open`, `Open`
+    /// in the global table `Doors`, a library, which is made when there's none.
     ///
     /// # Errors
     ///
-    /// A LuauError of MEMORY.
+    /// A LuauError of MEMORY, or of CONVERSION when the library's name is a
+    /// global that isn't a table.
+    ///
+    /// # Panics
+    ///
+    /// For a name of two parts that aren't each a Luau name, of more
+    /// than two, or of one of Luau's own libraries, like `math`.
     @PanicsAtCaller
     Public Method SetAsync<A1, A2, A3, A4, R>(name: String,
                                               f: Func(A1, A2, A3,
@@ -2870,11 +3176,11 @@ Extend LuauState
         Try SetNamedFunction(name, Try WrapAsync(f, name))
         Local types: String[] = [TypeName<A1>(), TypeName<A2>(), TypeName<A3>(), TypeName<A4>()]
         DeclareFunction(name, types, TypeName<R>())
-        A1.LuauDeclare(DeclaredRecords)
-        A2.LuauDeclare(DeclaredRecords)
-        A3.LuauDeclare(DeclaredRecords)
-        A4.LuauDeclare(DeclaredRecords)
-        R.LuauDeclare(DeclaredRecords)
+        A1.LuauDeclare(Self, True)
+        A2.LuauDeclare(Self, True)
+        A3.LuauDeclare(Self, True)
+        A4.LuauDeclare(Self, True)
+        R.LuauDeclare(Self, False)
     End Method
 
     /// `f`, a function of 4 arguments that gives a Task of a result, which throws, an Async Function's, as a Luau
@@ -2912,11 +3218,18 @@ Extend LuauState
     End Method
 
     /// Sets the global `name` to `f`, a function of 4 arguments that gives a Task, as a Luau
-    /// function, as [WrapAsync] makes it.
+    /// function, as [WrapAsync] makes it: for a name of two parts, like `Doors.Open`, `Open`
+    /// in the global table `Doors`, a library, which is made when there's none.
     ///
     /// # Errors
     ///
-    /// A LuauError of MEMORY.
+    /// A LuauError of MEMORY, or of CONVERSION when the library's name is a
+    /// global that isn't a table.
+    ///
+    /// # Panics
+    ///
+    /// For a name of two parts that aren't each a Luau name, of more
+    /// than two, or of one of Luau's own libraries, like `math`.
     @PanicsAtCaller
     Public Method SetAsync<A1, A2, A3, A4>(name: String,
                                            f: Func(A1, A2, A3, A4): Task) Throws LuauError
@@ -2927,10 +3240,10 @@ Extend LuauState
         Try SetNamedFunction(name, Try WrapAsync(f, name))
         Local types: String[] = [TypeName<A1>(), TypeName<A2>(), TypeName<A3>(), TypeName<A4>()]
         DeclareFunction(name, types, Null)
-        A1.LuauDeclare(DeclaredRecords)
-        A2.LuauDeclare(DeclaredRecords)
-        A3.LuauDeclare(DeclaredRecords)
-        A4.LuauDeclare(DeclaredRecords)
+        A1.LuauDeclare(Self, True)
+        A2.LuauDeclare(Self, True)
+        A3.LuauDeclare(Self, True)
+        A4.LuauDeclare(Self, True)
     End Method
 
     /// `f`, a function of 4 arguments that gives a Task, an Async Function's, as a Luau
@@ -2966,11 +3279,18 @@ Extend LuauState
     End Method
 
     /// Sets the global `name` to `f`, a function of 4 arguments that gives a Task, which throws, as a Luau
-    /// function, as [WrapAsync] makes it.
+    /// function, as [WrapAsync] makes it: for a name of two parts, like `Doors.Open`, `Open`
+    /// in the global table `Doors`, a library, which is made when there's none.
     ///
     /// # Errors
     ///
-    /// A LuauError of MEMORY.
+    /// A LuauError of MEMORY, or of CONVERSION when the library's name is a
+    /// global that isn't a table.
+    ///
+    /// # Panics
+    ///
+    /// For a name of two parts that aren't each a Luau name, of more
+    /// than two, or of one of Luau's own libraries, like `math`.
     @PanicsAtCaller
     Public Method SetAsync<A1, A2, A3, A4>(name: String,
                                            f: Func(A1, A2, A3,
@@ -2982,10 +3302,10 @@ Extend LuauState
         Try SetNamedFunction(name, Try WrapAsync(f, name))
         Local types: String[] = [TypeName<A1>(), TypeName<A2>(), TypeName<A3>(), TypeName<A4>()]
         DeclareFunction(name, types, Null)
-        A1.LuauDeclare(DeclaredRecords)
-        A2.LuauDeclare(DeclaredRecords)
-        A3.LuauDeclare(DeclaredRecords)
-        A4.LuauDeclare(DeclaredRecords)
+        A1.LuauDeclare(Self, True)
+        A2.LuauDeclare(Self, True)
+        A3.LuauDeclare(Self, True)
+        A4.LuauDeclare(Self, True)
     End Method
 
     /// `f`, a function of 4 arguments that gives a Task, which throws, an Async Function's, as a Luau
@@ -3022,11 +3342,18 @@ Extend LuauState
     End Method
 
     /// Sets the global `name` to `f`, a function of 5 arguments that gives a Task of a result, as a Luau
-    /// function, as [WrapAsync] makes it.
+    /// function, as [WrapAsync] makes it: for a name of two parts, like `Doors.Open`, `Open`
+    /// in the global table `Doors`, a library, which is made when there's none.
     ///
     /// # Errors
     ///
-    /// A LuauError of MEMORY.
+    /// A LuauError of MEMORY, or of CONVERSION when the library's name is a
+    /// global that isn't a table.
+    ///
+    /// # Panics
+    ///
+    /// For a name of two parts that aren't each a Luau name, of more
+    /// than two, or of one of Luau's own libraries, like `math`.
     @PanicsAtCaller
     Public Method SetAsync<A1, A2, A3, A4, A5, R>(name: String,
                                                   f: Func(A1, A2, A3, A4,
@@ -3041,12 +3368,12 @@ Extend LuauState
         Local types: String[] = [TypeName<A1>(), TypeName<A2>(), TypeName<A3>(), TypeName<A4>(),
                                  TypeName<A5>()]
         DeclareFunction(name, types, TypeName<R>())
-        A1.LuauDeclare(DeclaredRecords)
-        A2.LuauDeclare(DeclaredRecords)
-        A3.LuauDeclare(DeclaredRecords)
-        A4.LuauDeclare(DeclaredRecords)
-        A5.LuauDeclare(DeclaredRecords)
-        R.LuauDeclare(DeclaredRecords)
+        A1.LuauDeclare(Self, True)
+        A2.LuauDeclare(Self, True)
+        A3.LuauDeclare(Self, True)
+        A4.LuauDeclare(Self, True)
+        A5.LuauDeclare(Self, True)
+        R.LuauDeclare(Self, False)
     End Method
 
     /// `f`, a function of 5 arguments that gives a Task of a result, an Async Function's, as a Luau
@@ -3085,11 +3412,18 @@ Extend LuauState
     End Method
 
     /// Sets the global `name` to `f`, a function of 5 arguments that gives a Task of a result, which throws, as a Luau
-    /// function, as [WrapAsync] makes it.
+    /// function, as [WrapAsync] makes it: for a name of two parts, like `Doors.Open`, `Open`
+    /// in the global table `Doors`, a library, which is made when there's none.
     ///
     /// # Errors
     ///
-    /// A LuauError of MEMORY.
+    /// A LuauError of MEMORY, or of CONVERSION when the library's name is a
+    /// global that isn't a table.
+    ///
+    /// # Panics
+    ///
+    /// For a name of two parts that aren't each a Luau name, of more
+    /// than two, or of one of Luau's own libraries, like `math`.
     @PanicsAtCaller
     Public Method SetAsync<A1, A2, A3, A4, A5, R>(name: String,
                                                   f: Func(A1, A2, A3, A4, A5): (
@@ -3104,12 +3438,12 @@ Extend LuauState
         Local types: String[] = [TypeName<A1>(), TypeName<A2>(), TypeName<A3>(), TypeName<A4>(),
                                  TypeName<A5>()]
         DeclareFunction(name, types, TypeName<R>())
-        A1.LuauDeclare(DeclaredRecords)
-        A2.LuauDeclare(DeclaredRecords)
-        A3.LuauDeclare(DeclaredRecords)
-        A4.LuauDeclare(DeclaredRecords)
-        A5.LuauDeclare(DeclaredRecords)
-        R.LuauDeclare(DeclaredRecords)
+        A1.LuauDeclare(Self, True)
+        A2.LuauDeclare(Self, True)
+        A3.LuauDeclare(Self, True)
+        A4.LuauDeclare(Self, True)
+        A5.LuauDeclare(Self, True)
+        R.LuauDeclare(Self, False)
     End Method
 
     /// `f`, a function of 5 arguments that gives a Task of a result, which throws, an Async Function's, as a Luau
@@ -3150,11 +3484,18 @@ Extend LuauState
     End Method
 
     /// Sets the global `name` to `f`, a function of 5 arguments that gives a Task, as a Luau
-    /// function, as [WrapAsync] makes it.
+    /// function, as [WrapAsync] makes it: for a name of two parts, like `Doors.Open`, `Open`
+    /// in the global table `Doors`, a library, which is made when there's none.
     ///
     /// # Errors
     ///
-    /// A LuauError of MEMORY.
+    /// A LuauError of MEMORY, or of CONVERSION when the library's name is a
+    /// global that isn't a table.
+    ///
+    /// # Panics
+    ///
+    /// For a name of two parts that aren't each a Luau name, of more
+    /// than two, or of one of Luau's own libraries, like `math`.
     @PanicsAtCaller
     Public Method SetAsync<A1, A2, A3, A4, A5>(name: String,
                                                f: Func(A1, A2, A3, A4, A5): Task) Throws LuauError
@@ -3167,11 +3508,11 @@ Extend LuauState
         Local types: String[] = [TypeName<A1>(), TypeName<A2>(), TypeName<A3>(), TypeName<A4>(),
                                  TypeName<A5>()]
         DeclareFunction(name, types, Null)
-        A1.LuauDeclare(DeclaredRecords)
-        A2.LuauDeclare(DeclaredRecords)
-        A3.LuauDeclare(DeclaredRecords)
-        A4.LuauDeclare(DeclaredRecords)
-        A5.LuauDeclare(DeclaredRecords)
+        A1.LuauDeclare(Self, True)
+        A2.LuauDeclare(Self, True)
+        A3.LuauDeclare(Self, True)
+        A4.LuauDeclare(Self, True)
+        A5.LuauDeclare(Self, True)
     End Method
 
     /// `f`, a function of 5 arguments that gives a Task, an Async Function's, as a Luau
@@ -3209,11 +3550,18 @@ Extend LuauState
     End Method
 
     /// Sets the global `name` to `f`, a function of 5 arguments that gives a Task, which throws, as a Luau
-    /// function, as [WrapAsync] makes it.
+    /// function, as [WrapAsync] makes it: for a name of two parts, like `Doors.Open`, `Open`
+    /// in the global table `Doors`, a library, which is made when there's none.
     ///
     /// # Errors
     ///
-    /// A LuauError of MEMORY.
+    /// A LuauError of MEMORY, or of CONVERSION when the library's name is a
+    /// global that isn't a table.
+    ///
+    /// # Panics
+    ///
+    /// For a name of two parts that aren't each a Luau name, of more
+    /// than two, or of one of Luau's own libraries, like `math`.
     @PanicsAtCaller
     Public Method SetAsync<A1, A2, A3, A4, A5>(name: String,
                                                f: Func(A1, A2, A3, A4,
@@ -3227,11 +3575,11 @@ Extend LuauState
         Local types: String[] = [TypeName<A1>(), TypeName<A2>(), TypeName<A3>(), TypeName<A4>(),
                                  TypeName<A5>()]
         DeclareFunction(name, types, Null)
-        A1.LuauDeclare(DeclaredRecords)
-        A2.LuauDeclare(DeclaredRecords)
-        A3.LuauDeclare(DeclaredRecords)
-        A4.LuauDeclare(DeclaredRecords)
-        A5.LuauDeclare(DeclaredRecords)
+        A1.LuauDeclare(Self, True)
+        A2.LuauDeclare(Self, True)
+        A3.LuauDeclare(Self, True)
+        A4.LuauDeclare(Self, True)
+        A5.LuauDeclare(Self, True)
     End Method
 
     /// `f`, a function of 5 arguments that gives a Task, which throws, an Async Function's, as a Luau
@@ -3270,11 +3618,18 @@ Extend LuauState
     End Method
 
     /// Sets the global `name` to `f`, a function of 6 arguments that gives a Task of a result, as a Luau
-    /// function, as [WrapAsync] makes it.
+    /// function, as [WrapAsync] makes it: for a name of two parts, like `Doors.Open`, `Open`
+    /// in the global table `Doors`, a library, which is made when there's none.
     ///
     /// # Errors
     ///
-    /// A LuauError of MEMORY.
+    /// A LuauError of MEMORY, or of CONVERSION when the library's name is a
+    /// global that isn't a table.
+    ///
+    /// # Panics
+    ///
+    /// For a name of two parts that aren't each a Luau name, of more
+    /// than two, or of one of Luau's own libraries, like `math`.
     @PanicsAtCaller
     Public Method SetAsync<A1, A2, A3, A4, A5, A6, R>(name: String,
                                                       f: Func(A1, A2, A3, A4, A5,
@@ -3290,13 +3645,13 @@ Extend LuauState
         Local types: String[] = [TypeName<A1>(), TypeName<A2>(), TypeName<A3>(), TypeName<A4>(),
                                  TypeName<A5>(), TypeName<A6>()]
         DeclareFunction(name, types, TypeName<R>())
-        A1.LuauDeclare(DeclaredRecords)
-        A2.LuauDeclare(DeclaredRecords)
-        A3.LuauDeclare(DeclaredRecords)
-        A4.LuauDeclare(DeclaredRecords)
-        A5.LuauDeclare(DeclaredRecords)
-        A6.LuauDeclare(DeclaredRecords)
-        R.LuauDeclare(DeclaredRecords)
+        A1.LuauDeclare(Self, True)
+        A2.LuauDeclare(Self, True)
+        A3.LuauDeclare(Self, True)
+        A4.LuauDeclare(Self, True)
+        A5.LuauDeclare(Self, True)
+        A6.LuauDeclare(Self, True)
+        R.LuauDeclare(Self, False)
     End Method
 
     /// `f`, a function of 6 arguments that gives a Task of a result, an Async Function's, as a Luau
@@ -3337,11 +3692,18 @@ Extend LuauState
     End Method
 
     /// Sets the global `name` to `f`, a function of 6 arguments that gives a Task of a result, which throws, as a Luau
-    /// function, as [WrapAsync] makes it.
+    /// function, as [WrapAsync] makes it: for a name of two parts, like `Doors.Open`, `Open`
+    /// in the global table `Doors`, a library, which is made when there's none.
     ///
     /// # Errors
     ///
-    /// A LuauError of MEMORY.
+    /// A LuauError of MEMORY, or of CONVERSION when the library's name is a
+    /// global that isn't a table.
+    ///
+    /// # Panics
+    ///
+    /// For a name of two parts that aren't each a Luau name, of more
+    /// than two, or of one of Luau's own libraries, like `math`.
     @PanicsAtCaller
     Public Method SetAsync<A1, A2, A3, A4, A5, A6, R>(name: String,
                                                       f: Func(A1, A2, A3, A4, A5, A6): (
@@ -3357,13 +3719,13 @@ Extend LuauState
         Local types: String[] = [TypeName<A1>(), TypeName<A2>(), TypeName<A3>(), TypeName<A4>(),
                                  TypeName<A5>(), TypeName<A6>()]
         DeclareFunction(name, types, TypeName<R>())
-        A1.LuauDeclare(DeclaredRecords)
-        A2.LuauDeclare(DeclaredRecords)
-        A3.LuauDeclare(DeclaredRecords)
-        A4.LuauDeclare(DeclaredRecords)
-        A5.LuauDeclare(DeclaredRecords)
-        A6.LuauDeclare(DeclaredRecords)
-        R.LuauDeclare(DeclaredRecords)
+        A1.LuauDeclare(Self, True)
+        A2.LuauDeclare(Self, True)
+        A3.LuauDeclare(Self, True)
+        A4.LuauDeclare(Self, True)
+        A5.LuauDeclare(Self, True)
+        A6.LuauDeclare(Self, True)
+        R.LuauDeclare(Self, False)
     End Method
 
     /// `f`, a function of 6 arguments that gives a Task of a result, which throws, an Async Function's, as a Luau
@@ -3406,11 +3768,18 @@ Extend LuauState
     End Method
 
     /// Sets the global `name` to `f`, a function of 6 arguments that gives a Task, as a Luau
-    /// function, as [WrapAsync] makes it.
+    /// function, as [WrapAsync] makes it: for a name of two parts, like `Doors.Open`, `Open`
+    /// in the global table `Doors`, a library, which is made when there's none.
     ///
     /// # Errors
     ///
-    /// A LuauError of MEMORY.
+    /// A LuauError of MEMORY, or of CONVERSION when the library's name is a
+    /// global that isn't a table.
+    ///
+    /// # Panics
+    ///
+    /// For a name of two parts that aren't each a Luau name, of more
+    /// than two, or of one of Luau's own libraries, like `math`.
     @PanicsAtCaller
     Public Method SetAsync<A1, A2, A3, A4, A5, A6>(name: String,
                                                    f: Func(A1, A2, A3, A4, A5,
@@ -3425,12 +3794,12 @@ Extend LuauState
         Local types: String[] = [TypeName<A1>(), TypeName<A2>(), TypeName<A3>(), TypeName<A4>(),
                                  TypeName<A5>(), TypeName<A6>()]
         DeclareFunction(name, types, Null)
-        A1.LuauDeclare(DeclaredRecords)
-        A2.LuauDeclare(DeclaredRecords)
-        A3.LuauDeclare(DeclaredRecords)
-        A4.LuauDeclare(DeclaredRecords)
-        A5.LuauDeclare(DeclaredRecords)
-        A6.LuauDeclare(DeclaredRecords)
+        A1.LuauDeclare(Self, True)
+        A2.LuauDeclare(Self, True)
+        A3.LuauDeclare(Self, True)
+        A4.LuauDeclare(Self, True)
+        A5.LuauDeclare(Self, True)
+        A6.LuauDeclare(Self, True)
     End Method
 
     /// `f`, a function of 6 arguments that gives a Task, an Async Function's, as a Luau
@@ -3470,11 +3839,18 @@ Extend LuauState
     End Method
 
     /// Sets the global `name` to `f`, a function of 6 arguments that gives a Task, which throws, as a Luau
-    /// function, as [WrapAsync] makes it.
+    /// function, as [WrapAsync] makes it: for a name of two parts, like `Doors.Open`, `Open`
+    /// in the global table `Doors`, a library, which is made when there's none.
     ///
     /// # Errors
     ///
-    /// A LuauError of MEMORY.
+    /// A LuauError of MEMORY, or of CONVERSION when the library's name is a
+    /// global that isn't a table.
+    ///
+    /// # Panics
+    ///
+    /// For a name of two parts that aren't each a Luau name, of more
+    /// than two, or of one of Luau's own libraries, like `math`.
     @PanicsAtCaller
     Public Method SetAsync<A1, A2, A3, A4, A5, A6>(name: String,
                                                    f: Func(A1, A2, A3, A4, A5,
@@ -3490,12 +3866,12 @@ Extend LuauState
         Local types: String[] = [TypeName<A1>(), TypeName<A2>(), TypeName<A3>(), TypeName<A4>(),
                                  TypeName<A5>(), TypeName<A6>()]
         DeclareFunction(name, types, Null)
-        A1.LuauDeclare(DeclaredRecords)
-        A2.LuauDeclare(DeclaredRecords)
-        A3.LuauDeclare(DeclaredRecords)
-        A4.LuauDeclare(DeclaredRecords)
-        A5.LuauDeclare(DeclaredRecords)
-        A6.LuauDeclare(DeclaredRecords)
+        A1.LuauDeclare(Self, True)
+        A2.LuauDeclare(Self, True)
+        A3.LuauDeclare(Self, True)
+        A4.LuauDeclare(Self, True)
+        A5.LuauDeclare(Self, True)
+        A6.LuauDeclare(Self, True)
     End Method
 
     /// `f`, a function of 6 arguments that gives a Task, which throws, an Async Function's, as a Luau
@@ -3537,11 +3913,18 @@ Extend LuauState
     End Method
 
     /// Sets the global `name` to `f`, a function of 7 arguments that gives a Task of a result, as a Luau
-    /// function, as [WrapAsync] makes it.
+    /// function, as [WrapAsync] makes it: for a name of two parts, like `Doors.Open`, `Open`
+    /// in the global table `Doors`, a library, which is made when there's none.
     ///
     /// # Errors
     ///
-    /// A LuauError of MEMORY.
+    /// A LuauError of MEMORY, or of CONVERSION when the library's name is a
+    /// global that isn't a table.
+    ///
+    /// # Panics
+    ///
+    /// For a name of two parts that aren't each a Luau name, of more
+    /// than two, or of one of Luau's own libraries, like `math`.
     @PanicsAtCaller
     Public Method SetAsync<A1, A2, A3, A4, A5, A6, A7, R>(name: String,
                                                           f: Func(A1, A2, A3, A4, A5, A6,
@@ -3558,14 +3941,14 @@ Extend LuauState
         Local types: String[] = [TypeName<A1>(), TypeName<A2>(), TypeName<A3>(), TypeName<A4>(),
                                  TypeName<A5>(), TypeName<A6>(), TypeName<A7>()]
         DeclareFunction(name, types, TypeName<R>())
-        A1.LuauDeclare(DeclaredRecords)
-        A2.LuauDeclare(DeclaredRecords)
-        A3.LuauDeclare(DeclaredRecords)
-        A4.LuauDeclare(DeclaredRecords)
-        A5.LuauDeclare(DeclaredRecords)
-        A6.LuauDeclare(DeclaredRecords)
-        A7.LuauDeclare(DeclaredRecords)
-        R.LuauDeclare(DeclaredRecords)
+        A1.LuauDeclare(Self, True)
+        A2.LuauDeclare(Self, True)
+        A3.LuauDeclare(Self, True)
+        A4.LuauDeclare(Self, True)
+        A5.LuauDeclare(Self, True)
+        A6.LuauDeclare(Self, True)
+        A7.LuauDeclare(Self, True)
+        R.LuauDeclare(Self, False)
     End Method
 
     /// `f`, a function of 7 arguments that gives a Task of a result, an Async Function's, as a Luau
@@ -3608,11 +3991,18 @@ Extend LuauState
     End Method
 
     /// Sets the global `name` to `f`, a function of 7 arguments that gives a Task of a result, which throws, as a Luau
-    /// function, as [WrapAsync] makes it.
+    /// function, as [WrapAsync] makes it: for a name of two parts, like `Doors.Open`, `Open`
+    /// in the global table `Doors`, a library, which is made when there's none.
     ///
     /// # Errors
     ///
-    /// A LuauError of MEMORY.
+    /// A LuauError of MEMORY, or of CONVERSION when the library's name is a
+    /// global that isn't a table.
+    ///
+    /// # Panics
+    ///
+    /// For a name of two parts that aren't each a Luau name, of more
+    /// than two, or of one of Luau's own libraries, like `math`.
     @PanicsAtCaller
     Public Method SetAsync<A1, A2, A3, A4, A5, A6, A7, R>(name: String, f: Func(A1, A2, A3, A4, A5, A6, A7): (Task<R> Throws Error)) Throws LuauError
         Where A1: LuauType
@@ -3627,14 +4017,14 @@ Extend LuauState
         Local types: String[] = [TypeName<A1>(), TypeName<A2>(), TypeName<A3>(), TypeName<A4>(),
                                  TypeName<A5>(), TypeName<A6>(), TypeName<A7>()]
         DeclareFunction(name, types, TypeName<R>())
-        A1.LuauDeclare(DeclaredRecords)
-        A2.LuauDeclare(DeclaredRecords)
-        A3.LuauDeclare(DeclaredRecords)
-        A4.LuauDeclare(DeclaredRecords)
-        A5.LuauDeclare(DeclaredRecords)
-        A6.LuauDeclare(DeclaredRecords)
-        A7.LuauDeclare(DeclaredRecords)
-        R.LuauDeclare(DeclaredRecords)
+        A1.LuauDeclare(Self, True)
+        A2.LuauDeclare(Self, True)
+        A3.LuauDeclare(Self, True)
+        A4.LuauDeclare(Self, True)
+        A5.LuauDeclare(Self, True)
+        A6.LuauDeclare(Self, True)
+        A7.LuauDeclare(Self, True)
+        R.LuauDeclare(Self, False)
     End Method
 
     /// `f`, a function of 7 arguments that gives a Task of a result, which throws, an Async Function's, as a Luau
@@ -3676,11 +4066,18 @@ Extend LuauState
     End Method
 
     /// Sets the global `name` to `f`, a function of 7 arguments that gives a Task, as a Luau
-    /// function, as [WrapAsync] makes it.
+    /// function, as [WrapAsync] makes it: for a name of two parts, like `Doors.Open`, `Open`
+    /// in the global table `Doors`, a library, which is made when there's none.
     ///
     /// # Errors
     ///
-    /// A LuauError of MEMORY.
+    /// A LuauError of MEMORY, or of CONVERSION when the library's name is a
+    /// global that isn't a table.
+    ///
+    /// # Panics
+    ///
+    /// For a name of two parts that aren't each a Luau name, of more
+    /// than two, or of one of Luau's own libraries, like `math`.
     @PanicsAtCaller
     Public Method SetAsync<A1, A2, A3, A4, A5, A6, A7>(name: String,
                                                        f: Func(A1, A2, A3, A4, A5, A6,
@@ -3696,13 +4093,13 @@ Extend LuauState
         Local types: String[] = [TypeName<A1>(), TypeName<A2>(), TypeName<A3>(), TypeName<A4>(),
                                  TypeName<A5>(), TypeName<A6>(), TypeName<A7>()]
         DeclareFunction(name, types, Null)
-        A1.LuauDeclare(DeclaredRecords)
-        A2.LuauDeclare(DeclaredRecords)
-        A3.LuauDeclare(DeclaredRecords)
-        A4.LuauDeclare(DeclaredRecords)
-        A5.LuauDeclare(DeclaredRecords)
-        A6.LuauDeclare(DeclaredRecords)
-        A7.LuauDeclare(DeclaredRecords)
+        A1.LuauDeclare(Self, True)
+        A2.LuauDeclare(Self, True)
+        A3.LuauDeclare(Self, True)
+        A4.LuauDeclare(Self, True)
+        A5.LuauDeclare(Self, True)
+        A6.LuauDeclare(Self, True)
+        A7.LuauDeclare(Self, True)
     End Method
 
     /// `f`, a function of 7 arguments that gives a Task, an Async Function's, as a Luau
@@ -3744,11 +4141,18 @@ Extend LuauState
     End Method
 
     /// Sets the global `name` to `f`, a function of 7 arguments that gives a Task, which throws, as a Luau
-    /// function, as [WrapAsync] makes it.
+    /// function, as [WrapAsync] makes it: for a name of two parts, like `Doors.Open`, `Open`
+    /// in the global table `Doors`, a library, which is made when there's none.
     ///
     /// # Errors
     ///
-    /// A LuauError of MEMORY.
+    /// A LuauError of MEMORY, or of CONVERSION when the library's name is a
+    /// global that isn't a table.
+    ///
+    /// # Panics
+    ///
+    /// For a name of two parts that aren't each a Luau name, of more
+    /// than two, or of one of Luau's own libraries, like `math`.
     @PanicsAtCaller
     Public Method SetAsync<A1, A2, A3, A4, A5, A6, A7>(name: String,
                                                        f: Func(A1, A2, A3, A4, A5, A6, A7): (
@@ -3764,13 +4168,13 @@ Extend LuauState
         Local types: String[] = [TypeName<A1>(), TypeName<A2>(), TypeName<A3>(), TypeName<A4>(),
                                  TypeName<A5>(), TypeName<A6>(), TypeName<A7>()]
         DeclareFunction(name, types, Null)
-        A1.LuauDeclare(DeclaredRecords)
-        A2.LuauDeclare(DeclaredRecords)
-        A3.LuauDeclare(DeclaredRecords)
-        A4.LuauDeclare(DeclaredRecords)
-        A5.LuauDeclare(DeclaredRecords)
-        A6.LuauDeclare(DeclaredRecords)
-        A7.LuauDeclare(DeclaredRecords)
+        A1.LuauDeclare(Self, True)
+        A2.LuauDeclare(Self, True)
+        A3.LuauDeclare(Self, True)
+        A4.LuauDeclare(Self, True)
+        A5.LuauDeclare(Self, True)
+        A6.LuauDeclare(Self, True)
+        A7.LuauDeclare(Self, True)
     End Method
 
     /// `f`, a function of 7 arguments that gives a Task, which throws, an Async Function's, as a Luau
@@ -3814,11 +4218,18 @@ Extend LuauState
     End Method
 
     /// Sets the global `name` to `f`, a function of 8 arguments that gives a Task of a result, as a Luau
-    /// function, as [WrapAsync] makes it.
+    /// function, as [WrapAsync] makes it: for a name of two parts, like `Doors.Open`, `Open`
+    /// in the global table `Doors`, a library, which is made when there's none.
     ///
     /// # Errors
     ///
-    /// A LuauError of MEMORY.
+    /// A LuauError of MEMORY, or of CONVERSION when the library's name is a
+    /// global that isn't a table.
+    ///
+    /// # Panics
+    ///
+    /// For a name of two parts that aren't each a Luau name, of more
+    /// than two, or of one of Luau's own libraries, like `math`.
     @PanicsAtCaller
     Public Method SetAsync<A1, A2, A3, A4, A5, A6, A7, A8, R>(name: String,
                                                               f: Func(A1, A2, A3, A4, A5, A6, A7,
@@ -3836,15 +4247,15 @@ Extend LuauState
         Local types: String[] = [TypeName<A1>(), TypeName<A2>(), TypeName<A3>(), TypeName<A4>(),
                                  TypeName<A5>(), TypeName<A6>(), TypeName<A7>(), TypeName<A8>()]
         DeclareFunction(name, types, TypeName<R>())
-        A1.LuauDeclare(DeclaredRecords)
-        A2.LuauDeclare(DeclaredRecords)
-        A3.LuauDeclare(DeclaredRecords)
-        A4.LuauDeclare(DeclaredRecords)
-        A5.LuauDeclare(DeclaredRecords)
-        A6.LuauDeclare(DeclaredRecords)
-        A7.LuauDeclare(DeclaredRecords)
-        A8.LuauDeclare(DeclaredRecords)
-        R.LuauDeclare(DeclaredRecords)
+        A1.LuauDeclare(Self, True)
+        A2.LuauDeclare(Self, True)
+        A3.LuauDeclare(Self, True)
+        A4.LuauDeclare(Self, True)
+        A5.LuauDeclare(Self, True)
+        A6.LuauDeclare(Self, True)
+        A7.LuauDeclare(Self, True)
+        A8.LuauDeclare(Self, True)
+        R.LuauDeclare(Self, False)
     End Method
 
     /// `f`, a function of 8 arguments that gives a Task of a result, an Async Function's, as a Luau
@@ -3887,11 +4298,18 @@ Extend LuauState
     End Method
 
     /// Sets the global `name` to `f`, a function of 8 arguments that gives a Task of a result, which throws, as a Luau
-    /// function, as [WrapAsync] makes it.
+    /// function, as [WrapAsync] makes it: for a name of two parts, like `Doors.Open`, `Open`
+    /// in the global table `Doors`, a library, which is made when there's none.
     ///
     /// # Errors
     ///
-    /// A LuauError of MEMORY.
+    /// A LuauError of MEMORY, or of CONVERSION when the library's name is a
+    /// global that isn't a table.
+    ///
+    /// # Panics
+    ///
+    /// For a name of two parts that aren't each a Luau name, of more
+    /// than two, or of one of Luau's own libraries, like `math`.
     @PanicsAtCaller
     Public Method SetAsync<A1, A2, A3, A4, A5, A6, A7, A8, R>(name: String, f: Func(A1, A2, A3, A4, A5, A6, A7, A8): (Task<R> Throws Error)) Throws LuauError
         Where A1: LuauType
@@ -3907,15 +4325,15 @@ Extend LuauState
         Local types: String[] = [TypeName<A1>(), TypeName<A2>(), TypeName<A3>(), TypeName<A4>(),
                                  TypeName<A5>(), TypeName<A6>(), TypeName<A7>(), TypeName<A8>()]
         DeclareFunction(name, types, TypeName<R>())
-        A1.LuauDeclare(DeclaredRecords)
-        A2.LuauDeclare(DeclaredRecords)
-        A3.LuauDeclare(DeclaredRecords)
-        A4.LuauDeclare(DeclaredRecords)
-        A5.LuauDeclare(DeclaredRecords)
-        A6.LuauDeclare(DeclaredRecords)
-        A7.LuauDeclare(DeclaredRecords)
-        A8.LuauDeclare(DeclaredRecords)
-        R.LuauDeclare(DeclaredRecords)
+        A1.LuauDeclare(Self, True)
+        A2.LuauDeclare(Self, True)
+        A3.LuauDeclare(Self, True)
+        A4.LuauDeclare(Self, True)
+        A5.LuauDeclare(Self, True)
+        A6.LuauDeclare(Self, True)
+        A7.LuauDeclare(Self, True)
+        A8.LuauDeclare(Self, True)
+        R.LuauDeclare(Self, False)
     End Method
 
     /// `f`, a function of 8 arguments that gives a Task of a result, which throws, an Async Function's, as a Luau
@@ -3959,11 +4377,18 @@ Extend LuauState
     End Method
 
     /// Sets the global `name` to `f`, a function of 8 arguments that gives a Task, as a Luau
-    /// function, as [WrapAsync] makes it.
+    /// function, as [WrapAsync] makes it: for a name of two parts, like `Doors.Open`, `Open`
+    /// in the global table `Doors`, a library, which is made when there's none.
     ///
     /// # Errors
     ///
-    /// A LuauError of MEMORY.
+    /// A LuauError of MEMORY, or of CONVERSION when the library's name is a
+    /// global that isn't a table.
+    ///
+    /// # Panics
+    ///
+    /// For a name of two parts that aren't each a Luau name, of more
+    /// than two, or of one of Luau's own libraries, like `math`.
     @PanicsAtCaller
     Public Method SetAsync<A1, A2, A3, A4, A5, A6, A7, A8>(name: String,
                                                            f: Func(A1, A2, A3, A4, A5, A6, A7,
@@ -3980,14 +4405,14 @@ Extend LuauState
         Local types: String[] = [TypeName<A1>(), TypeName<A2>(), TypeName<A3>(), TypeName<A4>(),
                                  TypeName<A5>(), TypeName<A6>(), TypeName<A7>(), TypeName<A8>()]
         DeclareFunction(name, types, Null)
-        A1.LuauDeclare(DeclaredRecords)
-        A2.LuauDeclare(DeclaredRecords)
-        A3.LuauDeclare(DeclaredRecords)
-        A4.LuauDeclare(DeclaredRecords)
-        A5.LuauDeclare(DeclaredRecords)
-        A6.LuauDeclare(DeclaredRecords)
-        A7.LuauDeclare(DeclaredRecords)
-        A8.LuauDeclare(DeclaredRecords)
+        A1.LuauDeclare(Self, True)
+        A2.LuauDeclare(Self, True)
+        A3.LuauDeclare(Self, True)
+        A4.LuauDeclare(Self, True)
+        A5.LuauDeclare(Self, True)
+        A6.LuauDeclare(Self, True)
+        A7.LuauDeclare(Self, True)
+        A8.LuauDeclare(Self, True)
     End Method
 
     /// `f`, a function of 8 arguments that gives a Task, an Async Function's, as a Luau
@@ -4029,11 +4454,18 @@ Extend LuauState
     End Method
 
     /// Sets the global `name` to `f`, a function of 8 arguments that gives a Task, which throws, as a Luau
-    /// function, as [WrapAsync] makes it.
+    /// function, as [WrapAsync] makes it: for a name of two parts, like `Doors.Open`, `Open`
+    /// in the global table `Doors`, a library, which is made when there's none.
     ///
     /// # Errors
     ///
-    /// A LuauError of MEMORY.
+    /// A LuauError of MEMORY, or of CONVERSION when the library's name is a
+    /// global that isn't a table.
+    ///
+    /// # Panics
+    ///
+    /// For a name of two parts that aren't each a Luau name, of more
+    /// than two, or of one of Luau's own libraries, like `math`.
     @PanicsAtCaller
     Public Method SetAsync<A1, A2, A3, A4, A5, A6, A7, A8>(name: String, f: Func(A1, A2, A3, A4, A5, A6, A7, A8): (Task Throws Error)) Throws LuauError
         Where A1: LuauType
@@ -4048,14 +4480,14 @@ Extend LuauState
         Local types: String[] = [TypeName<A1>(), TypeName<A2>(), TypeName<A3>(), TypeName<A4>(),
                                  TypeName<A5>(), TypeName<A6>(), TypeName<A7>(), TypeName<A8>()]
         DeclareFunction(name, types, Null)
-        A1.LuauDeclare(DeclaredRecords)
-        A2.LuauDeclare(DeclaredRecords)
-        A3.LuauDeclare(DeclaredRecords)
-        A4.LuauDeclare(DeclaredRecords)
-        A5.LuauDeclare(DeclaredRecords)
-        A6.LuauDeclare(DeclaredRecords)
-        A7.LuauDeclare(DeclaredRecords)
-        A8.LuauDeclare(DeclaredRecords)
+        A1.LuauDeclare(Self, True)
+        A2.LuauDeclare(Self, True)
+        A3.LuauDeclare(Self, True)
+        A4.LuauDeclare(Self, True)
+        A5.LuauDeclare(Self, True)
+        A6.LuauDeclare(Self, True)
+        A7.LuauDeclare(Self, True)
+        A8.LuauDeclare(Self, True)
     End Method
 
     /// `f`, a function of 8 arguments that gives a Task, which throws, an Async Function's, as a Luau
@@ -4125,7 +4557,7 @@ Extend LuauState
             type.Claim(0, name, m.Name)
             Local types: String[] = []
             type.Declare(LuauDeclaredKind.METHOD, name, types, TypeName<R>())
-            R.LuauDeclare(DeclaredRecords)
+            R.LuauDeclare(Self, False)
             type.Methods[name] = Function(slots: LuauSlots, object: T): Int32
                 Try
                     Return Try slots.Result(m.Call(object))
@@ -4143,7 +4575,7 @@ Extend LuauState
             type.Claim(0, name, m.Name)
             Local types: String[] = []
             type.Declare(LuauDeclaredKind.METHOD, name, types, TypeName<R>())
-            R.LuauDeclare(DeclaredRecords)
+            R.LuauDeclare(Self, False)
             type.Methods[name] = Function(slots: LuauSlots, object: T): Int32
                 Try
                     Return Try slots.Result(Try m.Call(object))
@@ -4190,8 +4622,8 @@ Extend LuauState
             type.Claim(0, name, m.Name)
             Local types: String[] = [TypeName<A1>()]
             type.Declare(LuauDeclaredKind.METHOD, name, types, TypeName<R>())
-            A1.LuauDeclare(DeclaredRecords)
-            R.LuauDeclare(DeclaredRecords)
+            A1.LuauDeclare(Self, True)
+            R.LuauDeclare(Self, False)
             type.Methods[name] = Function(slots: LuauSlots, object: T): Int32
                 Try
                     Local a1 = Try slots.Argument<A1>(1, name)
@@ -4211,8 +4643,8 @@ Extend LuauState
             type.Claim(0, name, m.Name)
             Local types: String[] = [TypeName<A1>()]
             type.Declare(LuauDeclaredKind.METHOD, name, types, TypeName<R>())
-            A1.LuauDeclare(DeclaredRecords)
-            R.LuauDeclare(DeclaredRecords)
+            A1.LuauDeclare(Self, True)
+            R.LuauDeclare(Self, False)
             type.Methods[name] = Function(slots: LuauSlots, object: T): Int32
                 Try
                     Local a1 = Try slots.Argument<A1>(1, name)
@@ -4230,7 +4662,7 @@ Extend LuauState
             type.Claim(0, name, m.Name)
             Local types: String[] = [TypeName<A1>()]
             type.Declare(LuauDeclaredKind.METHOD, name, types, Null)
-            A1.LuauDeclare(DeclaredRecords)
+            A1.LuauDeclare(Self, True)
             type.Methods[name] = Function(slots: LuauSlots, object: T): Int32
                 Try
                     Local a1 = Try slots.Argument<A1>(1, name)
@@ -4250,7 +4682,7 @@ Extend LuauState
             type.Claim(0, name, m.Name)
             Local types: String[] = [TypeName<A1>()]
             type.Declare(LuauDeclaredKind.METHOD, name, types, Null)
-            A1.LuauDeclare(DeclaredRecords)
+            A1.LuauDeclare(Self, True)
             type.Methods[name] = Function(slots: LuauSlots, object: T): Int32
                 Try
                     Local a1 = Try slots.Argument<A1>(1, name)
@@ -4271,9 +4703,9 @@ Extend LuauState
             type.Claim(0, name, m.Name)
             Local types: String[] = [TypeName<A1>(), TypeName<A2>()]
             type.Declare(LuauDeclaredKind.METHOD, name, types, TypeName<R>())
-            A1.LuauDeclare(DeclaredRecords)
-            A2.LuauDeclare(DeclaredRecords)
-            R.LuauDeclare(DeclaredRecords)
+            A1.LuauDeclare(Self, True)
+            A2.LuauDeclare(Self, True)
+            R.LuauDeclare(Self, False)
             type.Methods[name] = Function(slots: LuauSlots, object: T): Int32
                 Try
                     Local a1 = Try slots.Argument<A1>(1, name)
@@ -4295,9 +4727,9 @@ Extend LuauState
             type.Claim(0, name, m.Name)
             Local types: String[] = [TypeName<A1>(), TypeName<A2>()]
             type.Declare(LuauDeclaredKind.METHOD, name, types, TypeName<R>())
-            A1.LuauDeclare(DeclaredRecords)
-            A2.LuauDeclare(DeclaredRecords)
-            R.LuauDeclare(DeclaredRecords)
+            A1.LuauDeclare(Self, True)
+            A2.LuauDeclare(Self, True)
+            R.LuauDeclare(Self, False)
             type.Methods[name] = Function(slots: LuauSlots, object: T): Int32
                 Try
                     Local a1 = Try slots.Argument<A1>(1, name)
@@ -4317,8 +4749,8 @@ Extend LuauState
             type.Claim(0, name, m.Name)
             Local types: String[] = [TypeName<A1>(), TypeName<A2>()]
             type.Declare(LuauDeclaredKind.METHOD, name, types, Null)
-            A1.LuauDeclare(DeclaredRecords)
-            A2.LuauDeclare(DeclaredRecords)
+            A1.LuauDeclare(Self, True)
+            A2.LuauDeclare(Self, True)
             type.Methods[name] = Function(slots: LuauSlots, object: T): Int32
                 Try
                     Local a1 = Try slots.Argument<A1>(1, name)
@@ -4340,8 +4772,8 @@ Extend LuauState
             type.Claim(0, name, m.Name)
             Local types: String[] = [TypeName<A1>(), TypeName<A2>()]
             type.Declare(LuauDeclaredKind.METHOD, name, types, Null)
-            A1.LuauDeclare(DeclaredRecords)
-            A2.LuauDeclare(DeclaredRecords)
+            A1.LuauDeclare(Self, True)
+            A2.LuauDeclare(Self, True)
             type.Methods[name] = Function(slots: LuauSlots, object: T): Int32
                 Try
                     Local a1 = Try slots.Argument<A1>(1, name)
@@ -4364,10 +4796,10 @@ Extend LuauState
             type.Claim(0, name, m.Name)
             Local types: String[] = [TypeName<A1>(), TypeName<A2>(), TypeName<A3>()]
             type.Declare(LuauDeclaredKind.METHOD, name, types, TypeName<R>())
-            A1.LuauDeclare(DeclaredRecords)
-            A2.LuauDeclare(DeclaredRecords)
-            A3.LuauDeclare(DeclaredRecords)
-            R.LuauDeclare(DeclaredRecords)
+            A1.LuauDeclare(Self, True)
+            A2.LuauDeclare(Self, True)
+            A3.LuauDeclare(Self, True)
+            R.LuauDeclare(Self, False)
             type.Methods[name] = Function(slots: LuauSlots, object: T): Int32
                 Try
                     Local a1 = Try slots.Argument<A1>(1, name)
@@ -4391,10 +4823,10 @@ Extend LuauState
             type.Claim(0, name, m.Name)
             Local types: String[] = [TypeName<A1>(), TypeName<A2>(), TypeName<A3>()]
             type.Declare(LuauDeclaredKind.METHOD, name, types, TypeName<R>())
-            A1.LuauDeclare(DeclaredRecords)
-            A2.LuauDeclare(DeclaredRecords)
-            A3.LuauDeclare(DeclaredRecords)
-            R.LuauDeclare(DeclaredRecords)
+            A1.LuauDeclare(Self, True)
+            A2.LuauDeclare(Self, True)
+            A3.LuauDeclare(Self, True)
+            R.LuauDeclare(Self, False)
             type.Methods[name] = Function(slots: LuauSlots, object: T): Int32
                 Try
                     Local a1 = Try slots.Argument<A1>(1, name)
@@ -4416,9 +4848,9 @@ Extend LuauState
             type.Claim(0, name, m.Name)
             Local types: String[] = [TypeName<A1>(), TypeName<A2>(), TypeName<A3>()]
             type.Declare(LuauDeclaredKind.METHOD, name, types, Null)
-            A1.LuauDeclare(DeclaredRecords)
-            A2.LuauDeclare(DeclaredRecords)
-            A3.LuauDeclare(DeclaredRecords)
+            A1.LuauDeclare(Self, True)
+            A2.LuauDeclare(Self, True)
+            A3.LuauDeclare(Self, True)
             type.Methods[name] = Function(slots: LuauSlots, object: T): Int32
                 Try
                     Local a1 = Try slots.Argument<A1>(1, name)
@@ -4442,9 +4874,9 @@ Extend LuauState
             type.Claim(0, name, m.Name)
             Local types: String[] = [TypeName<A1>(), TypeName<A2>(), TypeName<A3>()]
             type.Declare(LuauDeclaredKind.METHOD, name, types, Null)
-            A1.LuauDeclare(DeclaredRecords)
-            A2.LuauDeclare(DeclaredRecords)
-            A3.LuauDeclare(DeclaredRecords)
+            A1.LuauDeclare(Self, True)
+            A2.LuauDeclare(Self, True)
+            A3.LuauDeclare(Self, True)
             type.Methods[name] = Function(slots: LuauSlots, object: T): Int32
                 Try
                     Local a1 = Try slots.Argument<A1>(1, name)
@@ -4469,11 +4901,11 @@ Extend LuauState
             type.Claim(0, name, m.Name)
             Local types: String[] = [TypeName<A1>(), TypeName<A2>(), TypeName<A3>(), TypeName<A4>()]
             type.Declare(LuauDeclaredKind.METHOD, name, types, TypeName<R>())
-            A1.LuauDeclare(DeclaredRecords)
-            A2.LuauDeclare(DeclaredRecords)
-            A3.LuauDeclare(DeclaredRecords)
-            A4.LuauDeclare(DeclaredRecords)
-            R.LuauDeclare(DeclaredRecords)
+            A1.LuauDeclare(Self, True)
+            A2.LuauDeclare(Self, True)
+            A3.LuauDeclare(Self, True)
+            A4.LuauDeclare(Self, True)
+            R.LuauDeclare(Self, False)
             type.Methods[name] = Function(slots: LuauSlots, object: T): Int32
                 Try
                     Local a1 = Try slots.Argument<A1>(1, name)
@@ -4499,11 +4931,11 @@ Extend LuauState
             type.Claim(0, name, m.Name)
             Local types: String[] = [TypeName<A1>(), TypeName<A2>(), TypeName<A3>(), TypeName<A4>()]
             type.Declare(LuauDeclaredKind.METHOD, name, types, TypeName<R>())
-            A1.LuauDeclare(DeclaredRecords)
-            A2.LuauDeclare(DeclaredRecords)
-            A3.LuauDeclare(DeclaredRecords)
-            A4.LuauDeclare(DeclaredRecords)
-            R.LuauDeclare(DeclaredRecords)
+            A1.LuauDeclare(Self, True)
+            A2.LuauDeclare(Self, True)
+            A3.LuauDeclare(Self, True)
+            A4.LuauDeclare(Self, True)
+            R.LuauDeclare(Self, False)
             type.Methods[name] = Function(slots: LuauSlots, object: T): Int32
                 Try
                     Local a1 = Try slots.Argument<A1>(1, name)
@@ -4527,10 +4959,10 @@ Extend LuauState
             type.Claim(0, name, m.Name)
             Local types: String[] = [TypeName<A1>(), TypeName<A2>(), TypeName<A3>(), TypeName<A4>()]
             type.Declare(LuauDeclaredKind.METHOD, name, types, Null)
-            A1.LuauDeclare(DeclaredRecords)
-            A2.LuauDeclare(DeclaredRecords)
-            A3.LuauDeclare(DeclaredRecords)
-            A4.LuauDeclare(DeclaredRecords)
+            A1.LuauDeclare(Self, True)
+            A2.LuauDeclare(Self, True)
+            A3.LuauDeclare(Self, True)
+            A4.LuauDeclare(Self, True)
             type.Methods[name] = Function(slots: LuauSlots, object: T): Int32
                 Try
                     Local a1 = Try slots.Argument<A1>(1, name)
@@ -4556,10 +4988,10 @@ Extend LuauState
             type.Claim(0, name, m.Name)
             Local types: String[] = [TypeName<A1>(), TypeName<A2>(), TypeName<A3>(), TypeName<A4>()]
             type.Declare(LuauDeclaredKind.METHOD, name, types, Null)
-            A1.LuauDeclare(DeclaredRecords)
-            A2.LuauDeclare(DeclaredRecords)
-            A3.LuauDeclare(DeclaredRecords)
-            A4.LuauDeclare(DeclaredRecords)
+            A1.LuauDeclare(Self, True)
+            A2.LuauDeclare(Self, True)
+            A3.LuauDeclare(Self, True)
+            A4.LuauDeclare(Self, True)
             type.Methods[name] = Function(slots: LuauSlots, object: T): Int32
                 Try
                     Local a1 = Try slots.Argument<A1>(1, name)
@@ -4587,12 +5019,12 @@ Extend LuauState
             Local types: String[] = [TypeName<A1>(), TypeName<A2>(), TypeName<A3>(), TypeName<A4>(),
                                      TypeName<A5>()]
             type.Declare(LuauDeclaredKind.METHOD, name, types, TypeName<R>())
-            A1.LuauDeclare(DeclaredRecords)
-            A2.LuauDeclare(DeclaredRecords)
-            A3.LuauDeclare(DeclaredRecords)
-            A4.LuauDeclare(DeclaredRecords)
-            A5.LuauDeclare(DeclaredRecords)
-            R.LuauDeclare(DeclaredRecords)
+            A1.LuauDeclare(Self, True)
+            A2.LuauDeclare(Self, True)
+            A3.LuauDeclare(Self, True)
+            A4.LuauDeclare(Self, True)
+            A5.LuauDeclare(Self, True)
+            R.LuauDeclare(Self, False)
             type.Methods[name] = Function(slots: LuauSlots, object: T): Int32
                 Try
                     Local a1 = Try slots.Argument<A1>(1, name)
@@ -4621,12 +5053,12 @@ Extend LuauState
             Local types: String[] = [TypeName<A1>(), TypeName<A2>(), TypeName<A3>(), TypeName<A4>(),
                                      TypeName<A5>()]
             type.Declare(LuauDeclaredKind.METHOD, name, types, TypeName<R>())
-            A1.LuauDeclare(DeclaredRecords)
-            A2.LuauDeclare(DeclaredRecords)
-            A3.LuauDeclare(DeclaredRecords)
-            A4.LuauDeclare(DeclaredRecords)
-            A5.LuauDeclare(DeclaredRecords)
-            R.LuauDeclare(DeclaredRecords)
+            A1.LuauDeclare(Self, True)
+            A2.LuauDeclare(Self, True)
+            A3.LuauDeclare(Self, True)
+            A4.LuauDeclare(Self, True)
+            A5.LuauDeclare(Self, True)
+            R.LuauDeclare(Self, False)
             type.Methods[name] = Function(slots: LuauSlots, object: T): Int32
                 Try
                     Local a1 = Try slots.Argument<A1>(1, name)
@@ -4653,11 +5085,11 @@ Extend LuauState
             Local types: String[] = [TypeName<A1>(), TypeName<A2>(), TypeName<A3>(), TypeName<A4>(),
                                      TypeName<A5>()]
             type.Declare(LuauDeclaredKind.METHOD, name, types, Null)
-            A1.LuauDeclare(DeclaredRecords)
-            A2.LuauDeclare(DeclaredRecords)
-            A3.LuauDeclare(DeclaredRecords)
-            A4.LuauDeclare(DeclaredRecords)
-            A5.LuauDeclare(DeclaredRecords)
+            A1.LuauDeclare(Self, True)
+            A2.LuauDeclare(Self, True)
+            A3.LuauDeclare(Self, True)
+            A4.LuauDeclare(Self, True)
+            A5.LuauDeclare(Self, True)
             type.Methods[name] = Function(slots: LuauSlots, object: T): Int32
                 Try
                     Local a1 = Try slots.Argument<A1>(1, name)
@@ -4686,11 +5118,11 @@ Extend LuauState
             Local types: String[] = [TypeName<A1>(), TypeName<A2>(), TypeName<A3>(), TypeName<A4>(),
                                      TypeName<A5>()]
             type.Declare(LuauDeclaredKind.METHOD, name, types, Null)
-            A1.LuauDeclare(DeclaredRecords)
-            A2.LuauDeclare(DeclaredRecords)
-            A3.LuauDeclare(DeclaredRecords)
-            A4.LuauDeclare(DeclaredRecords)
-            A5.LuauDeclare(DeclaredRecords)
+            A1.LuauDeclare(Self, True)
+            A2.LuauDeclare(Self, True)
+            A3.LuauDeclare(Self, True)
+            A4.LuauDeclare(Self, True)
+            A5.LuauDeclare(Self, True)
             type.Methods[name] = Function(slots: LuauSlots, object: T): Int32
                 Try
                     Local a1 = Try slots.Argument<A1>(1, name)
@@ -4720,13 +5152,13 @@ Extend LuauState
             Local types: String[] = [TypeName<A1>(), TypeName<A2>(), TypeName<A3>(), TypeName<A4>(),
                                      TypeName<A5>(), TypeName<A6>()]
             type.Declare(LuauDeclaredKind.METHOD, name, types, TypeName<R>())
-            A1.LuauDeclare(DeclaredRecords)
-            A2.LuauDeclare(DeclaredRecords)
-            A3.LuauDeclare(DeclaredRecords)
-            A4.LuauDeclare(DeclaredRecords)
-            A5.LuauDeclare(DeclaredRecords)
-            A6.LuauDeclare(DeclaredRecords)
-            R.LuauDeclare(DeclaredRecords)
+            A1.LuauDeclare(Self, True)
+            A2.LuauDeclare(Self, True)
+            A3.LuauDeclare(Self, True)
+            A4.LuauDeclare(Self, True)
+            A5.LuauDeclare(Self, True)
+            A6.LuauDeclare(Self, True)
+            R.LuauDeclare(Self, False)
             type.Methods[name] = Function(slots: LuauSlots, object: T): Int32
                 Try
                     Local a1 = Try slots.Argument<A1>(1, name)
@@ -4757,13 +5189,13 @@ Extend LuauState
             Local types: String[] = [TypeName<A1>(), TypeName<A2>(), TypeName<A3>(), TypeName<A4>(),
                                      TypeName<A5>(), TypeName<A6>()]
             type.Declare(LuauDeclaredKind.METHOD, name, types, TypeName<R>())
-            A1.LuauDeclare(DeclaredRecords)
-            A2.LuauDeclare(DeclaredRecords)
-            A3.LuauDeclare(DeclaredRecords)
-            A4.LuauDeclare(DeclaredRecords)
-            A5.LuauDeclare(DeclaredRecords)
-            A6.LuauDeclare(DeclaredRecords)
-            R.LuauDeclare(DeclaredRecords)
+            A1.LuauDeclare(Self, True)
+            A2.LuauDeclare(Self, True)
+            A3.LuauDeclare(Self, True)
+            A4.LuauDeclare(Self, True)
+            A5.LuauDeclare(Self, True)
+            A6.LuauDeclare(Self, True)
+            R.LuauDeclare(Self, False)
             type.Methods[name] = Function(slots: LuauSlots, object: T): Int32
                 Try
                     Local a1 = Try slots.Argument<A1>(1, name)
@@ -4792,12 +5224,12 @@ Extend LuauState
             Local types: String[] = [TypeName<A1>(), TypeName<A2>(), TypeName<A3>(), TypeName<A4>(),
                                      TypeName<A5>(), TypeName<A6>()]
             type.Declare(LuauDeclaredKind.METHOD, name, types, Null)
-            A1.LuauDeclare(DeclaredRecords)
-            A2.LuauDeclare(DeclaredRecords)
-            A3.LuauDeclare(DeclaredRecords)
-            A4.LuauDeclare(DeclaredRecords)
-            A5.LuauDeclare(DeclaredRecords)
-            A6.LuauDeclare(DeclaredRecords)
+            A1.LuauDeclare(Self, True)
+            A2.LuauDeclare(Self, True)
+            A3.LuauDeclare(Self, True)
+            A4.LuauDeclare(Self, True)
+            A5.LuauDeclare(Self, True)
+            A6.LuauDeclare(Self, True)
             type.Methods[name] = Function(slots: LuauSlots, object: T): Int32
                 Try
                     Local a1 = Try slots.Argument<A1>(1, name)
@@ -4828,12 +5260,12 @@ Extend LuauState
             Local types: String[] = [TypeName<A1>(), TypeName<A2>(), TypeName<A3>(), TypeName<A4>(),
                                      TypeName<A5>(), TypeName<A6>()]
             type.Declare(LuauDeclaredKind.METHOD, name, types, Null)
-            A1.LuauDeclare(DeclaredRecords)
-            A2.LuauDeclare(DeclaredRecords)
-            A3.LuauDeclare(DeclaredRecords)
-            A4.LuauDeclare(DeclaredRecords)
-            A5.LuauDeclare(DeclaredRecords)
-            A6.LuauDeclare(DeclaredRecords)
+            A1.LuauDeclare(Self, True)
+            A2.LuauDeclare(Self, True)
+            A3.LuauDeclare(Self, True)
+            A4.LuauDeclare(Self, True)
+            A5.LuauDeclare(Self, True)
+            A6.LuauDeclare(Self, True)
             type.Methods[name] = Function(slots: LuauSlots, object: T): Int32
                 Try
                     Local a1 = Try slots.Argument<A1>(1, name)
@@ -4865,14 +5297,14 @@ Extend LuauState
             Local types: String[] = [TypeName<A1>(), TypeName<A2>(), TypeName<A3>(), TypeName<A4>(),
                                      TypeName<A5>(), TypeName<A6>(), TypeName<A7>()]
             type.Declare(LuauDeclaredKind.METHOD, name, types, TypeName<R>())
-            A1.LuauDeclare(DeclaredRecords)
-            A2.LuauDeclare(DeclaredRecords)
-            A3.LuauDeclare(DeclaredRecords)
-            A4.LuauDeclare(DeclaredRecords)
-            A5.LuauDeclare(DeclaredRecords)
-            A6.LuauDeclare(DeclaredRecords)
-            A7.LuauDeclare(DeclaredRecords)
-            R.LuauDeclare(DeclaredRecords)
+            A1.LuauDeclare(Self, True)
+            A2.LuauDeclare(Self, True)
+            A3.LuauDeclare(Self, True)
+            A4.LuauDeclare(Self, True)
+            A5.LuauDeclare(Self, True)
+            A6.LuauDeclare(Self, True)
+            A7.LuauDeclare(Self, True)
+            R.LuauDeclare(Self, False)
             type.Methods[name] = Function(slots: LuauSlots, object: T): Int32
                 Try
                     Local a1 = Try slots.Argument<A1>(1, name)
@@ -4905,14 +5337,14 @@ Extend LuauState
             Local types: String[] = [TypeName<A1>(), TypeName<A2>(), TypeName<A3>(), TypeName<A4>(),
                                      TypeName<A5>(), TypeName<A6>(), TypeName<A7>()]
             type.Declare(LuauDeclaredKind.METHOD, name, types, TypeName<R>())
-            A1.LuauDeclare(DeclaredRecords)
-            A2.LuauDeclare(DeclaredRecords)
-            A3.LuauDeclare(DeclaredRecords)
-            A4.LuauDeclare(DeclaredRecords)
-            A5.LuauDeclare(DeclaredRecords)
-            A6.LuauDeclare(DeclaredRecords)
-            A7.LuauDeclare(DeclaredRecords)
-            R.LuauDeclare(DeclaredRecords)
+            A1.LuauDeclare(Self, True)
+            A2.LuauDeclare(Self, True)
+            A3.LuauDeclare(Self, True)
+            A4.LuauDeclare(Self, True)
+            A5.LuauDeclare(Self, True)
+            A6.LuauDeclare(Self, True)
+            A7.LuauDeclare(Self, True)
+            R.LuauDeclare(Self, False)
             type.Methods[name] = Function(slots: LuauSlots, object: T): Int32
                 Try
                     Local a1 = Try slots.Argument<A1>(1, name)
@@ -4943,13 +5375,13 @@ Extend LuauState
             Local types: String[] = [TypeName<A1>(), TypeName<A2>(), TypeName<A3>(), TypeName<A4>(),
                                      TypeName<A5>(), TypeName<A6>(), TypeName<A7>()]
             type.Declare(LuauDeclaredKind.METHOD, name, types, Null)
-            A1.LuauDeclare(DeclaredRecords)
-            A2.LuauDeclare(DeclaredRecords)
-            A3.LuauDeclare(DeclaredRecords)
-            A4.LuauDeclare(DeclaredRecords)
-            A5.LuauDeclare(DeclaredRecords)
-            A6.LuauDeclare(DeclaredRecords)
-            A7.LuauDeclare(DeclaredRecords)
+            A1.LuauDeclare(Self, True)
+            A2.LuauDeclare(Self, True)
+            A3.LuauDeclare(Self, True)
+            A4.LuauDeclare(Self, True)
+            A5.LuauDeclare(Self, True)
+            A6.LuauDeclare(Self, True)
+            A7.LuauDeclare(Self, True)
             type.Methods[name] = Function(slots: LuauSlots, object: T): Int32
                 Try
                     Local a1 = Try slots.Argument<A1>(1, name)
@@ -4982,13 +5414,13 @@ Extend LuauState
             Local types: String[] = [TypeName<A1>(), TypeName<A2>(), TypeName<A3>(), TypeName<A4>(),
                                      TypeName<A5>(), TypeName<A6>(), TypeName<A7>()]
             type.Declare(LuauDeclaredKind.METHOD, name, types, Null)
-            A1.LuauDeclare(DeclaredRecords)
-            A2.LuauDeclare(DeclaredRecords)
-            A3.LuauDeclare(DeclaredRecords)
-            A4.LuauDeclare(DeclaredRecords)
-            A5.LuauDeclare(DeclaredRecords)
-            A6.LuauDeclare(DeclaredRecords)
-            A7.LuauDeclare(DeclaredRecords)
+            A1.LuauDeclare(Self, True)
+            A2.LuauDeclare(Self, True)
+            A3.LuauDeclare(Self, True)
+            A4.LuauDeclare(Self, True)
+            A5.LuauDeclare(Self, True)
+            A6.LuauDeclare(Self, True)
+            A7.LuauDeclare(Self, True)
             type.Methods[name] = Function(slots: LuauSlots, object: T): Int32
                 Try
                     Local a1 = Try slots.Argument<A1>(1, name)
@@ -5013,7 +5445,7 @@ Extend LuauState
             type.Claim(1, name, m.Name)
             Local types: String[] = []
             type.Declare(LuauDeclaredKind.GETTER, name, types, TypeName<R>())
-            R.LuauDeclare(DeclaredRecords)
+            R.LuauDeclare(Self, False)
             type.Getters[name] = Function(slots: LuauSlots, object: T): Int32
                 Try
                     Return Try slots.Result(m.Call(object))
@@ -5030,7 +5462,7 @@ Extend LuauState
             type.Claim(2, name, m.Name)
             Local types: String[] = [TypeName<V>()]
             type.Declare(LuauDeclaredKind.SETTER, name, types, Null)
-            V.LuauDeclare(DeclaredRecords)
+            V.LuauDeclare(Self, True)
             type.Setters[name] = Function(slots: LuauSlots, object: T): Int32
                 Try
                     Local value = Try slots.Argument<V>(1, name)
@@ -5050,7 +5482,7 @@ Extend LuauState
             type.Claim(1, name, m.Name)
             Local types: String[] = []
             type.Declare(LuauDeclaredKind.GETTER, name, types, TypeName<R>())
-            R.LuauDeclare(DeclaredRecords)
+            R.LuauDeclare(Self, False)
             type.Getters[name] = Function(slots: LuauSlots, object: T): Int32
                 Try
                     Return Try slots.Result(Try m.Call(object))
@@ -5068,7 +5500,7 @@ Extend LuauState
             type.Claim(2, name, m.Name)
             Local types: String[] = [TypeName<V>()]
             type.Declare(LuauDeclaredKind.SETTER, name, types, Null)
-            V.LuauDeclare(DeclaredRecords)
+            V.LuauDeclare(Self, True)
             type.Setters[name] = Function(slots: LuauSlots, object: T): Int32
                 Try
                     Local value = Try slots.Argument<V>(1, name)

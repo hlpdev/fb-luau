@@ -1,6 +1,7 @@
 //! Luau's type checker and lint, as `luau-analyze` runs them, over a mod's files: for a game's mod
 //! checker, its editor support, or a command.
 
+Import std.collections
 Import std.core
 Import std.text
 Import std.time
@@ -230,14 +231,36 @@ Public Class LuauChecker
         Local bytes = text.Bytes
         Local status: Int32 = FBL_OK
         Local at: Int32 = 0
+        // The set's module, by its files' names, so each set added is its own.
+        Local names: String[] = []
+        For file In files
+            names.Add(file.0)
+        End For
+        Local named = names.Count > 0 ? names.Join("+") : "definitions"
         Unsafe
-            status = fbl_check_definitions_at(handle, PointerOf(ByRef bytes), bytes.Count,
-                                              "definitions", AddressOf(at))
+            status = fbl_check_definitions_at(handle, PointerOf(ByRef bytes), bytes.Count, named,
+                                              AddressOf(at))
         End Unsafe
         If status == FBL_MEMORY Then Throw LuauError(LuauErrorKind.MEMORY, LastError())
         If status == FBL_SYNTAX
-            // The file the line's in, and its own line.
-            Local file = files.Count > 0 ? files[0].0 : "definitions"
+            Local message = LastError()
+            // A file that doesn't parse alone is the one to blame, at its own line: one that's left
+            // open is blamed on the next, joined.
+            For file In files
+                Local own = file.1.Bytes
+                Local where: Int32 = 0
+                Local parsed: Int32
+                Unsafe
+                    parsed = fbl_check_parse_definitions(PointerOf(ByRef own), own.Count,
+                                                         AddressOf(where))
+                End Unsafe
+                If parsed == FBL_SYNTAX
+                    Throw LuauError(LuauErrorKind.SYNTAX, "{file.0}:{where}: {LastError()}")
+                End If
+            End For
+            // A type's error, in the file whose line it's at, or the set's, with none.
+            If at <= 0 Then Throw LuauError(LuauErrorKind.SYNTAX, "{named}: {message}")
+            Local file = files.Count > 0 ? files[0].0 : named
             Local own = at
             For index = 0 Until starts.Count
                 If at >= starts[index]
@@ -245,7 +268,7 @@ Public Class LuauChecker
                     own = at - starts[index] + 1
                 End If
             End For
-            Throw LuauError(LuauErrorKind.SYNTAX, "{file}:{own}: {LastError()}")
+            Throw LuauError(LuauErrorKind.SYNTAX, "{file}:{own}: {message}")
         End If
         If status != FBL_OK Then Panic(LastError())
     End Method

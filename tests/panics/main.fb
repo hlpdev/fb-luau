@@ -6,6 +6,9 @@ Import std.os
 Import std.text
 Import std.time
 Import luau
+Import "./one/door" As onedoor
+Import "./one/spawn" As one
+Import "./two/spawn" As two
 
 Class Door Implements LuauObject
 End Class
@@ -78,6 +81,20 @@ Function Run(name: String) Throws LuauError
             Local data = Try lua.NewBuffer(4)
             lua.Close()
             data.ReadUInt8(0)
+        Case "records-of-one-name"
+            Local lua = LuauState()
+            Try lua.SetFunction("first", Function(spawn: one.Spawn): Int => 1)
+            Try lua.SetFunction("second", Function(spawn: two.Spawn): Int => 2)
+        Case "record-named-as-a-type"
+            Local lua = LuauState()
+            Try lua.Register<Door>()
+            Try lua.SetFunction("measure", Function(door: onedoor.Door): Int => 1)
+        Case "library-of-three-parts"
+            Local lua = LuauState()
+            Try lua.SetFunction("Doors.Front.Open", Function(): Int => 1)
+        Case "library-named-as-luaus"
+            Local lua = LuauState()
+            Try lua.SetFunction("math.lerp2", Function(): Int => 1)
         Case "fields-count"
             Local lua = LuauState()
             Local fields = Try lua.NewFields(["a", "b"])

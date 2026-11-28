@@ -235,7 +235,9 @@ End Struct
 /// The keys `records` declares for `name`, in order.
 Function KeysOf(lua: LuauState, name: String): String[]
     Local keys: String[] = []
-    For field In lua.DeclaredRecords.Get(name) ?? []
+    Local shape = lua.DeclaredRecords.Get(name)
+    If shape == Null Then Return keys
+    For field In shape.Fields
         keys.Add(field.0)
     End For
     Return keys
@@ -259,10 +261,10 @@ Function ARecordIsDeclaredByTheKeysSaveGivesIt() Throws LuauError
     Local text = lua.Definitions()
     Expect(text.Contains(
         "export type StainOptions = {{\n    size: number?,\n    max_health: number?,\n" +
-        "    http_port: number?,\n    far2_away: boolean?,\n    normal: vector?,\n}}\n"),
+        "    http_port: number?,\n    far2_away: boolean?,\n    normal: {{ x: number, y: number, z: number }}?,\n}}\n"),
            text)
     Expect(text.Contains("declare function stain(a1: StainOptions): number"), text)
-    Expect(text.Contains("    [\"LOUD-VOICE\"]: number,"), text)
+    Expect(text.Contains("    [\"LOUD-VOICE\"]: number?,"), text)
     // A checked script is held to the record's fields.
     Local checker = LuauChecker(Function(path: String): String? => path == "mod.luau" ?
                                 "--!strict\nstain({{ size = 2 }})\nstain({{ size = 'big' }})\n"
@@ -274,4 +276,65 @@ Function ARecordIsDeclaredByTheKeysSaveGivesIt() Throws LuauError
     End For
     Expect(typed == [3], "{typed.Count}")
     Expect(Try lua.Evaluate<Int>("return stain({{ size = 2 }})") == 1)
+End Function
+
+@RenameAll("snake_case")
+Class SavedBase
+    Field BaseValue: Int = 1
+End Class
+
+/// A record Class whose base keeps its own keys, as Save writes them.
+@RenameAll("camelCase")
+Class Kept Extends SavedBase Implements LuauRecord
+    Field OwnValue: Int = 2
+    Field Place: Vec3
+    Field Bytes: UInt8[] = []
+    @Rename("say \"hi\"\now") Field Odd: Int = 0
+    @Flatten Field Outer: Outermost
+End Class
+
+Struct Outermost
+    Field OuterOne: Int
+    @Flatten Field Within: Innermost
+End Struct
+
+@RenameAll("kebab-case")
+Struct Innermost
+    Field DeepOne: Int
+End Struct
+
+/// A record the program only gives.
+Struct Given Implements LuauRecord
+    Field Count: Int = 1
+    Field Maybe: String?
+End Struct
+
+@Test
+Function ARecordIsDeclaredAsWhatCrosses() Throws LuauError
+    Local lua = LuauState()
+    Try lua.SetFunction("keep", Function(kept: Kept): Int => kept.OwnValue)
+    Try lua.SetFunction("give", Function(): Given => Given(1, Null))
+    // Its keys are Save's, its base's and its flattened types' each as their own styles have them.
+    Local kept = Kept()
+    Expect(KeysOf(lua, "Kept") == Save(kept).Keys(), KeysOf(lua, "Kept").Join(" "))
+    Local text = lua.Definitions()
+    // A vector field is the table of its components, and bytes a buffer; each is optional, as
+    // the program takes it, and Load takes any missing.
+    Expect(text.Contains("    place: {{ x: number, y: number, z: number }}?,\n"), text)
+    Expect(text.Contains("    bytes: buffer?,\n"), text)
+    Expect(text.Contains("    base_value: number?,\n"), text)
+    Expect(text.Contains("    [\"say \\\"hi\\\"\\now\"]: number?,\n"), text)
+    Expect(text.Contains("    [\"deep-one\"]: number?,\n"), text)
+    // What it only gives has every field, as Save writes each.
+    Expect(text.Contains("export type Given = {{\n    Count: number,\n    Maybe: string?,\n}}\n"),
+           text)
+    // The checker takes it all.
+    Local checker = LuauChecker(Function(path: String): String? => path == "mod.luau" ?
+                                "--!strict\nkeep({{ place = {{ x = 1, y = 2, z = 3 }} }})\nlocal n: number = give().Count\nprint(n)\n" : Null)
+    Try checker.AddDefinitions(text, "game")
+    Local found = Try checker.Check("mod")
+    Expect(found.Count == 0, found.Count > 0 ? found[0].ToString() : "")
+    // And what it says crosses: the vector's table, the buffer, a missing field.
+    Expect(Try lua.Evaluate<Int>(
+        "return keep({{ place = {{ x = 1, y = 2, z = 3 }}, bytes = buffer.create(2) }})") == 2)
 End Function

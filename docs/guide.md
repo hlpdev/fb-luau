@@ -88,7 +88,12 @@ Expect(Try lua.Evaluate<String>("return door(2)") == "vault")
 Expect(Try lua.Evaluate<Bool>("return door(3) == nil"))
 ```
 
-A Struct or Class that lists `LuauRecord` crosses as a table of its Fields, by name, both ways:
+A Struct or Class that lists `LuauRecord` crosses as a table of its Fields, by name, both ways.
+`lua.Definitions()` declares it as the type of that table, by the keys std's Save writes: a std
+vector field is a table of its components, `{ x: number, y: number, z: number }`, and a `UInt8[]`
+a buffer. A record a function takes from a script has every field optional there, as Load gives a
+missing one its default, or its zero; one the program only gives has each as it is. A record that
+crosses both ways is declared the first way, with its fields optional.
 
 ```vb
 Import std.test

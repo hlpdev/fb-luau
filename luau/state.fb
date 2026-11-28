@@ -28,6 +28,7 @@ Import "./errors"
 Import "./functions"
 Import "./library"
 Import "./objects"
+Import "./records"
 Import "./scripts"
 Import "./shim"
 Import "./tables"
@@ -232,7 +233,9 @@ Public Class LuauState
     Package Field DeclaredGlobals: Map<String, LuauDeclared>
     /// The records its types and globals name, by their names, each its fields' keys and types'
     /// names, which Definitions declares as types of their own.
-    Package Field DeclaredRecords: Map<String, (String, String)[]>
+    Package Field DeclaredRecords: Map<String, LuauRecordShape>
+    /// Each registered type's and record's doc, its `///`, by its name, for Definitions.
+    Package Field DeclaredDocs: Map<String, String>
     /// Luau's globals its options turned off, which Definitions declares nil.
     Package Field TurnedOff: String[]
     /// Whether it has the `task` library, which Definitions declares.
@@ -268,6 +271,7 @@ Public Class LuauState
         DeclaredTypes = {}
         DeclaredGlobals = {}
         DeclaredRecords = {}
+        DeclaredDocs = {}
         Drivers = {}
         Failures = []
         ThreadError = Function(error: LuauError)
@@ -291,6 +295,7 @@ Public Class LuauState
         // What it sets for itself is Luau's, or declared on its own.
         DeclaredGlobals.Clear()
         DeclaredRecords.Clear()
+        DeclaredDocs.Clear()
     End New
 
     /// Makes a State with `options`.
@@ -318,6 +323,7 @@ Public Class LuauState
         DeclaredTypes = {}
         DeclaredGlobals = {}
         DeclaredRecords = {}
+        DeclaredDocs = {}
         Drivers = {}
         Failures = []
         ThreadError = Function(error: LuauError)
@@ -347,6 +353,7 @@ Public Class LuauState
         End Try
         DeclaredGlobals.Clear()
         DeclaredRecords.Clear()
+        DeclaredDocs.Clear()
     End New
 
     Method Destroy()
@@ -387,6 +394,7 @@ Public Class LuauState
         DeclaredTypes.Clear()
         DeclaredGlobals.Clear()
         DeclaredRecords.Clear()
+        DeclaredDocs.Clear()
         Drivers.Clear()
         Failures.Clear()
         CurrentDriver = 0
@@ -559,8 +567,9 @@ Public Class LuauState
         Unsafe
             Try Check(fbl_frame_set_global(Handle, frame, PointerOf(ByRef bytes), bytes.Count, 0))
         End Unsafe
+        Redeclared(name)
         DeclaredGlobals[name] = LuauDeclared(LuauDeclaredKind.VALUE, name, Null, TypeName<T>())
-        T.LuauDeclare(DeclaredRecords)
+        T.LuauDeclare(Self, False)
     End Method
 
     /// Says global `name` is a function of `arguments`' types that gives `result`'s, or nothing for
@@ -1044,6 +1053,9 @@ Public Class LuauState
         nextType++
         // Types of one name, from two modules, are one to scripts' typeof and the checker, so
         // they're declared as one, with the members of each.
+        If DeclaredRecords.Contains(TypeName<T>())
+            Panic("{TypeName<T>()} is a record's name too, which Definitions would declare as one")
+        End If
         If !DeclaredTypes.Contains(TypeName<T>()) Then DeclaredTypes[TypeName<T>()] = {}
         Return LuauTypeBuilder<T>(Self, nextType, TypeName<T>())
     End Method

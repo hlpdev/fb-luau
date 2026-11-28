@@ -1,0 +1,8 @@
+//! A record named Spawn, as another module has it.
+
+Import luau
+
+/// Another module's Spawn.
+Public Struct Spawn Implements LuauRecord
+    Public Field Count: Int
+End Struct

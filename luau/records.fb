@@ -10,7 +10,9 @@ Import "./c/fbl_frame"
 Import "./c/fbl_table"
 Import "./errors"
 Import "./library"
+Import "./objects"
 Import "./shim"
+Import "./state"
 Import "./values"
 
 /// A type that crosses as a table of its Fields, by name, copied each way, through std's Load and
@@ -47,9 +49,39 @@ Public Interface LuauRecord Extends LuauType
         Try PushValue(slots, Save(value))
     End Method
 
-    /// Keeps its fields, by the keys Save gives them, and their types' names, for Definitions.
-    Static Method LuauDeclare(records: Map<String, (String, String)[]>)
-        RecordShape<Self>(records)
+    /// Keeps its fields, by the keys Save gives them, their types' names, and their docs, for
+    /// Definitions, and whether the program takes it.
+    ///
+    /// # Panics
+    ///
+    /// For a record of the name of another one's, from another module, or of a registered type's,
+    /// which Definitions would declare as one.
+    Static Method LuauDeclare(state: LuauState, taken: Bool)
+        Local name = TypeName<Self>()
+        Local id = LuauTypeId<Self>.Of()
+        Local kept = state.DeclaredRecords.Get(name)
+        If kept != Null
+            If kept.Id != id
+                Panic("two records named {name}, of two modules, cross one State, which " +
+                      "Definitions would declare as one")
+            End If
+            If taken Then kept.Taken = True
+            Return
+        End If
+        If state.DeclaredTypes.Contains(name)
+            Panic("the record {name} has a registered type's name, which Definitions would " +
+                  "declare as one")
+        End If
+        // The keys Save writes, in its fields' order: Load gives each field of an empty table its
+        // default or zero, so it's every one, an inherited field's by its base's style too.
+        Local keys: String[]? = Null
+        Try
+            keys = Save(Try Load<Self>(Value.Object())).Keys()
+        Catch error
+            keys = Null
+        End Try
+        state.DeclaredRecords[name] = LuauRecordShape(id, RecordShape<Self>(keys), taken,
+                                                      RecordDoc<Self>())
     End Method
 
     /// A table slot's table, read into a new value, as Load reads it.
@@ -80,30 +112,51 @@ End Interface
 /// Keeps T's fields in `records`, by T's name: each one's key, as Save writes it, by its @Rename,
 /// its type's @RenameAll, or its name, and its type's name; a @Skip one left out, and a @Flatten
 /// one's own fields in its place.
-Package Function RecordShape<T>(records: Map<String, (String, String)[]>)
-    Local name = TypeName<T>()
-    If records.Contains(name) Then Return
+Package Function RecordShape<T>(keys: String[]?): (String, String, String)[]
+    Local fields: (String, String, String)[] = []
+    FieldsInto<T>(fields)
+    // Save's own keys, where they're one for each field, as they are: they're what crosses.
+    If keys != Null && keys.Count == fields.Count
+        For index = 0 Until fields.Count
+            fields[index] = (keys[index], fields[index].1, fields[index].2)
+        End For
+    End If
+    Return fields
+End Function
+
+/// Adds T's fields to `fields`, each its key, its type's name, and its doc, as Save writes them:
+/// a @Skip one left out, and a @Flatten one's own fields in its place, through any depth.
+Function FieldsInto<T>(fields: (String, String, String)[])
     Local style = T.Attribute(RenameAll)?.Style
-    Local fields: (String, String)[] = []
     For Field f: F In T
         If f.Has(Skip) Then Continue
         If f.Has(Flatten)
-            FlattenedInto<F>(fields)
+            FieldsInto<F>(fields)
             Continue
         End If
-        fields.Add((KeyOf(f.Name, f.Attribute(Rename)?.Name, style), TypeName<F>()))
+        fields.Add((KeyOf(f.Name, f.Attribute(Rename)?.Name, style), TypeName<F>(), ""))
     End For
-    records[name] = fields
 End Function
 
-/// Adds T's fields to `fields`, as a @Flatten field of type T puts them in its record's.
-Function FlattenedInto<T>(fields: (String, String)[])
-    Local style = T.Attribute(RenameAll)?.Style
-    For Field f: F In T
-        If f.Has(Skip) Then Continue
-        fields.Add((KeyOf(f.Name, f.Attribute(Rename)?.Name, style), TypeName<F>()))
-    End For
-End Function
+/// T's doc, which 0.3.0 reads by fb 1.5.0's reflection: none, before it.
+Function RecordDoc<T>(): String => ""
+
+/// A record's shape, as Definitions declares it: its type's id, which tells two of one name apart,
+/// its fields, each its key, its type's name, and its doc, whether the program takes it from a
+/// script, and its doc.
+Package Class LuauRecordShape
+    Package ReadOnly Field Id: Int64
+    Package ReadOnly Field Fields: (String, String, String)[]
+    Package Field Taken: Bool
+    Package ReadOnly Field Doc: String
+
+    Package New(id: Int64, fields: (String, String, String)[], taken: Bool, doc: String)
+        Id = id
+        Fields = fields
+        Taken = taken
+        Doc = doc
+    End New
+End Class
 
 /// A field's key, as Save gives it: its own @Rename, or its name in its type's @RenameAll's style,
 /// or its name.
