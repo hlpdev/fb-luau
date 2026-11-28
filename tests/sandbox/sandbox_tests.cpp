@@ -438,3 +438,56 @@ TEST_CASE("a driver's turn with a budget past what the clock holds is no overflo
         REQUIRE(fbl_state_turn(lua.handle, 0) == FBL_OK);
     }
 }
+
+TEST_CASE("a State's call after another's timeout keeps to its own budget") {
+    // A budget of a microsecond times its call out; a State made after, of the longest budget,
+    // runs its call to its end, as its own.
+    fbl_state_options_t tight_options = default_options();
+    tight_options.time_budget = 1;
+    const test_state_t tight(tight_options);
+    CHECK(tight.run("while true do end") == FBL_TIMEOUT);
+    fbl_state_options_t loose_options = default_options();
+    loose_options.time_budget = 9223372036854776;
+    const test_state_t loose(loose_options);
+    const int32_t status = loose.run("local n = 0 for i = 1, 100 do n += i end assert(n == 5050)");
+    INFO(loose.error_message());
+    CHECK(status == FBL_OK);
+}
+
+TEST_CASE("a State made in a closed one's place keeps to its own budget") {
+    // As above, the first closed before the second's made, which then has its slot.
+    fbl_state_options_t tight_options = default_options();
+    tight_options.time_budget = 1;
+    fbl_state_options_t loose_options = default_options();
+    loose_options.time_budget = 9223372036854776;
+    for (int again = 0; again < 20; again++) {
+        {
+            const test_state_t tight(tight_options);
+            CHECK(tight.run("while true do end") == FBL_TIMEOUT);
+        }
+        const test_state_t loose(loose_options);
+        const int32_t status =
+            loose.run("local n = 0 for i = 1, 100000 do n += i end assert(n == 5000050000)");
+        INFO(loose.error_message());
+        CHECK(status == FBL_OK);
+    }
+}
+
+TEST_CASE("a held time budget times nothing out, and given back, it does") {
+    // As the package holds it for its own setup, which runs Luau's code: a microsecond's budget
+    // stops none of it, however long it runs.
+    fbl_state_options_t options = default_options();
+    options.time_budget = 1;
+    const test_state_t lua(options);
+    REQUIRE(fbl_state_budget_held(lua.handle, 1) == FBL_OK);
+    const int32_t status =
+        lua.run("local n = 0 for i = 1, 3000000 do n += i end assert(n == 4500001500000)");
+    INFO(lua.error_message());
+    CHECK(status == FBL_OK);
+    REQUIRE(fbl_state_turn(lua.handle, 1) == FBL_OK);
+    CHECK(fbl_state_budget_held(lua.handle, 0) == FBL_MISUSE);
+    REQUIRE(fbl_state_turn(lua.handle, 0) == FBL_OK);
+    REQUIRE(fbl_state_budget_held(lua.handle, 0) == FBL_OK);
+    CHECK(lua.run("while true do end") == FBL_TIMEOUT);
+    CHECK(fbl_state_budget_held(0, 1) == FBL_MISUSE);
+}

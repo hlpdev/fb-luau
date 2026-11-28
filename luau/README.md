@@ -5,7 +5,7 @@ game's mods, sandboxed, with a typed API where Luau's stack is never seen.
 
 ```toml
 [dependencies]
-luau = "0.1"
+luau = "0.2"
 ```
 
 ```vb
@@ -30,6 +30,15 @@ Print(Try lua.Evaluate<Int>("return add(2, 3)"))      // 5
 - `require` over files the program gives, bytecode compiled ahead and signed by the build's
   Ed25519 key, native code where Luau's code generator runs, and Luau's type checker, which
   checks a mod against the API the program gives it.
+- Fast where a game crosses most: a script reads an object's field in about 45 ns and calls
+  its method in about 50; the program calls a script's function in about 100, reads a set of a
+  table's fields at once in about 40 ns a field, and writes a buffer's number in 19; and a time
+  budget costs a script's loops nothing, a watchdog thread stopping a runaway call within about a
+  millisecond of it.
+- For mods that change each other's pieces, `LuauOptions.WritableModules` leaves a required
+  module's table as its script made it; a library of the program's is `SetFunction("Doors.Near",
+  f)`; and the definitions a State writes declare its libraries, its records as their tables'
+  types, and load from several files at once.
 
 [The guide](https://github.com/hlpdev/fb-luau/blob/master/docs/guide.md) goes through each part
 with a program that runs.

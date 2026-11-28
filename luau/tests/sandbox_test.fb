@@ -158,6 +158,25 @@ Function ATimeBudgetUnderAMicrosecondIsOneAndTheLongestRuns() Throws LuauError
 End Function
 
 @Test
+Function AStatesOwnSetupIsntUnderItsTimeBudget() Throws LuauError
+    // Its print is made by Luau's code, which a microsecond's budget would stop on a busy machine.
+    Local printed: String[] = []
+    Local options = LuauOptions()
+    options.TimeBudget = Duration.FromNanoseconds(1)
+    options.Print = Function(text: String)
+        printed.Add(text)
+    End Function
+    For index = 0 Until 300
+        Local lua = Try LuauState(options)
+        Expect(ExpectThrows<LuauError>(lua.Run("while true do end"))?.Kind == LuauErrorKind.TIMEOUT)
+    End For
+    options.TimeBudget = Duration.Zero()
+    Local untimed = Try LuauState(options)
+    Try untimed.Run("print('kept')")
+    Expect(printed.Count == 1 && printed[0] == "kept")
+End Function
+
+@Test
 Function LoadstringNamesAChunkByItsSourceAsLuauDoes() Throws LuauError
     Local options = LuauOptions()
     options.LoadString = True

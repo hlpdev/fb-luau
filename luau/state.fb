@@ -285,6 +285,7 @@ Public Class LuauState
         If made.0 == 0 Then Panic(made.2)
         Handle = made.0
         Registered(Self)
+        BudgetHeld(True)
         Try? Printing(Null)
         Try
             Try TaskLibrary(Self)
@@ -292,6 +293,7 @@ Public Class LuauState
         Catch error As LuauError
         End Try
         Try? Requiring(Null)
+        BudgetHeld(False)
         // What it sets for itself is Luau's, or declared on its own.
         DeclaredGlobals.Clear()
         DeclaredRecords.Clear()
@@ -342,6 +344,7 @@ Public Class LuauState
         Handle = made.0
         Registered(Self)
         // A New that throws never runs Destroy, so what's made is closed first.
+        BudgetHeld(True)
         Try
             Try Printing(options.Print)
             If options.Tasks Then Try TaskLibrary(Self)
@@ -351,6 +354,7 @@ Public Class LuauState
             Close()
             Throw error
         End Try
+        BudgetHeld(False)
         DeclaredGlobals.Clear()
         DeclaredRecords.Clear()
         DeclaredDocs.Clear()
@@ -770,6 +774,13 @@ Public Class LuauState
         Try Check(fbl_sandbox_environment(Handle, frame))
         Local slots = LuauSlots(Self, frame)
         Return LuauScript(Self, Try slots.RefAt(0), name)
+    End Method
+
+    /// Holds its time budget off, or gives it back: its own setup runs Luau's code, which isn't the
+    /// program's call to time.
+    @PanicsAtCaller
+    Method BudgetHeld(held: Bool)
+        If fbl_state_budget_held(Handle, held ? 1 : 0) != FBL_OK Then Panic(LastError())
     End Method
 
     /// Sets `print` to write through `printer`, or std's Print for Null, when it has Luau's print.
