@@ -98,6 +98,11 @@ FBL_API int32_t fbl_state_step(uint64_t state, int32_t kilobytes);
 // would resume threads inside it, and 0 when none does.
 FBL_API int32_t fbl_state_turn(uint64_t state, int32_t what);
 
+// Holds the State's time budget off while `held` isn't 0, so its calls, and a driver's turns, run
+// without one, as the program's own setup of it does, which runs Luau's code; 0 gives it back: a
+// status. It's refused while a call into the State runs.
+FBL_API int32_t fbl_state_budget_held(uint64_t state, int32_t held);
+
 // How many States the process has open, on every thread, or, when `here` isn't 0, those of the
 // calling thread: what a program's tests and soaks watch come back to what it was, the second
 // where tests run side by side on a pool of threads.

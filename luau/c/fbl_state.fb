@@ -41,6 +41,7 @@ Package Extern "C" Lib "luau_native"
     Function fbl_state_close(state: UInt64): Bool
     Function fbl_state_step(state: UInt64, kilobytes: Int32): Int32
     Function fbl_state_turn(state: UInt64, what: Int32): Int32
+    Function fbl_state_budget_held(state: UInt64, held: Int32): Int32
     Function fbl_state_count(here: Int32): Int64
     Function fbl_state_memory_all(here: Int32): Int64
     Function fbl_state_native_supported(): Int32

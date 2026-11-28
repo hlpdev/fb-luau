@@ -984,3 +984,11 @@ Written while the PC was kept free for the user: none of it built or run until t
   emulated ones, it ran before. The thread-local keeps the handles of the States its thread made,
   room for each taken before the State's slot, each forgotten as it closes, and its destructor goes
   by them, comparing no thread's id.
+- CI's Linux and macOS package tests failed now and then on a State made with a microsecond's
+  budget: its constructor threw TIMEOUT. Its own setup runs Luau's code, print's wrapper made by a
+  chunk and `typeof(print)`, under the State's budget, which a busy machine's preemption passes;
+  and the `typeof`'s timeout, swallowed, would have left Luau's own print. The setup isn't the
+  program's call to time: `fbl_state_budget_held` holds a State's budget off, refused while a call
+  runs, and both constructors hold it around their setup. A test makes 300 States with a
+  microsecond's budget and checks print goes to the program's printer; it failed on the code before
+  on a quiet WSL.

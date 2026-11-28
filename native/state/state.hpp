@@ -144,6 +144,8 @@ struct state_t {
     bool code_generator = false;
     // Whether the running call went past its time budget.
     bool timed_out = false;
+    // Whether fbl_state_budget_held holds the budget off.
+    bool budget_held = false;
     lua_CompileOptions compile_options{};
     // The registry's reference to the C function protect() runs work in, made with the State, and
     // the work it runs next, which only protect() sets, and which that function takes and clears

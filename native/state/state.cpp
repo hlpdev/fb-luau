@@ -621,7 +621,7 @@ entered_t::~entered_t() {
 }
 
 void arm_deadline(state_t& state) noexcept {
-    if (state.time_budget.count() <= 0) {
+    if (state.time_budget.count() <= 0 || state.budget_held) {
         return;
     }
     const auto now = budget_now();
@@ -1116,6 +1116,20 @@ int32_t fbl_state_turn(uint64_t state, int32_t what) try {
     default:
         return fbl::misuse(fbl::formatted("{} isn't a turn's step", what));
     }
+} catch (...) {
+    return fbl::escaped();
+}
+
+int32_t fbl_state_budget_held(uint64_t state, int32_t held) try {
+    fbl::state_t* found = fbl::find_state(state);
+    if (found == nullptr) {
+        return FBL_MISUSE;
+    }
+    if (found->depth != 0) {
+        return fbl::misuse("a time budget is held off only when no call runs");
+    }
+    found->budget_held = held != 0;
+    return FBL_OK;
 } catch (...) {
     return fbl::escaped();
 }
