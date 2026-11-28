@@ -78,6 +78,17 @@ Function Run(name: String) Throws LuauError
             Local data = Try lua.NewBuffer(4)
             lua.Close()
             data.ReadUInt8(0)
+        Case "fields-count"
+            Local lua = LuauState()
+            Local fields = Try lua.NewFields(["a", "b"])
+            Local table = Try lua.NewTable()
+            Try table.SetFields(fields, [1.0] As Float64[])
+        Case "fields-of-another-state"
+            Local lua = LuauState()
+            Local other = LuauState()
+            Local fields = Try other.NewFields(["a"])
+            Local table = Try lua.NewTable()
+            Try table.GetFields<Float64>(fields)
         Case "script-after-close"
             Local lua = LuauState()
             Local script = Try lua.NewScript()

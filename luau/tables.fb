@@ -272,6 +272,107 @@ Public Class LuauTable Implements LuauType
         End Get
     End Property
 
+    /// Its fields of each of `fields`' names, in their order, each as a T, read as `table[name]`
+    /// reads them, through its metatable's __index, in one call.
+    ///
+    /// # Errors
+    ///
+    /// A LuauError of CONVERSION, naming the field, when one isn't a T, or what __index raises.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// # Import luau
+    /// Local lua = LuauState()
+    /// Local position = Try lua.NewFields(["x", "y", "z"])
+    /// Try lua.Run("door = {{ x = 1, y = 2, z = 3, name = 'front' }}")
+    /// Local door = Try lua.Get<LuauTable>("door")
+    /// Expect(Try door.GetFields<Float64>(position) == [1.0, 2.0, 3.0] As Float64[])
+    /// Try door.SetFields(position, [4.0, 5.0, 6.0] As Float64[])
+    /// Expect(Try lua.Evaluate<Float64>("return door.x + door.z") == 10.0)
+    /// ```
+    @PanicsAtCaller
+    Public Method GetFields<T: LuauType>(fields: LuauFields): T[] Throws LuauError
+        Return Try Fields<T>(fields, 0)
+    End Method
+
+    /// Its fields of each of `fields`' names, as GetFields reads them, but raw, without the
+    /// metatable, as rawget does: no code of the script's runs.
+    ///
+    /// # Errors
+    ///
+    /// A LuauError of CONVERSION, naming the field, when one isn't a T.
+    @PanicsAtCaller
+    Public Method RawGetFields<T: LuauType>(fields: LuauFields): T[] Throws LuauError
+        Return Try Fields<T>(fields, 1)
+    End Method
+
+    /// Sets its field of each of `fields`' names to the value in `values` at that name's place,
+    /// as `table[name] = value` does, through its metatable's __newindex, in one call.
+    ///
+    /// # Errors
+    ///
+    /// A LuauError of CONVERSION for a value that can't be given to Luau, or what __newindex
+    /// raises, which leaves the fields before it set.
+    ///
+    /// # Panics
+    ///
+    /// When `values` hasn't one value for each name.
+    @PanicsAtCaller
+    Public Method SetFields<T: LuauType>(fields: LuauFields, values: T[]) Throws LuauError
+        Try FieldsSet<T>(fields, values, 0)
+    End Method
+
+    /// Sets its field of each of `fields`' names, as SetFields does, but raw, as rawset does.
+    ///
+    /// # Errors
+    ///
+    /// A LuauError of CONVERSION for a value that can't be given to Luau, or of RUNTIME for a
+    /// frozen table.
+    ///
+    /// # Panics
+    ///
+    /// When `values` hasn't one value for each name.
+    @PanicsAtCaller
+    Public Method RawSetFields<T: LuauType>(fields: LuauFields, values: T[]) Throws LuauError
+        Try FieldsSet<T>(fields, values, 1)
+    End Method
+
+    /// Its fields of `fields`' names, raw or not.
+    @PanicsAtCaller
+    Method Fields<T: LuauType>(fields: LuauFields, raw: Int32): T[] Throws LuauError
+        Local slots = Try Opened()
+        Defer Owner.Closed(slots.Frame)
+        Try slots.PushRef(fields.Mine(Owner))
+        Try Owner.Check(fbl_table_get_fields(Owner.Handle, slots.Frame, 0, 1, raw))
+        Local values: T[] = []
+        For index = 0 Until fields.Names.Count
+            Try
+                values.Add(Try T.FromLuau(slots, (index + 2) As Int32))
+            Catch error As LuauError
+                If error.Kind != LuauErrorKind.CONVERSION Then Throw error
+                Throw LuauError(LuauErrorKind.CONVERSION,
+                                "field '{fields.Names[index]}': {error.Message}")
+            End Try
+        End For
+        Return values
+    End Method
+
+    /// Sets its fields of `fields`' names, raw or not.
+    @PanicsAtCaller
+    Method FieldsSet<T: LuauType>(fields: LuauFields, values: T[], raw: Int32) Throws LuauError
+        If values.Count != fields.Names.Count
+            Panic("{values.Count} values for {fields.Names.Count} fields")
+        End If
+        Local slots = Try Opened()
+        Defer Owner.Closed(slots.Frame)
+        Try slots.PushRef(fields.Mine(Owner))
+        For value In values
+            Try T.ToLuau(slots, value)
+        End For
+        Try Owner.Check(fbl_table_set_fields(Owner.Handle, slots.Frame, 0, 1, 2, raw))
+    End Method
+
     /// A frame with the table in slot 0, which the caller closes with Owner.Closed.
     @PanicsAtCaller
     Package Method Opened(): LuauSlots Throws LuauError
@@ -296,6 +397,38 @@ Public Class LuauTable Implements LuauType
             Throw error
         End Try
         Return slots
+    End Method
+End Class
+
+/// A set of a table's fields, by their names, which a [LuauTable]'s GetFields and SetFields read
+/// and write in one call each, as a program does that keeps a thing's properties in a script's
+/// table and reads them all to save it or send it. [LuauState.NewFields] makes it once, with its
+/// names in Luau, and it's used for any table of its State's.
+Public Class LuauFields
+    // Its State, held weakly, as every handle holds it.
+    ReadOnly Field owner: Weak<LuauState>
+    /// The State's reference to the table of its names, from 1.
+    Package ReadOnly Field Ref: Int32
+    /// Its names, in their order.
+    Public ReadOnly Field Names: String[]
+
+    Package New(owner: LuauState, ref: Int32, names: String[])
+        Self.owner = owner
+        Ref = ref
+        Names = names
+    End New
+
+    Method Destroy()
+        Local held: LuauState? = owner
+        If held != Null && held.IsOpen Then fbl_ref_free(held.Handle, Ref)
+    End Method
+
+    /// Its reference, panicking at the caller when it's of another State than `state`.
+    @PanicsAtCaller
+    Package Method Mine(state: LuauState): Int32
+        Local held: LuauState? = owner
+        If held == Null || !RefEquals(held, state) Then Panic("LuauFields of another Luau State")
+        Return Ref
     End Method
 End Class
 

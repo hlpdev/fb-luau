@@ -9,6 +9,10 @@ Package Extern "C" Lib "luau_native"
     Function fbl_table_raw_get(state: UInt64, frame: Int32, table: Int32, key_slot: Int32): Int32
     Function fbl_table_raw_set(state: UInt64, frame: Int32, table: Int32, key_slot: Int32,
                                value_slot: Int32): Int32
+    Function fbl_table_get_fields(state: UInt64, frame: Int32, table: Int32, names_slot: Int32,
+                                  raw: Int32): Int32
+    Function fbl_table_set_fields(state: UInt64, frame: Int32, table: Int32, names_slot: Int32,
+                                  first_slot: Int32, raw: Int32): Int32
     Function fbl_table_raw_get_index(state: UInt64, frame: Int32, table: Int32, index: Int32): Int32
     Function fbl_table_length(state: UInt64, frame: Int32, table: Int32): Int32
     Function fbl_table_next(state: UInt64, frame: Int32, table: Int32, iterator: Int32): Int32

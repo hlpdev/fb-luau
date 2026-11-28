@@ -161,3 +161,56 @@ TEST_CASE("integers cross as Luau's own, apart from numbers") {
     CHECK(fbl_frame_close(lua.handle, frame));
     CHECK(lua.run("assert(typeof(big) == 'integer') assert(big ~= 9007199254740993)") == FBL_OK);
 }
+
+TEST_CASE("a table's fields of a set of names are read and set at once, raw or not") {
+    const test_state_t lua;
+    REQUIRE(lua.run("thing = setmetatable({ a = 1, b = 'two' }, { __index = function(_, k) "
+                    "return k .. '!' end, __newindex = function(t, k, v) rawset(t, k, v * 2) end "
+                    "}) names = { 'a', 'b', 'c' }") == FBL_OK);
+    const int32_t frame = with_global(lua, "thing");
+    REQUIRE(fbl_frame_get_global(lua.handle, frame, bytes_of("names"), 5) == FBL_OK);
+    REQUIRE(fbl_table_get_fields(lua.handle, frame, 0, 1, 1) == FBL_OK);
+    CHECK(fbl_frame_count(lua.handle, frame) == 5);
+    CHECK(number_at(lua, frame, 2) == 1);
+    CHECK(string_at(lua, frame, 3) == "two");
+    CHECK(fbl_frame_type(lua.handle, frame, 4) == FBL_TYPE_NIL);
+    REQUIRE(fbl_frame_truncate(lua.handle, frame, 2));
+    REQUIRE(fbl_table_get_fields(lua.handle, frame, 0, 1, 0) == FBL_OK);
+    CHECK(string_at(lua, frame, 4) == "c!");
+    REQUIRE(fbl_frame_truncate(lua.handle, frame, 2));
+    // Set through __newindex for the new one, and raw.
+    for (const double value : { 5.0, 6.0, 7.0 }) {
+        REQUIRE(fbl_frame_push_number(lua.handle, frame, value) == FBL_OK);
+    }
+    REQUIRE(fbl_table_set_fields(lua.handle, frame, 0, 1, 2, 0) == FBL_OK);
+    CHECK(
+        lua.run("assert(rawget(thing, 'a') == 5 and thing.b == 6 and rawget(thing, 'c') == 14)") ==
+        FBL_OK);
+    REQUIRE(fbl_table_set_fields(lua.handle, frame, 0, 1, 2, 1) == FBL_OK);
+    CHECK(lua.run("assert(rawget(thing, 'c') == 7)") == FBL_OK);
+    // A value for each name, and names that are strings.
+    CHECK(fbl_table_set_fields(lua.handle, frame, 0, 1, 3, 1) == FBL_MISUSE);
+    CHECK(fbl_table_get_fields(lua.handle, frame, 0, 0, 1) == FBL_OK);
+    REQUIRE(fbl_frame_truncate(lua.handle, frame, 2));
+    CHECK(fbl_table_get_fields(lua.handle, frame, 0, 2, 1) == FBL_MISUSE);
+    REQUIRE(lua.run("names[2] = 2") == FBL_OK);
+    CHECK(fbl_table_get_fields(lua.handle, frame, 0, 1, 1) == FBL_MISUSE);
+    CHECK(fbl_frame_close(lua.handle, frame));
+}
+
+TEST_CASE("a frozen table's fields aren't set, and a raising __index is the error") {
+    const test_state_t lua;
+    REQUIRE(lua.run("frozen = table.freeze({ a = 1 }) names = { 'a' } "
+                    "raising = setmetatable({}, { __index = function() error('no') end })") ==
+            FBL_OK);
+    int32_t frame = with_global(lua, "frozen");
+    REQUIRE(fbl_frame_get_global(lua.handle, frame, bytes_of("names"), 5) == FBL_OK);
+    REQUIRE(fbl_frame_push_number(lua.handle, frame, 2) == FBL_OK);
+    CHECK(fbl_table_set_fields(lua.handle, frame, 0, 1, 2, 1) == FBL_RUNTIME);
+    CHECK(fbl_frame_close(lua.handle, frame));
+    frame = with_global(lua, "raising");
+    REQUIRE(fbl_frame_get_global(lua.handle, frame, bytes_of("names"), 5) == FBL_OK);
+    CHECK(fbl_table_get_fields(lua.handle, frame, 0, 1, 0) == FBL_RUNTIME);
+    CHECK(lua.error_message().contains("no"));
+    CHECK(fbl_frame_close(lua.handle, frame));
+}

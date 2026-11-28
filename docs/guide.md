@@ -109,6 +109,10 @@ Expect(spawn.Name == "rat" && spawn.Count == 1 && spawn.Tags == ["small"])
 
 A `LuauTable` is a handle to a table in the VM, not a copy: what the program sets, the script
 sees. `Get` and `Set` go through its metatable, as a script's do; `RawGet` and `RawSet` don't.
+Many fields of one table, each of the same names every time, are read or written in one call with
+a set of names `lua.NewFields(["x", "y", "z"])` makes once: `table.GetFields<Float64>(place)`
+gives them in their order, `table.SetFields(place, values)` sets them, and the raw ones,
+`RawGetFields` and `RawSetFields`, go around the metatable; `LuauValue` reads fields of any type.
 
 ```vb
 Import std.test

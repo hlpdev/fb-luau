@@ -97,6 +97,29 @@ Function FromTheProgram(budget: Duration) Throws LuauError
         data.WriteFloat32(0, 1.5)
     End For
     Local write = (Instant.Now() - before).TotalSeconds * each
+    // Ten fields at once, read raw and through the metatable, and written.
+    Try lua.Run(
+        "thing = {{ a = 1, b = 2, c = 3, d = 4, e = 5, f = 6, g = 7, h = 8, i = 9, j = 10 }}")
+    Local thing = Try lua.Get<LuauTable>("thing")
+    Local ten = Try lua.NewFields(["a", "b", "c", "d", "e", "f", "g", "h", "i", "j"])
+    before = Instant.Now()
+    For index = 1 To count
+        sum += (Try thing.RawGetFields<Float64>(ten))[9]
+    End For
+    Local raw = (Instant.Now() - before).TotalSeconds * each / 10.0
+    before = Instant.Now()
+    For index = 1 To count
+        sum += (Try thing.GetFields<Float64>(ten))[9]
+    End For
+    Local fields = (Instant.Now() - before).TotalSeconds * each / 10.0
+    Local numbers: Float64[] = [1.0, 2.0, 3.0, 4.0, 5.0, 6.0, 7.0, 8.0, 9.0, 10.0]
+    before = Instant.Now()
+    For index = 1 To count
+        Try thing.RawSetFields(ten, numbers)
+    End For
+    Local written = (Instant.Now() - before).TotalSeconds * each / 10.0
+    Print("the program, budget {budget.TotalSeconds} s: ten of a table's fields at once, a field " +
+          "read raw {raw} ns, through the metatable {fields} ns, written raw {written} ns")
     Print("the program, budget {budget.TotalSeconds} s: a table's field set {set} ns, read {get} ns; a script's function of " +
           "two called {call} ns; a number written in a buffer {write} ns ({sum > 0.0})")
 End Function

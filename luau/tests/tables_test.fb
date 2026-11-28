@@ -1,5 +1,6 @@
 Import std.collections
 Import std.test
+Import std.text
 Import luau
 
 @Test
@@ -110,4 +111,29 @@ Function AMapCrossesAsAValueOfItsOwn() Throws LuauError
     Expect(ExpectThrows<LuauError>(lua.Evaluate<Map<String, Int>>(r"return { a = 'x' }")) != Null)
     Expect(ExpectThrows<LuauError>(lua.Evaluate<Map<String, Int>>("return 5"))?.Message ==
            "expected Map<String, Int32>, got number")
+End Function
+
+@Test
+Function ATablesFieldsOfASetOfNamesAreReadAndSetAtOnce() Throws LuauError
+    Local lua = LuauState()
+    Local place = Try lua.NewFields(["x", "y", "z"])
+    Try lua.Run("door = setmetatable({{ x = 1, y = 2 }}, {{ __index = {{ z = 3 }} }})")
+    Local door = Try lua.Get<LuauTable>("door")
+    Expect(Try door.GetFields<Float64>(place) == [1.0, 2.0, 3.0] As Float64[])
+    // Raw, z isn't there; any of their types reads as a LuauValue.
+    Local raw = Try door.RawGetFields<LuauValue>(place)
+    Expect(raw.Count == 3 && raw[2].Kind == LuauValueKind.NIL)
+    Local missing = ExpectThrows<LuauError>(door.RawGetFields<Float64>(place))?.Message ?? ""
+    Expect(missing.Contains("field 'z'"), missing)
+    Try door.SetFields(place, [4.0, 5.0, 6.0] As Float64[])
+    Expect(Try lua.Evaluate<Float64>("return door.x + door.y + rawget(door, 'z')") == 15.0)
+    Try door.RawSetFields(place, [7.0, 8.0, 9.0] As Float64[])
+    Expect(Try lua.Evaluate<Float64>("return door.z") == 9.0)
+    // The one set of names serves any table of the State's.
+    Local window = Try lua.NewTable()
+    Try window.RawSetFields(place, [1.0, 1.0, 1.0] As Float64[])
+    Expect((Try window.GetFields<Float64>(place)).Count == 3 && place.Names[1] == "y")
+    Try window.Freeze()
+    Expect(ExpectThrows<LuauError>(window.RawSetFields(place, [0.0, 0.0, 0.0] As Float64[])) !=
+           Null)
 End Function

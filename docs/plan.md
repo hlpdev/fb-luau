@@ -202,7 +202,11 @@ Local stats = Try lua.Get<Stats>("stats")         // a LuauRecord, read by its F
   `Freeze()` and `IsFrozen`. `lua.NewTable()`, `lua.NewTable(items)`, and `lua.NewTable(entries)`
   make one. Its keys are Strings, integers, or any `LuauType`. `Get` and `Set` go through
   `__index` and `__newindex`, which can run code, so they throw; `RawGet` and `RawSet` don't
-  run any, as Luau's rawget doesn't.
+  run any, as Luau's rawget doesn't. `lua.NewFields(names)` makes a set of field names once, in
+  Luau, and `GetFields<T>(fields)`, `SetFields(fields, values)`, and their raw ones read or write
+  every field of a table of those names in one call each, as a program does that keeps a thing's
+  properties in a script's table and reads them all to save it or send it; a raw read runs no
+  code, so the library reads it with no protected call.
 - sol2 writes `lua["speed"] = 4.5`. FutureBlitz's `[]=` takes one type of value, and isn't
   generic, so it can't take any value; `Set` is the way.
 

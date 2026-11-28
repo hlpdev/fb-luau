@@ -146,6 +146,119 @@ int32_t fbl_table_raw_set(uint64_t state, int32_t frame, int32_t table, int32_t 
     return fbl::escaped();
 }
 
+namespace {
+
+// The stack index of the names' table at `names_slot` of the table's frame, into `names`, and how
+// many names it has, into `count`: a status, saying why for one that isn't an array of strings.
+int32_t names_of(const table_t& table, int32_t names_slot, int& names, int& count) noexcept {
+    names = slot_of(table, names_slot);
+    if (names == 0) {
+        return FBL_MISUSE;
+    }
+    lua_State* thread = table.frame->thread;
+    if (lua_type(thread, names) != LUA_TTABLE) {
+        return fbl::misuse(fbl::formatted("slot {} isn't a table of names", names_slot));
+    }
+    count = lua_objlen(thread, names);
+    // Room for reading a name, which a raw read needs no memory for.
+    if (lua_checkstack(thread, 1) == 0) {
+        return fbl::record_error(*table.state, FBL_MEMORY, "not enough memory");
+    }
+    for (int at = 1; at <= count; at++) {
+        lua_rawgeti(thread, names, at);
+        const bool name = lua_type(thread, -1) == LUA_TSTRING;
+        lua_pop(thread, 1);
+        if (!name) {
+            return fbl::misuse(fbl::formatted("name {} of slot {} isn't a string", at, names_slot));
+        }
+    }
+    return FBL_OK;
+}
+
+} // namespace
+
+int32_t fbl_table_get_fields(uint64_t state, int32_t frame, int32_t table, int32_t names_slot,
+                             int32_t raw) try {
+    const table_t found = find(state, frame, table);
+    if (!found) {
+        return FBL_MISUSE;
+    }
+    int names = 0;
+    int count = 0;
+    if (const int32_t named = names_of(found, names_slot, names, count); named != FBL_OK) {
+        return named;
+    }
+    lua_State* thread = found.frame->thread;
+    if (raw != 0) {
+        // A raw read runs no code, and its room is made first, so it needs no protection.
+        if (lua_checkstack(thread, count + 1) == 0) {
+            return fbl::record_error(*found.state, FBL_MEMORY, "not enough memory");
+        }
+        for (int at = 1; at <= count; at++) {
+            lua_rawgeti(thread, names, at);
+            lua_rawget(thread, found.index);
+        }
+        return FBL_OK;
+    }
+    return with(found, { found.index, names }, count, [count](lua_State* stack) {
+        luaL_checkstack(stack, count + 1, "reading a table's fields");
+        for (int at = 1; at <= count; at++) {
+            lua_rawgeti(stack, 2, at);
+            lua_gettable(stack, 1);
+        }
+        return count;
+    });
+} catch (...) {
+    return fbl::escaped();
+}
+
+int32_t fbl_table_set_fields(uint64_t state, int32_t frame, int32_t table, int32_t names_slot,
+                             int32_t first_slot, int32_t raw) try {
+    const table_t found = find(state, frame, table);
+    if (!found) {
+        return FBL_MISUSE;
+    }
+    int names = 0;
+    int count = 0;
+    if (const int32_t named = names_of(found, names_slot, names, count); named != FBL_OK) {
+        return named;
+    }
+    lua_State* thread = found.frame->thread;
+    const int first = count > 0 ? slot_of(found, first_slot) : 1;
+    if (first == 0 || (count > 0 && slot_of(found, first_slot + count - 1) == 0)) {
+        return FBL_MISUSE;
+    }
+    if (lua_checkstack(thread, count + 2) == 0) {
+        return fbl::record_error(*found.state, FBL_MEMORY, "not enough memory");
+    }
+    lua_pushvalue(thread, found.index);
+    lua_pushvalue(thread, names);
+    for (int at = 0; at < count; at++) {
+        lua_pushvalue(thread, first + at);
+    }
+    const bool rawly = raw != 0;
+    auto work = [count, rawly](lua_State* stack) {
+        luaL_checkstack(stack, 2, "setting a table's fields");
+        for (int at = 1; at <= count; at++) {
+            lua_rawgeti(stack, 2, at);
+            lua_pushvalue(stack, 2 + at);
+            if (rawly) {
+                lua_rawset(stack, 1);
+            } else {
+                lua_settable(stack, 1);
+            }
+        }
+        return 0;
+    };
+    const int status = fbl::protect(*found.state, thread, count + 2, 0, work);
+    if (status == fbl::no_room) {
+        lua_pop(thread, count + 2);
+    }
+    return fbl::settle(*found.state, thread, status);
+} catch (...) {
+    return fbl::escaped();
+}
+
 int32_t fbl_table_raw_get_index(uint64_t state, int32_t frame, int32_t table, int32_t index) try {
     const table_t found = find(state, frame, table);
     if (!found) {

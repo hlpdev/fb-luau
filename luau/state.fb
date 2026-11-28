@@ -565,6 +565,22 @@ Public Class LuauState
         Return Try LuauTable.FromLuau(LuauSlots(Self, frame), 0)
     End Method
 
+    /// A set of fields of `names`, which a table's GetFields and SetFields read and write in one
+    /// call each, for any table of this State's.
+    ///
+    /// # Errors
+    ///
+    /// A LuauError of MEMORY.
+    @PanicsAtCaller
+    Public Method NewFields(names: String[]): LuauFields Throws LuauError
+        Local table = Try NewTable(names)
+        Local frame = Opened()
+        Defer Closed(frame)
+        Local slots = LuauSlots(Self, frame)
+        Try LuauTable.ToLuau(slots, table)
+        Return LuauFields(Self, Try slots.RefAt(0), names)
+    End Method
+
     /// A new table of `items`, from 1, as a script writes `{ a, b, c }`.
     ///
     /// # Errors

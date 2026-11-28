@@ -781,3 +781,22 @@ Written while the PC was kept free for the user: none of it built or run until t
   keeps a call's globals the main thread's, and its reset, about 60 ns; and the clock read that
   starts a call's deadline, about 30 ns with its atomic store (steady_clock costs 22 ns on this
   PC; QueryPerformanceCounter 15; rdtsc 7). Each is a design of its own, for after L3.
+
+## 0.2.0, the game's rework, L3: a set of a table's fields in one call (2026-11-27)
+
+- The rework keeps a thing's own properties in a Luau table, which a script reads at 1 ns, and
+  which the engine reads all of to save it and to tell clients: a field at a time was 355 ns,
+  444 at 0.1.2 here, 290 after L1, L4's part, and L5.
+- `lua.NewFields(names)` makes a `LuauFields`: the names, interned once in a table of the
+  State's, which any table of the State's is read or written by. `GetFields<T>`,
+  `RawGetFields<T>`, `SetFields`, and `RawSetFields` take every field of those names in one call
+  into the library (`fbl_table_get_fields`, `fbl_table_set_fields`), each value as a T, or a
+  LuauValue for fields of any type; a conversion error names the field. A raw read runs no code,
+  and its room is made first, so it's read with no protected call and no time budget; a read
+  through the metatable, and any write, which can raise or need memory, are protected.
+- Values for a different count of names, and fields of another State's, are the program's
+  mistakes, and panic, as other handles' do.
+- Measured (tests/bench), ten number fields at once, a field: read raw 39 ns, through the
+  metatable 52, written raw 34; one at a time, 290 to 300. Most of the 39 is each value's
+  conversion in FutureBlitz; a numbers-only read into a Float64 buffer would take it to a few,
+  if the game wants it.
