@@ -23,7 +23,7 @@ int32_t resumed_status = -1;
 int32_t resumed_after = -1;
 std::string resumed_error;
 
-int32_t test_callback(uint64_t state, int32_t frame, int64_t function) {
+int32_t test_callback(uint64_t state, int32_t frame, int64_t function, int32_t /*count*/) {
     switch (function) {
     case pause:
         // Yields its arguments, as coroutine.yield does.

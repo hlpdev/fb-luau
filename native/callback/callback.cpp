@@ -122,13 +122,23 @@ int called_back(lua_State* thread, state_t& state_ref, int64_t function, const i
     const auto frame = static_cast<int32_t>(state->frames.size() - 1);
     lua_State* const before = state->current;
     state->current = thread;
-    const int32_t status = object == nullptr ? callback(state->handle, frame, function)
-                                             : member(state->handle, frame, function, *object);
+    const int32_t count = lua_gettop(thread);
+    const int32_t status = object == nullptr
+                               ? callback(state->handle, frame, function, count)
+                               : member(state->handle, frame, function, *object, count);
     state->current = before;
     // Its frame, and any the program left open on it, which it shouldn't.
     state->frames.resize(std::min(state->frames.size(), static_cast<size_t>(frame)));
     if (status == FBL_OK) {
         return lua_gettop(thread);
+    }
+    // Its result, on top of what else the frame has, or none: Luau takes a C function's results
+    // from the top.
+    if (status == FBL_ONE_RESULT) {
+        return lua_gettop(thread) > 0 ? 1 : 0;
+    }
+    if (status == FBL_NO_RESULTS) {
+        return 0;
     }
     // What the function left in its frame is what the thread yields, when something can wait.
     if (status == FBL_YIELD) {

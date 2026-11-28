@@ -17,20 +17,27 @@
 extern "C" {
 #endif
 
-// The callback: the State, the frame of the call, whose slots from 0 are its arguments, and the
-// function's number. A status, as above.
+// What a callback gives, besides a status, for its call's results: the frame's last value alone, or
+// none, whatever else the frame has, so it needn't take its arguments away first.
+#define FBL_ONE_RESULT 100
+#define FBL_NO_RESULTS 101
+
+// The callback: the State, the frame of the call, whose slots from 0 are its arguments, the
+// function's number, and how many arguments the frame has. A status, as above, or FBL_ONE_RESULT
+// or FBL_NO_RESULTS.
 // NOLINTNEXTLINE(modernize-use-using): C has no `using`.
-typedef int32_t (*fbl_callback_t)(uint64_t state, int32_t frame, int64_t function);
+typedef int32_t (*fbl_callback_t)(uint64_t state, int32_t frame, int64_t function, int32_t count);
 
 // Sets the callback, the same for every State, and every thread; one that's Null is refused.
 FBL_API bool fbl_callback_set(fbl_callback_t callback);
 
 // The callback a registered type's members call, as fbl_udata_member gives them: the State, the
-// frame of the call, whose slot 0 is the object's userdata, the member's function, and the
-// object's number, which the userdata holds. A status, as the callback's.
+// frame of the call, whose slot 0 is the object's userdata, the member's function, the object's
+// number, which the userdata holds, and how many values the frame has. A status, as the
+// callback's.
 // NOLINTNEXTLINE(modernize-use-using): C has no `using`.
 typedef int32_t (*fbl_member_callback_t)(uint64_t state, int32_t frame, int64_t function,
-                                         int64_t object);
+                                         int64_t object, int32_t count);
 
 // Sets the member callback, the same for every State, and every thread; one that's Null is
 // refused.

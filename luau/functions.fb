@@ -75,13 +75,6 @@ Public Class LuauFunction Implements LuauType
     @PanicsAtCaller
     Package Method Opened(): LuauSlots Throws LuauError
         Local state = Owner
-        Local slots = LuauSlots(state, state.Opened())
-        Try
-            Try slots.PushRef(Ref)
-        Catch error As LuauError
-            state.Closed(slots.Frame)
-            Throw error
-        End Try
-        Return slots
+        Return LuauSlots(state, Try state.OpenedWith(Ref))
     End Method
 End Class

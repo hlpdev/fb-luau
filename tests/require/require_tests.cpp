@@ -29,7 +29,7 @@ std::map<std::string, int, std::less<>>& reads_of() {
     return reads;
 }
 
-int32_t test_callback(uint64_t state, int32_t frame, int64_t function) {
+int32_t test_callback(uint64_t state, int32_t frame, int64_t function, int32_t /*count*/) {
     switch (function) {
     case reader: {
         const uint8_t* bytes = nullptr;

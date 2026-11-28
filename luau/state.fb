@@ -15,6 +15,7 @@ Import "./c/fbl_callback"
 Import "./c/fbl_core"
 Import "./c/fbl_frame"
 Import "./c/fbl_load"
+Import "./c/fbl_ref"
 Import "./c/fbl_require"
 Import "./c/fbl_sandbox"
 Import "./c/fbl_state"
@@ -841,6 +842,23 @@ Public Class LuauState
         Return frame
     End Method
 
+    /// A new frame, with the value of reference `ref` in slot 0, in one call, which Closed closes.
+    ///
+    /// # Errors
+    ///
+    /// A LuauError of MEMORY, as pushing the value can meet.
+    @PanicsAtCaller
+    Package Method OpenedWith(ref: Int32): Int32 Throws LuauError
+        Local status: Int32 = FBL_OK
+        Local frame: Int32
+        Unsafe
+            frame = fbl_ref_open(Live(), ref, AddressOf(status))
+        End Unsafe
+        If frame < 0 Then Try Check(status)
+        If frame < 0 Then Panic(LastError())
+        Return frame
+    End Method
+
     /// Closes the frame Opened gave. Once the program's call that opened the first is done, it lets
     /// go of the functions Luau has collected, and of the errors it raised, and has the scheduler
     /// run each thread that waits on its own.
@@ -1108,17 +1126,17 @@ Public Class LuauState
 
     /// Runs the program's function `function` for a call of it from Luau, whose frame is `frame`:
     /// a status, its results or its error left in the frame. FBL_OTHER for one it hasn't.
-    Package Method Invoked(frame: Int32, function: Int64): Int32
+    Package Method Invoked(frame: Int32, function: Int64, count: Int32): Int32
         Local invoke = Functions.Get(function)
         If invoke == Null Then Return FBL_OTHER
-        Return invoke(LuauSlots(Self, frame))
+        Return invoke(LuauSlots(Self, frame, 0, count))
     End Method
 
     /// Runs a registered type's member `member` for a script's reach of it, on object `object`,
     /// whose frame is `frame`, as Invoked runs a function. FBL_OTHER for one it hasn't.
-    Package Method Membered(frame: Int32, member: Int64, object: Int64): Int32
+    Package Method Membered(frame: Int32, member: Int64, object: Int64, count: Int32): Int32
         If member < 0 || member >= Members.Count Then Return FBL_OTHER
-        Return Members[member As Int](LuauSlots(Self, frame), object)
+        Return Members[member As Int](LuauSlots(Self, frame, 0, count), object)
     End Method
 
     /// Keeps `invoke`, a registered type's member, for the library to call: its number.

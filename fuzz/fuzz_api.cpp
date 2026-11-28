@@ -76,7 +76,7 @@ int current_call = 0;
 // The program's functions: each gives a status its number picks, of those a callback may give and
 // of those it may not, so the shim's handling of each is fuzzed; one that yields does so wherever
 // it's called, which is refused where nothing can wait.
-int32_t callback(uint64_t state, int32_t frame, int64_t function) {
+int32_t callback(uint64_t state, int32_t frame, int64_t function, int32_t /*count*/) {
     if (fbl_frame_count(state, frame) < 0) {
         finding("a callback's frame has no count");
     }

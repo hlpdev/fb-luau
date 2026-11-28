@@ -150,3 +150,25 @@ TEST_CASE("references keep values past their frame, and a freed one is refused")
     CHECK(fbl_ref_push(lua.handle, frame, 12345) == FBL_MISUSE);
     CHECK(fbl_frame_close(lua.handle, frame));
 }
+
+TEST_CASE("a frame opened with a reference's value has it in slot 0, or isn't opened") {
+    const test_state_t lua;
+    int32_t frame = fbl_frame_open(lua.handle);
+    REQUIRE(fbl_frame_push_number(lua.handle, frame, 42) == FBL_OK);
+    int32_t ref = 0;
+    REQUIRE(fbl_ref_new(lua.handle, frame, 0, &ref) == FBL_OK);
+    REQUIRE(fbl_frame_close(lua.handle, frame));
+    int32_t status = FBL_OTHER;
+    frame = fbl_ref_open(lua.handle, ref, &status);
+    REQUIRE(frame >= 0);
+    CHECK(status == FBL_OK);
+    CHECK(fbl_frame_count(lua.handle, frame) == 1);
+    double value = 0;
+    CHECK((fbl_frame_number(lua.handle, frame, 0, &value) && value == 42));
+    CHECK(fbl_frame_close(lua.handle, frame));
+    // A reference it hasn't opens nothing.
+    CHECK(fbl_ref_open(lua.handle, ref + 1000, &status) == -1);
+    CHECK(status == FBL_MISUSE);
+    CHECK(fbl_frame_open(lua.handle) == 0);
+    CHECK(fbl_frame_close(lua.handle, 0));
+}

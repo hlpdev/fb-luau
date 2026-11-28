@@ -44,6 +44,9 @@ Public Struct LuauSlots
     /// How many tables deep a conversion has gone, which stops past 256, as Load's does, so a
     /// table that holds itself is an error, not a hang.
     Package Field Depth: Int = 0
+    /// How many values the frame had as a call of the program's began, as the library said, or
+    /// -1 when it's not known: arguments below it are there, with no call to ask.
+    Package Field Known: Int32 = -1
 
     /// The same slots, a table deeper.
     Package Method Deeper(): LuauSlots Throws LuauError
@@ -180,9 +183,11 @@ Public Struct LuauSlots
     /// 'damage' (expected Int32, got string)".
     @PanicsAtCaller
     Package Method Argument<T: LuauType>(index: Int32, name: String): T Throws LuauError
-        While Count() <= index
-            Try Owner.Check(fbl_frame_push_nil(Owner.Live(), Frame))
-        End While
+        If index >= Known
+            While Count() <= index
+                Try Owner.Check(fbl_frame_push_nil(Owner.Live(), Frame))
+            End While
+        End If
         Try
             Return Try T.FromLuau(Self, index)
         Catch error As LuauError
@@ -192,19 +197,18 @@ Public Struct LuauSlots
         End Try
     End Method
 
-    /// Leaves `value` as a call's one result: FBL_OK.
+    /// Leaves `value` as a call's one result, on top of the frame: FBL_ONE_RESULT.
     @PanicsAtCaller
     Package Method Result<T: LuauType>(value: T): Int32 Throws LuauError
-        Truncate(0)
+        // On top of its arguments, which the library leaves Luau, as a C function's result is.
         Try T.ToLuau(Self, value)
-        Return FBL_OK
+        Return FBL_ONE_RESULT
     End Method
 
-    /// Leaves a call no results: FBL_OK.
+    /// Leaves a call no results: FBL_NO_RESULTS.
     @PanicsAtCaller
     Package Method NoResult(): Int32
-        Truncate(0)
-        Return FBL_OK
+        Return FBL_NO_RESULTS
     End Method
 
     /// Leaves `error` as what a call raises, a status for the library: the value a LuauError from

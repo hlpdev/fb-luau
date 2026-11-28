@@ -69,6 +69,39 @@ int32_t fbl_ref_push(uint64_t state, int32_t frame, int32_t ref) try {
     return fbl::escaped();
 }
 
+int32_t fbl_ref_open(uint64_t state, int32_t ref, int32_t* status) try {
+    int32_t ignored = FBL_OK;
+    int32_t& said = status != nullptr ? *status : ignored;
+    fbl::state_t* found = fbl::find_state(state);
+    if (found == nullptr) {
+        said = FBL_MISUSE;
+        return -1;
+    }
+    if (!found->refs.contains(ref)) {
+        said = fbl::misuse(fbl::formatted("the State has no reference {}", ref));
+        return -1;
+    }
+    lua_State* thread = found->current;
+    if (lua_checkstack(thread, 1) == 0) {
+        said = fbl::record_error(*found, FBL_MEMORY, "not enough memory");
+        return -1;
+    }
+    try {
+        found->frames.push_back({ .thread = thread, .base = lua_gettop(thread) });
+    } catch (const std::exception&) {
+        said = fbl::record_error(*found, FBL_MEMORY, "not enough memory for a frame");
+        return -1;
+    }
+    lua_getref(thread, ref);
+    said = FBL_OK;
+    return static_cast<int32_t>(found->frames.size() - 1);
+} catch (...) {
+    if (status != nullptr) {
+        *status = fbl::escaped();
+    }
+    return -1;
+}
+
 bool fbl_ref_free(uint64_t state, int32_t ref) try {
     fbl::state_t* found = fbl::find_state(state);
     if (found == nullptr) {

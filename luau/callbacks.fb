@@ -25,20 +25,21 @@ End Function
 /// The Callback the library calls for each of the program's functions: the State whose handle
 /// it's given runs its function `function`, with the frame of its call. FBL_OTHER, with no error,
 /// for a State this thread hasn't, which the library only gives for a bug.
-Function Dispatch(state: UInt64, frame: Int32, function: Int64): Int32
+Function Dispatch(state: UInt64, frame: Int32, function: Int64, count: Int32): Int32
     Local slot = (state >> 32) As Int
     If slot >= states.Count Then Return FBL_OTHER
     Local owner: LuauState? = states[slot]
     If owner == Null || owner.Handle != state Then Return FBL_OTHER
-    Return owner.Invoked(frame, function)
+    Return owner.Invoked(frame, function, count)
 End Function
 
 /// The Callback the library calls for each registered type's members, as Dispatch for functions:
 /// the State whose handle it's given runs its member `member`, on object `object`.
-Function MemberDispatch(state: UInt64, frame: Int32, member: Int64, object: Int64): Int32
+Function MemberDispatch(state: UInt64, frame: Int32, member: Int64, object: Int64,
+                        count: Int32): Int32
     Local slot = (state >> 32) As Int
     If slot >= states.Count Then Return FBL_OTHER
     Local owner: LuauState? = states[slot]
     If owner == Null || owner.Handle != state Then Return FBL_OTHER
-    Return owner.Membered(frame, member, object)
+    Return owner.Membered(frame, member, object, count)
 End Function

@@ -924,3 +924,18 @@ Written while the PC was kept free for the user: none of it built or run until t
   error's message each time. `fbl_frame_to_number` gives a slot's type and its number, a Luau
   integer's too, in one call that sets no error. Tests: the C++ one's, and a package one that
   finds the last error unchanged by an integer read as a number, which fails as it was.
+
+## 0.2.0, the game's rework, the calls again, after the game's timing (2026-11-27)
+
+- The scpcb-x lane timed 524355f in its trial: a script's call of a method of one argument 87 to
+  91 ns there, and the program's call of a script's function of two 144 ns, the last between
+  SCP-173's tick of 5.6 us and its gate of 5. Each crossing still made calls into the library it
+  needn't: the callbacks are told the frame's count of arguments now, so an argument's read
+  doesn't ask; a result's left on top of the arguments, FBL_ONE_RESULT, or none, FBL_NO_RESULTS,
+  as a C function's results are, not after emptying the frame; a handle's use opens its frame
+  with its reference's value in one call, fbl_ref_open; and a call's runner thread is kept by
+  pointer, not read from the registry each time.
+- tests/bench, release: a plain function 38 to 31 ns, a getter 51 to 45, a setter 55 to 44, a
+  method of one argument 62 to 52; the program's call of a script's function of two 118 to 99
+  with a budget, 105 to 82 without. The API had no users to keep, as the lane said, so the
+  callbacks' signatures changed.

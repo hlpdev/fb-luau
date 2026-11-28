@@ -30,7 +30,7 @@ bool waited_for(Done done) {
 bool probe_marked = false;
 int probes = 0;
 
-int32_t probe_callback(uint64_t state, int32_t frame, int64_t /*function*/) {
+int32_t probe_callback(uint64_t state, int32_t frame, int64_t /*function*/, int32_t /*count*/) {
     const fbl::state_t* found = fbl::find_state(state);
     if (found != nullptr && found->watch != nullptr) {
         probe_marked = found->watch->expired.load() == found->armed;

@@ -23,12 +23,27 @@ constexpr int64_t deep = 6;
 constexpr int64_t make = 7;
 constexpr int64_t other = 8;
 constexpr int64_t fire = 9;
+constexpr int64_t counted = 10;
+constexpr int64_t last = 11;
+constexpr int64_t none = 12;
+
+// How many arguments the callback was told the last `counted` call had.
+int32_t told = -1;
 
 // What the test's callback has called, for the nesting test.
 int depth_reached = 0;
 
-int32_t test_callback(uint64_t state, int32_t frame, int64_t function) {
+int32_t test_callback(uint64_t state, int32_t frame, int64_t function, int32_t count) {
     switch (function) {
+    case counted:
+        told = count;
+        return FBL_NO_RESULTS;
+    case last:
+        // Its result on top of its arguments, which it leaves.
+        fbl_frame_push_number(state, frame, count * 10);
+        return FBL_ONE_RESULT;
+    case none:
+        return FBL_NO_RESULTS;
     case add: {
         double a = 0;
         double b = 0;
@@ -337,4 +352,18 @@ TEST_CASE("a finalizer one script leaves on a runner doesn't run in another's ca
         CHECK(lua.run("error('another script fails')") == FBL_RUNTIME);
     }
     CHECK(lua.run("assert(hits == before, hits)") == FBL_OK);
+}
+
+TEST_CASE("a callback is told its arguments' count, and leaves one result or none on top") {
+    const test_state_t lua;
+    REQUIRE(fbl_callback_set(test_callback));
+    set_function(lua, "counted", counted);
+    set_function(lua, "last", last);
+    set_function(lua, "none", none);
+    CHECK(lua.run("counted(1, nil, 'x')") == FBL_OK);
+    CHECK(told == 3);
+    CHECK(lua.run("counted()") == FBL_OK);
+    CHECK(told == 0);
+    CHECK(lua.run("local a, b = last(7, 8) assert(a == 20 and b == nil)") == FBL_OK);
+    CHECK(lua.run("assert(select('#', none(1, 2)) == 0)") == FBL_OK);
 }

@@ -14,7 +14,7 @@ namespace {
 
 // The test's type's __index, __newindex, and __namecall: each gives its slots' count, so a test
 // sees what Luau called it with.
-int32_t udata_callback(uint64_t state, int32_t frame, int64_t function) {
+int32_t udata_callback(uint64_t state, int32_t frame, int64_t function, int32_t /*count*/) {
     const int32_t count = fbl_frame_count(state, frame);
     if (function == 4) {
         // Makes object `n`'s userdata, which it lets go at once.
@@ -90,7 +90,8 @@ std::set<int64_t> released_objects(const test_state_t& lua) {
 // gives the object's number and its arguments' count.
 double kept_value = 0;
 
-int32_t member_callback(uint64_t state, int32_t frame, int64_t function, int64_t object) {
+int32_t member_callback(uint64_t state, int32_t frame, int64_t function, int64_t object,
+                        int32_t /*count*/) {
     const int32_t count = fbl_frame_count(state, frame);
     if (function == 11) {
         fbl_frame_number(state, frame, 1, &kept_value);

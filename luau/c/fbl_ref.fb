@@ -4,5 +4,6 @@
 Package Extern "C" Lib "luau_native"
     Function fbl_ref_new(state: UInt64, frame: Int32, slot: Int32, ref: Ptr<Int32>): Int32
     Function fbl_ref_push(state: UInt64, frame: Int32, ref: Int32): Int32
+    Function fbl_ref_open(state: UInt64, ref: Int32, status: Ptr<Int32>): Int32
     Function fbl_ref_free(state: UInt64, ref: Int32): Bool
 End Extern

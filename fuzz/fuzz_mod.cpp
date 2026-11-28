@@ -45,7 +45,7 @@ int32_t raised(uint64_t state, int32_t frame, std::string_view text) {
 }
 
 // The one callback, as the package's is: the program's functions by their numbers.
-int32_t callback(uint64_t state, int32_t frame, int64_t function) {
+int32_t callback(uint64_t state, int32_t frame, int64_t function, int32_t /*count*/) {
     const int32_t count = fbl_frame_count(state, frame);
     expect(count >= 0, "a callback's frame has no count");
     switch (function) {

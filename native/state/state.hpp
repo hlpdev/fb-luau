@@ -125,6 +125,9 @@ struct state_t {
     std::vector<frame_t> frames;
     // A thread for each depth of calls, which the registry keeps.
     std::vector<int> runner_refs;
+    // The runners' threads, which their references keep, by depth, so a call reaches its own
+    // with no registry read.
+    std::vector<lua_State*> runner_threads;
     int depth = 0;
     // The registry's references the program holds, by their numbers, so a stale one is refused.
     std::unordered_set<int> refs;

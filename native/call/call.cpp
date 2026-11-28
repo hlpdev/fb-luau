@@ -20,25 +20,21 @@ int runner_mark = 0;
 // The thread calls at `depth` run on, made the first time one's that deep, and kept by the
 // registry; or null, with the State's error.
 lua_State* runner(fbl::state_t& state, lua_State* thread, int depth) {
-    if (std::cmp_less(depth, state.runner_refs.size())) {
-        if (lua_checkstack(thread, 1) == 0) {
-            fbl::record_error(state, FBL_MEMORY, "not enough memory");
-            return nullptr;
-        }
-        lua_getref(thread, state.runner_refs[static_cast<size_t>(depth)]);
-        lua_State* found = lua_tothread(thread, -1);
-        lua_pop(thread, 1);
-        return found;
+    if (std::cmp_less(depth, state.runner_threads.size())) {
+        return state.runner_threads[static_cast<size_t>(depth)];
     }
     try {
         state.runner_refs.reserve(state.runner_refs.size() + 1);
+        state.runner_threads.reserve(state.runner_threads.size() + 1);
     } catch (const std::exception&) {
         fbl::record_error(state, FBL_MEMORY, "not enough memory");
         return nullptr;
     }
     int made = LUA_NOREF;
-    auto work = [&made](lua_State* stack) {
-        lua_setthreaddata(lua_newthread(stack), &runner_mark);
+    lua_State* runs = nullptr;
+    auto work = [&made, &runs](lua_State* stack) {
+        runs = lua_newthread(stack);
+        lua_setthreaddata(runs, &runner_mark);
         made = lua_ref(stack, -1);
         lua_pop(stack, 1);
         return 0;
@@ -47,6 +43,7 @@ lua_State* runner(fbl::state_t& state, lua_State* thread, int depth) {
         return nullptr;
     }
     state.runner_refs.push_back(made);
+    state.runner_threads.push_back(runs);
     return runner(state, thread, depth);
 }
 

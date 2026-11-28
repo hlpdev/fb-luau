@@ -35,6 +35,8 @@ for header in native/*/fbl_*.h; do
     tr -d '\r' < "$scratch/raw.fb" |
         sed -e '1,2s|^// |//! |' -e 's/^Public /Package /' -e 's/^\(@[A-Za-z]* \)Public /\1Package /' \
         > "$scratch/bindings/$name.fb"
+    # As fb fmt has it, which the package's own check wants: a line past 100 wrapped.
+    fb fmt "$scratch/bindings/$name.fb" > /dev/null 2>&1
 done
 for made in "$scratch/bindings"/*.fb; do
     [ -e "$made" ] || continue
