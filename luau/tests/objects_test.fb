@@ -337,3 +337,18 @@ Function ATypesMembersAreItsOwnAndReplacedEachWay() Throws LuauError
     Try lua.Run("window.Wide = 4")
     Expect(width == 4 && Try lua.Evaluate<Int>("return window.Wide") == 3)
 End Function
+
+@Test
+Function WhatAScriptCantReachIsAnErrorWhereItReachedIt() Throws LuauError
+    Local lua = LuauState()
+    Try lua.Register<Player>()
+    Try lua.Set("player", Player())
+    For each In [(r"return player.secret", "Player has no member named 'secret'"),
+                 (r"player.Health = 5", "Player's Health is read-only"),
+                 (r"player.x = 5", "Player has no member named 'x' to set"),
+                 (r"player:Nope()", "Player has no method named 'Nope'")]
+        Local said = Try lua.Evaluate<String>("local ok, err = pcall(function()\n" + each.0 +
+                                              "\nend) return err", "=mod")
+        Expect(said == "mod:2: " + each.1, said)
+    End For
+End Function

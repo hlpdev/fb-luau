@@ -240,6 +240,13 @@ constexpr int function_tag = 1;
 // Sets a new State up for the program's functions: their destructor.
 void prepare_callbacks(lua_State* thread) noexcept;
 
+// Whether the State of `handle` is open and no thread's, as its thread ended and left it, for the
+// tests.
+bool is_ownerless(uint64_t handle) noexcept;
+
+// Whether the function at `index` is one of the program's, and its number, into `number`.
+bool function_number(lua_State* thread, int index, int64_t& number) noexcept;
+
 // Calls the program's callback for its function `function`, or, with an object's number, the
 // member callback, with `thread`'s values as the call's frame, from a C function Luau called: what
 // that C function gives, the frame's values, or the yield of them, or it raises the error the
@@ -259,6 +266,10 @@ constexpr std::string_view yield_refused = "attempt to yield where nothing can w
 // Starts the time budget's deadline, from now, for an outermost call or a driver's turn: now +
 // budget, or the clock's last time point when that's past it; none without a budget.
 void arm_deadline(state_t& state) noexcept;
+
+// Sets the lowest the native stack may go, from here, for an outermost call or a driver's turn: the
+// platform's end of the thread's stack and the reserve, or the most a call may take below here.
+void set_stack_floor(state_t& state) noexcept;
 
 // Ends the deadline, as the outermost call or the turn ends.
 void disarm_deadline(state_t& state) noexcept;

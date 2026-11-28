@@ -825,3 +825,48 @@ Written while the PC was kept free for the user: none of it built or run until t
   would then pay one store, and a runaway one would stop up to two ticks past its budget, not
   within a millisecond. That trades the budget's precision for 15 ns, so it's the lane's and
   the coordinator's to ask for; it isn't done.
+## 0.2.0, the review of the rework's crossings: the time budget's findings (2026-11-27)
+
+- 1, from before 0.2.0: a driver's turn counts as a call, so the resumes in it are none of them
+  outermost, and none set the native stack's floor, which the interrupt guards against: nested C
+  calls in a turn on a small stack crashed. A turn sets the floor as it begins, and clears it as
+  it ends. Its test, a turn's script nesting string.gsub's callbacks on a 256 KB thread, crashes
+  without it.
+- 3: the watchdog's thread runs at Windows' time-critical priority, and elsewhere at SCHED_FIFO's
+  most when the system lets it, which Linux gives only a process that may have it. With every
+  core of 32 busy, a 20 ms budget ran 41 ms at worst and 23 on average, 45 and 27 without: what's
+  left is the runaway script's own thread waiting for a core, as the timeout comes at its next
+  safe point. No test: what it measures is the machine's load, which CI's runners share.
+- 4: the watchdog's thread runs in the library until the process ends, so the library pins itself
+  as it starts it (GetModuleHandleExW's PIN, or dlopen's RTLD_NODELETE), and the header says so.
+  A test loads the library, makes a State with a budget, lets go of the library, and finds it
+  still loaded; it passes without the pin too here, as the C++ runtime holds a library while a
+  thread's thread-locals it made wait for their destructors, which the pin doesn't depend on.
+- 5: the watches of States closed without a call heaped up while the watchdog had nothing to wake
+  for; they're swept as a watch is added. Its test, 200 States made and closed, fails without it.
+- 6, 7, 8, the tests: the stale mark's is seen, through a program function the second call runs,
+  which finds its State's watch's mark isn't the call's; the wake's waits until the watchdog
+  waits for the minute-long deadline; and a turn of a budget past the clock's, and of a hundred
+  years, finds the watchdog woken twice at most in 100 ms. Its waits are at most an hour now, so
+  a deadline years away is one the system takes; Windows took the hundred years' without, so
+  that test passes without the clamp too.
+
+## 0.2.0, the review of the rework's crossings: the members' and the slots' findings (2026-11-27)
+
+- 9 and 11: a type's own __index, __newindex, and __namecall, for a name that's no member, were
+  called through lua_call from the shim's C function, so the program's error was raised where
+  that C function was, losing "chunk:line: ", and a __namecall's yield met a C call's boundary.
+  The shim calls the program's function from its own frame now, as Luau called it before, by its
+  number, which its closure's box holds; a Luau function in its place is still lua_call's. The
+  header says a program's can yield and a Luau function's can't. Tests: the four errors' whole
+  messages, "mod:2: Player has no member named 'secret'" and the others, and a type's own
+  __namecall that yields from a coroutine; each fails as it was.
+- 13: a member's name is kept alive by the State's table of names, as the shim finds a member by
+  its interned string's pointer. A test gives one by a name no script has, collects twice, and
+  reads it from a chunk loaded after; it fails without the table's keeping it.
+- 2: a State a thread left open, as the thread ended, passed for a later thread's that the system
+  gave the same id, its stack's end too. A thread's first State makes a thread-local whose
+  destructor, as the thread ends, makes its open States no one's, in the slots and the fast ones,
+  so no thread uses them; forgetting a fast slot clears its owner too. The test makes a State on
+  a thread that ends, and finds it no one's, which fails without it; it also makes threads until
+  one has the ended one's id, which Windows didn't give in 2,000 here, so that half warns.

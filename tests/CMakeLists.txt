@@ -89,6 +89,17 @@ if(FBL_SH)
                        PASS_REGULAR_EXPRESSION "exports more than its fbl_ functions")
 endif()
 
+# The library stays loaded once its watchdog's thread runs in it, however it's let go of.
+add_executable(fbl_unload_tests tools/unload.cpp)
+target_include_directories(fbl_unload_tests PRIVATE "${PROJECT_SOURCE_DIR}/native")
+fbl_set_warnings(fbl_unload_tests)
+if(CMAKE_SYSTEM_NAME MATCHES "Linux|Darwin")
+  target_link_libraries(fbl_unload_tests PRIVATE ${CMAKE_DL_LIBS})
+endif()
+add_dependencies(fbl_unload_tests luau_native)
+add_test(NAME tools.library_stays_loaded
+         COMMAND fbl_unload_tests "$<TARGET_FILE:luau_native>")
+
 # The notices name every library the library links, as the build links it, and that check fails
 # as it should. The link graph is CMake's file API's codemodel, which this asks for, and CMake
 # answers as it generates.

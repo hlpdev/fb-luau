@@ -280,6 +280,9 @@ struct nested_t {
     std::string error;
 };
 
+// Whether nest runs its script inside a driver's turn, as a program's tick resumes its threads.
+bool nest_in_turn = false;
+
 void nest(nested_t* result) {
     const fbl_state_options_t options = default_options();
     int32_t made = FBL_OTHER;
@@ -294,8 +297,12 @@ void nest(nested_t* result) {
     const int32_t frame = fbl_frame_open(state);
     result->status = fbl_load_source(state, frame, bytes_of(source),
                                      static_cast<int64_t>(source.size()), "=nest");
+    const bool turned = nest_in_turn && fbl_state_turn(state, 1) == FBL_OK;
     if (result->status == FBL_OK) {
         result->status = fbl_call_function(state, frame, 0, 0);
+    }
+    if (turned) {
+        fbl_state_turn(state, 0);
     }
     int64_t length = 0;
     const uint8_t* message = fbl_state_error_message(state, &length);
@@ -356,4 +363,60 @@ TEST_CASE("a script nesting C calls on a small stack meets the guard's error, no
     INFO(result.error);
     CHECK(result.status == FBL_RUNTIME);
     CHECK(result.error.contains("deeper than the program's native stack holds"));
+}
+
+TEST_CASE("a script nesting C calls in a driver's turn meets the guard's error, not a crash") {
+    // As above, but the call is inside a turn, so it isn't the outermost: the turn's floor guards
+    // it.
+    nest_in_turn = true;
+    nested_t result;
+    const bool ran = nested_on(size_t{ 256 } * 1024, result);
+    nest_in_turn = false;
+    REQUIRE(ran);
+    INFO(result.error);
+    CHECK(result.status == FBL_RUNTIME);
+    CHECK(result.error.contains("deeper than the program's native stack holds"));
+}
+
+namespace {
+
+// The calling thread, as the system numbers it, which it gives a later thread once this one ends.
+uint64_t system_thread() {
+#ifdef _WIN32
+    return GetCurrentThreadId();
+#else
+    // NOLINTNEXTLINE(cppcoreguidelines-pro-type-reinterpret-cast): pthread_t, as a number.
+    return reinterpret_cast<uint64_t>(pthread_self());
+#endif
+}
+
+} // namespace
+
+TEST_CASE("a State its thread left open isn't a later thread's of the same id") {
+    uint64_t handle = 0;
+    uint64_t made_on = 0;
+    std::thread([&] {
+        const fbl_state_options_t options = default_options();
+        int32_t status = FBL_OTHER;
+        handle = fbl_state_new(&options, &status);
+        made_on = system_thread();
+    }).join();
+    REQUIRE(handle != 0);
+    CHECK(fbl::is_ownerless(handle));
+    // Threads, until the system gives one the ended thread's id, as it may.
+    bool reused = false;
+    bool found = false;
+    for (int tried = 0; tried < 2000 && !reused; tried++) {
+        std::thread([&] {
+            if (system_thread() == made_on) {
+                reused = true;
+                found = fbl::find_state(handle) != nullptr;
+            }
+        }).join();
+    }
+    if (!reused) {
+        WARN("no thread was given the ended thread's id");
+        return;
+    }
+    CHECK_FALSE(found);
 }

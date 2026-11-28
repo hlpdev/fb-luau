@@ -149,6 +149,23 @@ int called_back(lua_State* thread, state_t& state_ref, int64_t function, const i
     lua_error(thread);
 }
 
+bool function_number(lua_State* thread, int index, int64_t& number) noexcept {
+    if (lua_iscfunction(thread, index) == 0 || lua_checkstack(thread, 1) == 0) {
+        return false;
+    }
+    if (lua_getupvalue(thread, index, 1) == nullptr) {
+        return false;
+    }
+    const auto* box =
+        static_cast<const function_box_t*>(lua_touserdatatagged(thread, -1, fbl::function_tag));
+    lua_pop(thread, 1);
+    if (box == nullptr) {
+        return false;
+    }
+    number = box->function;
+    return true;
+}
+
 void prepare_callbacks(lua_State* thread) noexcept {
     lua_setuserdatadtor(thread, function_tag, released);
 }
