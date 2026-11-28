@@ -43,6 +43,8 @@ Package Extern "C" Lib "luau_native"
     Function fbl_frame_push_copy(state: UInt64, frame: Int32, slot: Int32): Int32
     Function fbl_frame_boolean(state: UInt64, frame: Int32, slot: Int32, value: Ptr<Bool>): Bool
     Function fbl_frame_number(state: UInt64, frame: Int32, slot: Int32, value: Ptr<Float64>): Bool
+    Function fbl_frame_to_number(state: UInt64, frame: Int32, slot: Int32,
+                                 value: Ptr<Float64>): Int32
     Function fbl_frame_integer(state: UInt64, frame: Int32, slot: Int32, value: Ptr<Int64>): Bool
     Function fbl_frame_vector(state: UInt64, frame: Int32, slot: Int32,
                               value: Ptr<fbl_vector_t>): Bool

@@ -870,3 +870,21 @@ Written while the PC was kept free for the user: none of it built or run until t
   so no thread uses them; forgetting a fast slot clears its owner too. The test makes a State on
   a thread that ends, and finds it no one's, which fails without it; it also makes threads until
   one has the ended one's id, which Windows didn't give in 2,000 here, so that half warns.
+
+## 0.2.0, the review of the rework's crossings: the crossings' findings (2026-11-27)
+
+- 2, its floor: a State keeps its thread's stack's end, found as it's made; with a thread's open
+  States no one's once it ends, no other thread uses it, so the floor's always the caller's own.
+  A turn's floor comes from it too.
+- 10: a LuauFields kept the caller's array, a reference, which a change made after desynced from
+  Luau's table of names. It keeps a copy, and Names gives one. Its test changes both arrays and
+  reads the fields as they were made; it fails as it was.
+- 12: a set past 8,000 or so names failed for want of Luau's stack, as "not enough memory".
+  NewFields panics past 4,096, saying so, and the library refuses as many, saying so too; the
+  values' last slot is summed in 64 bits, so a first slot near the largest is a misuse, not a
+  wrap. Tests: a C++ one of 5,000 names and of a first slot of INT32_MAX, and a panic test of
+  5,000 names; each fails without its check.
+- 14: a number's read went to fbl_frame_number first, which, for a Luau integer, made and kept an
+  error's message each time. `fbl_frame_to_number` gives a slot's type and its number, a Luau
+  integer's too, in one call that sets no error. Tests: the C++ one's, and a package one that
+  finds the last error unchanged by an integer read as a number, which fails as it was.

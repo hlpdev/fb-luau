@@ -134,6 +134,7 @@ if(FBL_FB_TESTS)
       "other-state-handle=a LuauTable of another Luau State"
       "buffer-write-past-end=3 bytes at 2 aren't within a buffer of 4"
       "fields-count=1 values for 2 fields"
+      "fields-too-many=5000 fields are past the 4096 a set may have"
       "fields-of-another-state=LuauFields of another Luau State"
       "dropped-state=the Luau State is closed"
       "unregistered=Door isn't registered"
