@@ -5,7 +5,7 @@ game's mods, sandboxed, with a typed API where Luau's stack is never seen.
 
 ```toml
 [dependencies]
-luau = "0.2"
+luau = "0.3"
 ```
 
 ```vb
@@ -38,11 +38,12 @@ Print(Try lua.Evaluate<Int>("return add(2, 3)"))      // 5
 - For mods that change each other's pieces, `LuauOptions.WritableModules` leaves a required
   module's table as its script made it; a library of the program's is `SetFunction("Doors.Near",
   f)`; and the definitions a State writes declare its libraries, its records as their tables'
-  types, and load from several files at once.
+  types, and load from several files at once, with each function's argument names and each
+  `///` doc of the program's.
 
 [The guide](https://github.com/hlpdev/fb-luau/blob/master/docs/guide.md) goes through each part
 with a program that runs.
 
-Needs fb 1.3.3 or later, on Windows x64, Linux x64 and arm64, or macOS arm64 and x64. Apache-2.0;
+Needs fb 1.5.0 or later, on Windows x64, Linux x64 and arm64, or macOS arm64 and x64. Apache-2.0;
 in its library, Luau is MIT (notices/luau.txt), and on Windows MinGW-w64's winpthreads is MIT
 and BSD-style (notices/winpthreads.txt).

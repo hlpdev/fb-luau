@@ -34,7 +34,8 @@ Print(Try lua.Evaluate<Int>("return add(2, 3)"))      // 5
   function called by the program in about 100, a set of a table's fields read at once, a
   buffer's bytes reached directly, and a time budget that costs a script's loops nothing.
 - Writable modules, for mods that change each other's pieces, libraries of the program's by a
-  two-part name, and definitions of libraries, records, and several files at once.
+  two-part name, and definitions of libraries, records, and several files at once, with the
+  program's argument names and `///` docs.
 
 The examples, which ctest runs: [examples/modded_game](examples/modded_game), a toy game with
 mods; [examples/repl](examples/repl), a REPL; [examples/bytecode](examples/bytecode), a game's
@@ -42,7 +43,7 @@ build step for its own scripts.
 
 ## Building
 
-fb-luau needs fb 1.3.3, CMake 3.28, Ninja, Python 3, and a C++23 compiler: GCC or Clang on Linux
+fb-luau needs fb 1.5.0, CMake 3.28, Ninja, Python 3, and a C++23 compiler: GCC or Clang on Linux
 and macOS, and on Windows a GCC built for the UCRT, as MSYS2's UCRT64 has, or winlibs' UCRT
 build. The library is built into `luau/native/<target>/`, where the package finds it, and ctest
 runs the tests:
