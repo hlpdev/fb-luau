@@ -20,6 +20,18 @@
 #include <pthread.h>
 #endif
 
+// LeakSanitizer, in an address-sanitized build: GCC says so by a macro, and Clang by a feature.
+#ifdef __SANITIZE_ADDRESS__
+#define FBL_TEST_LEAK_CHECKED 1
+#elifdef __has_feature
+#if __has_feature(address_sanitizer)
+#define FBL_TEST_LEAK_CHECKED 1
+#endif
+#endif
+#ifdef FBL_TEST_LEAK_CHECKED
+#include <sanitizer/lsan_interface.h>
+#endif
+
 TEST_CASE("a State is made, used, and closed, and every byte it held comes back") {
     const int64_t before = fbl::memory_of_all_states();
     {
@@ -396,6 +408,11 @@ TEST_CASE("a State its thread left open isn't a later thread's of the same id") 
     uint64_t handle = 0;
     uint64_t made_on = 0;
     std::thread([&] {
+#ifdef FBL_TEST_LEAK_CHECKED
+        // The State is no one's once its thread ends, so nothing can close it: it's left open on
+        // purpose, which LeakSanitizer isn't to count.
+        const __lsan::ScopedDisabler unchecked;
+#endif
         const fbl_state_options_t options = default_options();
         int32_t status = FBL_OTHER;
         handle = fbl_state_new(&options, &status);

@@ -1041,3 +1041,16 @@ Written while the PC was kept free for the user: none of it built or run until t
   `LuauValue`, or a CONVERSION error worded by T), which needs slots, so a short cut would copy
   each type's rule. A `Nil()` goes to Luau by `ToLuau`, which reads nothing, and `IsNil` reads it
   with no State; a copied value read after its State closed takes the same path, as before.
+
+## 0.3.0's nightly, and what its notes said (2026-11-29)
+
+- **The sanitizer run's leak is the test's own:** "a State its thread left open isn't a later
+  thread's of the same id" leaves a State open on a thread that ends, on purpose, and nothing can
+  close one that's no one's, so LeakSanitizer counted it, every night since 0.2.0. Its State is
+  made under `__lsan::ScopedDisabler` in an address-sanitized build, GCC's by
+  `__SANITIZE_ADDRESS__` and Clang's by `__has_feature`. Failed first under GCC's ASan in WSL,
+  292856 bytes in 20 allocations, as CI; passes after, with the other state tests.
+- **The READMEs said each function's argument names are declared:** a registered Method's are; a
+  `SetFunction`'s keep `a1`, and a `///` on it isn't written, as fb gives a Func value no names
+  (above, 0.2.0's docs). Found running the installed 0.3.0. The READMEs now say so; 0.3.0's
+  package has the old wording until the next one.

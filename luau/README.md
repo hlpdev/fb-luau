@@ -38,8 +38,8 @@ Print(Try lua.Evaluate<Int>("return add(2, 3)"))      // 5
 - For mods that change each other's pieces, `LuauOptions.WritableModules` leaves a required
   module's table as its script made it; a library of the program's is `SetFunction("Doors.Near",
   f)`; and the definitions a State writes declare its libraries, its records as their tables'
-  types, and load from several files at once, with each function's argument names and each
-  `///` doc of the program's.
+  types, and load from several files at once, with each registered Method's argument names and
+  each `///` doc of a registered type's and a record's.
 
 [The guide](https://github.com/hlpdev/fb-luau/blob/master/docs/guide.md) goes through each part
 with a program that runs.

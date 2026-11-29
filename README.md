@@ -34,8 +34,8 @@ Print(Try lua.Evaluate<Int>("return add(2, 3)"))      // 5
   function called by the program in about 100, a set of a table's fields read at once, a
   buffer's bytes reached directly, and a time budget that costs a script's loops nothing.
 - Writable modules, for mods that change each other's pieces, libraries of the program's by a
-  two-part name, and definitions of libraries, records, and several files at once, with the
-  program's argument names and `///` docs.
+  two-part name, and definitions of libraries, records, and several files at once, with a
+  registered type's argument names and the program's `///` docs.
 
 The examples, which ctest runs: [examples/modded_game](examples/modded_game), a toy game with
 mods; [examples/repl](examples/repl), a REPL; [examples/bytecode](examples/bytecode), a game's
