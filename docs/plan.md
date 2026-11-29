@@ -322,7 +322,8 @@ player.Health = 1        -- error: Player's Health is read-only
   `Register<T>()` says what a script reaches of it, by compile-time reflection, `For Method` over
   T, with a loop for each shape of Method it takes (0 to 7 arguments, a result or none, throwing
   or not). It's done once per State, before the first T crosses; crossing before is a panic that
-  says so.
+  says so. Scripts know T by its Class's name, to `typeof`, in errors, and in the definitions, or
+  by the one it's given, `Register<KitPerson>("Person")`.
 - Nothing is exposed unless it says so: a Method that gives a value crosses with `@LuauExpose`,
   one that gives nothing with `@LuauAction`, a Method of no arguments that gives a value is a field
   a script reads with `@LuauGet`, and one of one argument is what a script's assignment calls with
@@ -652,8 +653,10 @@ End For
   `lua.Definitions()` writes for what a State gives scripts, so a mod is checked against the
   game's real API: each registered type as a `declare extern type`, its getters and setters as
   fields, `read` or `write` when it has only one, both when they're of two types, its Methods by
-  their types, its arguments named `a1`, `a2`, and so on, as reflection doesn't give a
-  parameter's name; each library, a table of functions `SetFunction("Doors.Near", f)` set, as
+  their types and their parameters' names, each by its Luau name, its Class's or the one
+  `Register<T>("Person")` gives; a FutureBlitz function's arguments named `a1`, `a2`, and so on,
+  as reflection doesn't give a function's parameters' names, unless `lua.Describe(name, doc,
+  parameters)` gives them, and its doc; each library, a table of functions `SetFunction("Doors.Near", f)` set, as
   `declare Doors: { Near: (a1: number) -> boolean }`; each record a member or global takes or
   gives, as `export type Spawn = { name: string, count: number? }`, by the keys std's Save gives
   its fields (`@Rename`, `@RenameAll`, `@Skip`, and `@Flatten`'s fields in its place); each global

@@ -162,7 +162,16 @@ if(FBL_FB_TESTS)
       "checker-heap-limit=0 bytes isn't a type function's heap limit"
       "action-gives=Acting.Count is marked @LuauAction, but isn't"
       "throwing-shape=Throwing.Take is marked @LuauExpose, but isn't"
-      "shadowed=Shadowed.Harm is marked @LuauExpose, but isn't")
+      "shadowed=Shadowed.Harm is marked @LuauExpose, but isn't"
+      "type-name-not-luaus='front door' isn't a Luau name, so Door can't be registered by it"
+      "type-named-as-luaus='number' is one of Luau's own types"
+      "type-renamed=Door is registered as Gate, so it can't be Hatch too"
+      "type-names-clash=Portal, registered as Portal, and Door, as Portal, would be one type"
+      "record-named-as-a-renamed-type=the record Door has a registered type's name"
+      "describe-unset='lights' isn't a global or a library's function the program set"
+      "describe-value='lights' isn't a function of known arguments"
+      "describe-count=2 parameters for 'double', which takes 1"
+      "describe-self='self' can't name an argument of 'double'")
   # The examples, which run as programs do.
   add_test(NAME examples.bytecode
            COMMAND "${CMAKE_COMMAND}" -DFB=${FBL_FB} -DPROGRAM=${PROJECT_SOURCE_DIR}/examples/bytecode

@@ -314,17 +314,27 @@ def expose_members():
     shape a Method can have."""
     lines = doc("    ", "Registers T, whose objects cross as themselves, and exposes what its reflection says a\n"
                         "script reaches: its Methods marked [LuauExpose], [LuauAction], [LuauGet], and\n"
-                        "[LuauSet], each of LuauTypes, and its ToString, for tostring. Registering it again\n"
-                        "gives the same builder.\n\n# Errors\n\nA LuauError of MEMORY.\n\n# Panics\n\n"
+                        "[LuauSet], each of LuauTypes, and its ToString, for tostring. Its name in Luau,\n"
+                        "which typeof() gives, a script's errors say, and Definitions declares, is\n"
+                        "`luauName`, like `Person` for a Class `KitPerson`, or T's own for \"\". Registering\n"
+                        "it again gives the same builder.\n\n# Errors\n\nA LuauError of MEMORY.\n\n"
+                        "# Panics\n\n"
                         "For a marked Method of a shape none exposes, like one of 8 arguments, or one that\n"
                         "gives nothing marked [LuauExpose], and for two marked members of one name in Luau,\n"
                         "saying which. A marked Static, ByRef, or Unsafe Method isn't exposed, and isn't\n"
-                        "said, as FutureBlitz's reflection doesn't go over them.")
+                        "said, as FutureBlitz's reflection doesn't go over them. For a `luauName` that\n"
+                        "isn't a Luau name, is one of Luau's own types, like `number`, or is another\n"
+                        "registered type's or a record's, and for registering T again by another name.")
     lines += ["    @PanicsAtCaller",
-              "    Public Method Register<T: LuauObject>(): LuauTypeBuilder<T> Throws LuauError",
+              "    Public Method Register<T: LuauObject>(luauName: String = \"\"): LuauTypeBuilder<T> Throws LuauError",
               "        Local kept = KeptType<T>()",
-              "        If kept != Null Then Return kept",
-              "        Local type = NewType<T>()"]
+              "        If kept != Null",
+              "            If luauName != \"\" && luauName != kept.Name",
+              "                Panic(\"{TypeName<T>()} is registered as {kept.Name}, so it can't be {luauName} too\")",
+              "            End If",
+              "            Return kept",
+              "        End If",
+              "        Local type = NewType<T>(luauName)"]
     body = []
     for count in range(MOST):
         names = arguments(count)

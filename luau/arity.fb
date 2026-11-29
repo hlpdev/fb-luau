@@ -4531,8 +4531,10 @@ Extend LuauState
 
     /// Registers T, whose objects cross as themselves, and exposes what its reflection says a
     /// script reaches: its Methods marked [LuauExpose], [LuauAction], [LuauGet], and
-    /// [LuauSet], each of LuauTypes, and its ToString, for tostring. Registering it again
-    /// gives the same builder.
+    /// [LuauSet], each of LuauTypes, and its ToString, for tostring. Its name in Luau,
+    /// which typeof() gives, a script's errors say, and Definitions declares, is
+    /// `luauName`, like `Person` for a Class `KitPerson`, or T's own for "". Registering
+    /// it again gives the same builder.
     ///
     /// # Errors
     ///
@@ -4543,12 +4545,20 @@ Extend LuauState
     /// For a marked Method of a shape none exposes, like one of 8 arguments, or one that
     /// gives nothing marked [LuauExpose], and for two marked members of one name in Luau,
     /// saying which. A marked Static, ByRef, or Unsafe Method isn't exposed, and isn't
-    /// said, as FutureBlitz's reflection doesn't go over them.
+    /// said, as FutureBlitz's reflection doesn't go over them. For a `luauName` that
+    /// isn't a Luau name, is one of Luau's own types, like `number`, or is another
+    /// registered type's or a record's, and for registering T again by another name.
     @PanicsAtCaller
-    Public Method Register<T: LuauObject>(): LuauTypeBuilder<T> Throws LuauError
+    Public Method Register<T: LuauObject>(
+            luauName: String = ""): LuauTypeBuilder<T> Throws LuauError
         Local kept = KeptType<T>()
-        If kept != Null Then Return kept
-        Local type = NewType<T>()
+        If kept != Null
+            If luauName != "" && luauName != kept.Name
+                Panic("{TypeName<T>()} is registered as {kept.Name}, so it can't be {luauName} too")
+            End If
+            Return kept
+        End If
+        Local type = NewType<T>(luauName)
         For Method m: M In T
             Where m Has LuauExpose
             Where M: Func(): R

@@ -227,9 +227,11 @@ Public Class LuauState
     /// theirs, held weakly, as each is its coroutine's; the driver in its turn now, and the State's
     /// own, by number, or 0 for none; whether a driver's turn is open; and the most that may wait.
     Package Field Waits: Map<UInt64, LuauWaiting>
-    /// What Definitions writes: each registered type's members, by its name, then by each one's
-    /// kind and name, and the globals the program set, by their names.
+    /// What Definitions writes: each registered type's members, by its Luau name, then by each
+    /// one's kind and name, and the globals the program set, by their names.
     Package Field DeclaredTypes: Map<String, Map<String, LuauDeclared>>
+    /// Each registered type's Luau name, by its FutureBlitz one, its TypeName.
+    Package Field TypeNames: Map<String, String>
     Package Field DeclaredGlobals: Map<String, LuauDeclared>
     /// The records its types and globals name, by their names, each its fields' keys and types'
     /// names, which Definitions declares as types of their own.
@@ -269,6 +271,7 @@ Public Class LuauState
         ObjectTypes = {}
         Waits = {}
         DeclaredTypes = {}
+        TypeNames = {}
         DeclaredGlobals = {}
         DeclaredRecords = {}
         DeclaredDocs = {}
@@ -323,6 +326,7 @@ Public Class LuauState
         ObjectTypes = {}
         Waits = {}
         DeclaredTypes = {}
+        TypeNames = {}
         DeclaredGlobals = {}
         DeclaredRecords = {}
         DeclaredDocs = {}
@@ -396,6 +400,7 @@ Public Class LuauState
         ObjectTypes.Clear()
         Waits.Clear()
         DeclaredTypes.Clear()
+        TypeNames.Clear()
         DeclaredGlobals.Clear()
         DeclaredRecords.Clear()
         DeclaredDocs.Clear()
@@ -1059,17 +1064,46 @@ Public Class LuauState
         Return TypesById[id As Int]
     End Method
 
-    /// A new registration of T, which Finished finishes.
-    Package Method NewType<T: LuauObject>(): LuauTypeBuilder<T>
-        nextType++
-        // Types of one name, from two modules, are one to scripts' typeof and the checker, so
-        // they're declared as one, with the members of each.
-        If DeclaredRecords.Contains(TypeName<T>())
-            Panic("{TypeName<T>()} is a record's name too, which Definitions would declare as one")
+    /// A new registration of T, which Finished finishes, named `luauName` in Luau, or by its own
+    /// name for "".
+    @PanicsAtCaller
+    Package Method NewType<T: LuauObject>(luauName: String): LuauTypeBuilder<T>
+        Local own = TypeName<T>()
+        Local name = luauName == "" ? own : luauName
+        If luauName != ""
+            If !IsLuauName(luauName)
+                Panic("'{luauName}' isn't a Luau name, so {own} can't be registered by it")
+            End If
+            If LuauOwnTypes.Contains(luauName)
+                Panic("'{luauName}' is one of Luau's own types, so {own} can't be registered by it")
+            End If
         End If
-        If !DeclaredTypes.Contains(TypeName<T>()) Then DeclaredTypes[TypeName<T>()] = {}
-        If T.Doc != "" Then DeclaredDocs[TypeName<T>()] = T.Doc
-        Return LuauTypeBuilder<T>(Self, nextType, TypeName<T>())
+        // Types of one name, from two modules, are one to scripts' typeof and the checker, so
+        // they're declared as one, with the members of each: by one Luau name.
+        Local named = TypeNames.Get(own)
+        If named != Null && named != name
+            Panic("a type named {own} is registered as {named}, so another can't be {name}")
+        End If
+        For entry In TypeNames
+            If entry.0 != own && (entry.1 == name || entry.0 == name || entry.1 == own)
+                Panic("{own}, registered as {name}, and {entry.0}, as {entry.1}, would be " +
+                      "one type to Definitions")
+            End If
+        End For
+        If DeclaredRecords.Contains(name) || DeclaredRecords.Contains(own)
+            Panic("{own}, registered as {name}, has a record's name, which Definitions would " +
+                  "declare as one")
+        End If
+        nextType++
+        TypeNames[own] = name
+        If !DeclaredTypes.Contains(name) Then DeclaredTypes[name] = {}
+        If T.Doc != "" Then DeclaredDocs[name] = T.Doc
+        Return LuauTypeBuilder<T>(Self, nextType, name)
+    End Method
+
+    /// T's name in Luau, as it's registered, or its own, as it's said before.
+    Package Method LuauNameOf<T: LuauObject>(): String
+        Return TypeNames.Get(TypeName<T>()) ?? TypeName<T>()
     End Method
 
     /// Gives `type`'s objects their metatable, of its __index, __newindex, and __namecall, and its
@@ -1145,20 +1179,20 @@ Public Class LuauState
     /// The object a userdata slot holds, as a T.
     @PanicsAtCaller
     Package Method ObjectAt<T: LuauObject>(slots: LuauSlots, index: Int32): T Throws LuauError
-        Local name = TypeName<T>()
-        If slots.TypeAt(index) != FBL_TYPE_USERDATA Then Throw slots.Wrong(name, index)
+        If slots.TypeAt(index) != FBL_TYPE_USERDATA Then Throw slots.Wrong(LuauNameOf<T>(), index)
         Local id: Int64 = 0
         Local number: Int32 = 0
         Local found: Bool
         Unsafe
             found = fbl_udata_object(Live(), slots.Frame, index, AddressOf(id), AddressOf(number))
         End Unsafe
-        If !found Then Throw slots.Wrong(name, index)
+        If !found Then Throw slots.Wrong(LuauNameOf<T>(), index)
         Local kept = Objects.Get(id)
         Local box: LuauBox<T>? = Null
         If kept != Null Then box = kept As? LuauBox<T>
         If box == Null
-            Throw LuauError(LuauErrorKind.CONVERSION, "expected {name}, got another type's object")
+            Throw LuauError(LuauErrorKind.CONVERSION,
+                            "expected {LuauNameOf<T>()}, got another type's object")
         End If
         Return box.Value
     End Method
@@ -1191,7 +1225,7 @@ Public Class LuauState
         If kept != Null Then box = kept As? LuauBox<T>
         If box == Null
             Throw LuauError(LuauErrorKind.CONVERSION,
-                            "expected {TypeName<T>()}, got another type's object")
+                            "expected {LuauNameOf<T>()}, got another type's object")
         End If
         Return box.Value
     End Method

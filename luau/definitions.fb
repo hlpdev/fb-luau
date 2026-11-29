@@ -63,6 +63,11 @@ Const LuauOwnGlobals: String[] = ["assert", "error", "gcinfo", "getfenv", "getme
                                   "debug", "utf8", "bit32", "buffer", "vector", "integer", "task",
                                   "loadstring", "collectgarbage", "require", "_G", "_VERSION"]
 
+/// Luau's own types, which no registered type can be named.
+Package Const LuauOwnTypes: String[] = ["any", "boolean", "buffer", "integer", "never", "number",
+                                        "string", "table", "thread", "unknown", "userdata",
+                                        "vector"]
+
 /// The `task` library, Roblox's, as the State has it.
 Const TaskDefinitions = "\ndeclare task: {{\n" +
                         "    wait: (seconds: number?) -> number,\n" +
@@ -73,7 +78,7 @@ Const TaskDefinitions = "\ndeclare task: {{\n" +
                         "}}\n"
 
 /// Whether `name` is a Luau name a definitions file can declare.
-Function IsLuauName(name: String): Bool
+Package Function IsLuauName(name: String): Bool
     If name.Length == 0 || Reserved.Contains(name) Then Return False
     Local first = True
     For byte In name.Bytes
@@ -85,10 +90,11 @@ Function IsLuauName(name: String): Bool
     Return True
 End Function
 
-/// The Luau type of what FutureBlitz names `name`, among the State's registered `objects` and
-/// declared records: a number, a string, a table of its elements, a registered type's or a
-/// record's own name, or `any` for what Luau has no type of.
-Package Function LuauTypeText(name: String, objects: Map<String, Bool>): String
+/// The Luau type of what FutureBlitz names `name`, among the State's registered types and declared
+/// records, `objects`, each one's Luau name by its FutureBlitz one: a number, a string, a table of
+/// its elements, a registered type's or a record's Luau name, or `any` for what Luau has no type
+/// of.
+Package Function LuauTypeText(name: String, objects: Map<String, String>): String
     If name.EndsWith("?")
         Local inner = LuauTypeText(name.Slice(0, name.Length - 1), objects)
         If inner == "any" Then Return inner
@@ -126,14 +132,13 @@ Package Function LuauTypeText(name: String, objects: Map<String, Bool>): String
         Case "Vec3"
             Return "vector"
     End Select
-    If objects.Contains(name) Then Return name
-    Return "any"
+    Return objects.Get(name) ?? "any"
 End Function
 
 /// The Luau type a record's field of what FutureBlitz names `name` crosses as, through std's Save
 /// and Load: std's vectors as tables of their components, bytes as a buffer, the rest as
 /// LuauTypeText has them.
-Package Function RecordTypeText(name: String, objects: Map<String, Bool>): String
+Package Function RecordTypeText(name: String, objects: Map<String, String>): String
     If name.EndsWith("?")
         Local inner = RecordTypeText(name.Slice(0, name.Length - 1), objects)
         If inner == "any" || inner.EndsWith("?") Then Return inner
@@ -185,7 +190,7 @@ End Function
 
 /// A function's parameters and result as a definitions file writes them, after `self` for a
 /// Method.
-Function Signature(declared: LuauDeclared, method: Bool, objects: Map<String, Bool>): String
+Function Signature(declared: LuauDeclared, method: Bool, objects: Map<String, String>): String
     Local parameters: String[] = []
     If method Then parameters.Add("self")
     Local arguments = declared.Arguments
@@ -227,7 +232,7 @@ Package Function DocLines(doc: String, indent: String): String
 End Function
 
 /// A function's type, as a library's table has it: its parameters, then `->` and what it gives.
-Function FunctionType(declared: LuauDeclared, objects: Map<String, Bool>): String
+Function FunctionType(declared: LuauDeclared, objects: Map<String, String>): String
     Local parameters: String[] = []
     Local arguments = declared.Arguments
     If arguments == Null
@@ -309,6 +314,59 @@ Extend LuauState
         End If
     End Method
 
+    /// Gives the global `name`, which the program set, by `Set`, `SetFunction`, or `SetAsync`, or a
+    /// library's function, like `Doors.Near`, a doc, `doc`, which Definitions writes over it, and a
+    /// function its arguments' names, `parameters`, in their order, which a FutureBlitz function
+    /// doesn't say, as a registered type's Method does: Definitions names them `a1`, `a2`, and so
+    /// on without. Setting the global again forgets it, as what it is now is all it is.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// # Import std.text
+    /// # Import luau
+    /// Local lua = LuauState()
+    /// Try lua.SetFunction("Doors.Near", Function(x: Float64, radius: Float64) => 0)
+    /// lua.Describe("Doors.Near", "How many doors are within `radius` of `x`.", ["x", "radius"])
+    /// Expect(lua.Definitions().Contains("--- How many doors are within `radius` of `x`."))
+    /// Expect(lua.Definitions().Contains("Near: (x: number, radius: number) -> number"))
+    /// ```
+    ///
+    /// # Panics
+    ///
+    /// For a `name` the program didn't set, for `parameters` of a value, of a function of any
+    /// arguments, like a LuauFunction, or of another count than its arguments, and for a parameter
+    /// that isn't a Luau name, or is `self`, or is another's.
+    @PanicsAtCaller
+    Public Method Describe(name: String, doc: String, parameters: String[] = [])
+        Local declared = DeclaredGlobals.Get(name)
+        If declared == Null
+            Panic("'{name}' isn't a global or a library's function the program set, to describe")
+        End If
+        Local names: String[]? = declared.Names
+        If parameters.Count > 0
+            Local arguments = declared.Arguments
+            If declared.Kind != LuauDeclaredKind.FUNCTION || arguments == Null
+                Panic("'{name}' isn't a function of known arguments, so its parameters can't be named")
+            End If
+            If parameters.Count != arguments.Count
+                Panic("{parameters.Count} parameters for '{name}', which takes {arguments.Count}")
+            End If
+            Local seen: Map<String, Bool> = {}
+            For parameter In parameters
+                If !IsLuauName(parameter) || parameter == "self" || seen.Contains(parameter)
+                    Panic(
+                        "'{parameter}' can't name an argument of '{name}': it isn't a Luau name, " +
+                        "or is self, or another's")
+                End If
+                seen[parameter] = True
+            End For
+            names = parameters.Clone()
+        End If
+        DeclaredGlobals[name] = LuauDeclared(declared.Kind, declared.Name, declared.Arguments,
+                                             declared.Result, names, doc)
+    End Method
+
     /// What it gives its scripts, as a Luau definitions file, Luau's `declare` syntax, which
     /// `LuauChecker.AddDefinitions` takes, so a mod is checked against the game's real API, and a
     /// mod's editor knows it: each registered type, its fields and Methods by their types, each
@@ -328,17 +386,20 @@ Extend LuauState
     /// Expect(lua.Definitions().Contains("declare function double(a1: number): number"))
     /// ```
     Public Method Definitions(): String
-        Local objects: Map<String, Bool> = {}
-        For entry In DeclaredTypes
-            If IsLuauName(entry.0) Then objects[entry.0] = True
+        Local objects: Map<String, String> = {}
+        For entry In TypeNames
+            If IsLuauName(entry.1) Then objects[entry.0] = entry.1
         End For
         // The records named, each a type of its own, unless a registered type has its name.
         Local records: String[] = []
         For entry In DeclaredRecords
-            If IsLuauName(entry.0) && !objects.Contains(entry.0) Then records.Add(entry.0)
+            If IsLuauName(entry.0) && !DeclaredTypes.Contains(entry.0) &&
+               !TypeNames.Contains(entry.0)
+                records.Add(entry.0)
+            End If
         End For
         For record In records
-            objects[record] = True
+            objects[record] = record
         End For
         Local text = "-- What the program gives its scripts, for Luau's type checker: made by " +
                      "luau's LuauState.Definitions.\n"
@@ -447,6 +508,7 @@ Extend LuauState
             // A library's table the program set itself is declared with the library's functions.
             If libraries.Contains(name) Then Continue
             Local declared = DeclaredGlobals[name]
+            text += DocLines(declared.Doc, "")
             If declared.Kind == LuauDeclaredKind.FUNCTION
                 text += "declare function {name}{Signature(declared, False, objects)}\n"
             Else

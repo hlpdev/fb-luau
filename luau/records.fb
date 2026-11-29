@@ -68,7 +68,7 @@ Public Interface LuauRecord Extends LuauType
             If taken Then kept.Taken = True
             Return
         End If
-        If state.DeclaredTypes.Contains(name)
+        If state.DeclaredTypes.Contains(name) || state.TypeNames.Contains(name)
             Panic("the record {name} has a registered type's name, which Definitions would " +
                   "declare as one")
         End If

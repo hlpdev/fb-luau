@@ -1,0 +1,99 @@
+Import std.collections
+Import std.core
+Import std.test
+Import std.text
+Import luau
+
+/// A person of the kit's, which scripts know as a Person.
+Class KitPerson Implements LuauObject
+    Field name: String
+
+    New(name: String)
+        Self.name = name
+    End New
+
+    /// The person's name.
+    @LuauGet("name") Method Named(): String => name
+
+    /// Who the person greets, by name.
+    @LuauExpose Method Greet(other: KitPerson): String => "{name} greets {other.name}"
+
+    /// The person's friend, a person too.
+    @LuauExpose Method Friend(): KitPerson => KitPerson("{name}'s friend")
+End Class
+
+/// A checker over one mod, `mod`, of the text `source`, in strict mode.
+Function Checking(source: String): LuauChecker
+    Return LuauChecker(Function(path: String): String? => path == "mod.luau" ? source : Null,
+                       LuauCheckMode.STRICT)
+End Function
+
+@Test
+Function ARegisteredTypeIsKnownByItsLuauName() Throws LuauError
+    Local lua = LuauState()
+    Try lua.Register<KitPerson>("Person")
+    // Again, by no name or its own, is the same registration, as a panic would say otherwise.
+    Try lua.Register<KitPerson>()
+    Try lua.Register<KitPerson>("Person")
+    Try lua.Set("ann", KitPerson("Ann"))
+    Try lua.SetFunction("meet",
+                        Function(a: KitPerson, b: KitPerson): String => "{a.name}, {b.name}")
+    Expect(Try lua.Evaluate<String>("return typeof(ann)") == "Person")
+    Expect(Try lua.Evaluate<String>("return ann:Greet(ann:Friend())") == "Ann greets Ann's friend")
+    Expect(Try lua.Evaluate<String>("return meet(ann, ann)") == "Ann, Ann")
+    // A script's errors say the name it knows.
+    Local error = ExpectThrows<LuauError>(lua.Run("meet(ann, 5)"))?.Message ?? ""
+    Expect(error.Contains("Person") && !error.Contains("KitPerson"), error)
+    Local missing = ExpectThrows<LuauError>(lua.Run("return ann.age"))?.Message ?? ""
+    Expect(missing.Contains("Person has no member named 'age'"), missing)
+    // Definitions declares it, and each type that names it, by its Luau name.
+    Local text = lua.Definitions()
+    Expect(!text.Contains("KitPerson"), text)
+    Expect(text.Contains("--- A person of the kit's, which scripts know as a Person.\n" +
+                         "declare extern type Person with\n"), text)
+    Expect(text.Contains("    function Friend(self): Person\n"), text)
+    Expect(text.Contains("    function Greet(self, other: Person): string\n"), text)
+    Expect(text.Contains("declare ann: Person\n"), text)
+    Expect(text.Contains("declare function meet(a1: Person, a2: Person): string\n"), text)
+    // And Luau's checker takes it, and checks a mod by it.
+    Local checker = Checking("--!strict\nlocal friend: Person = ann:Friend()\n" +
+                             "return friend.name + 1\n")
+    Try checker.AddDefinitions(text, "game")
+    Local found = Try checker.Check("mod")
+    Expect(found.Count == 1 && found[0].Name == "TypeError" && found[0].Line == 3,
+           "{found.Count}")
+End Function
+
+@Test
+Function AFunctionIsDescribedByItsDocAndParameters() Throws LuauError
+    Local lua = LuauState()
+    Try lua.SetFunction("Doors.Near", Function(x: Float64, radius: Float64): Int => 2)
+    Try lua.SetFunction("Doors.Count", Function(): Int => 3)
+    Try lua.SetFunction("double", Function(n: Int): Int => n * 2)
+    Try lua.Set("floors", 4)
+    lua.Describe("Doors.Near", "How many doors are within `radius` of `x`.\n\nNone is 0.",
+                 ["x", "radius"])
+    lua.Describe("double", "Twice `n`.", ["n"])
+    // A doc alone keeps its arguments' names as they were.
+    lua.Describe("Doors.Count", "How many doors there are.")
+    lua.Describe("floors", "The facility's floors.")
+    Local text = lua.Definitions()
+    Expect(text.Contains("declare Doors: {{\n" +
+                         "    --- How many doors there are.\n" +
+                         "    Count: () -> number,\n" +
+                         "    --- How many doors are within `radius` of `x`.\n" +
+                         "    ---\n" +
+                         "    --- None is 0.\n" +
+                         "    Near: (x: number, radius: number) -> number,\n}}\n"), text)
+    Expect(text.Contains("--- Twice `n`.\ndeclare function double(n: number): number\n"), text)
+    Expect(text.Contains("--- The facility's floors.\ndeclare floors: number\n"), text)
+    // Luau's checker takes it.
+    Local checker = Checking("--!strict\nreturn Doors.Near(1, 2) + double(floors)\n")
+    Try checker.AddDefinitions(text, "game")
+    Expect((Try checker.Check("mod")).Count == 0)
+    // Set again, it's what it is now: undescribed.
+    Try lua.SetFunction("double", Function(n: Int): Int => n + n)
+    Local again = lua.Definitions()
+    Expect(again.Contains("\ndeclare function double(a1: number): number\n") &&
+           !again.Contains("Twice"), again)
+End Function

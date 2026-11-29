@@ -1054,3 +1054,34 @@ Written while the PC was kept free for the user: none of it built or run until t
   `SetFunction`'s keep `a1`, and a `///` on it isn't written, as fb gives a Func value no names
   (above, 0.2.0's docs). Found running the installed 0.3.0. The READMEs now say so; 0.3.0's
   package has the old wording until the next one.
+
+## The game's names for the definitions (2026-11-29)
+
+The scpcb-x lane asked for three, so the package's definitions can replace the kit's
+hand-written `.d.luau`.
+
+- **A registered type's Luau name is `Register<T>(luauName)`'s:** a Class's FutureBlitz name
+  isn't always the one a mod should see (the kit's `KitPerson` is the API's `Person`). It's the
+  name everywhere a script sees one: `typeof`, the `__type` Luau's errors use, the package's own
+  "expected Person", and Definitions, where each argument, result, and global of the Class's
+  type says it too. The program's own panics keep the Class's name. It's Register's argument,
+  as the lane asked, not an attribute on the Class: the registration is where a program says
+  what a mod reaches, and a Class of another package's can be named too. `""` is the Class's
+  own, so a 0.3.0 call is unchanged. The State keeps each type's Luau name by
+  its TypeName, `TypeNames`, and DeclaredTypes by the Luau name. It panics for a name that isn't
+  a Luau name, one of Luau's own types (`number`, `vector`, ...), another registered type's, by
+  either name, or a record's, and for T registered again by another name; again with `""` or
+  the same name it's the same builder.
+- **A function's doc and argument names are `lua.Describe(name, doc, parameters)`'s:** fb gives
+  a Func value no parameter names, and a lambda no `///`, so they're the program's to say. A
+  separate call rather than an argument on each of SetFunction's 64 shapes, and it describes any
+  global the program set, a value's doc too. Binding a library from a Class's Methods, so
+  reflection names them, was the other way asked; it would be a second Register, over Methods a
+  script calls with no object, for what one call does. Describe panics for a name the program
+  didn't set, parameters of a value, of a LuauFunction's any arguments, or of another count, and
+  a parameter that isn't a Luau name, is `self`, or repeats. Setting the global again forgets
+  it, as Redeclared does a library's functions. A global's doc is written over its `declare` now
+  too, as a library member's was.
+- **An options record that accepts nil (`{ epitaph: string? }?`) waits on fb:** it needs
+  `Extend T? Implements LuauType`, finding 140, which fb 1.5.0 still refuses. Until then an
+  options argument is a `LuauValue`, `any` to the checker.

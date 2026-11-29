@@ -246,6 +246,10 @@ Expect(ExpectThrows<LuauError>(lua.Run("return player.secret")) != Null)
 `Register` gives a `LuauTypeBuilder`, whose `AddMethod`, `AddGetter`, `AddSetter`, and
 `AddOperator` add what reflection can't, written in Luau.
 
+Scripts know a type by its Class's name, to `typeof`, in their errors, and in the State's
+definitions, or by the one `Register` is given: `Register<KitPerson>("Person")` is a `Person`
+to a mod.
+
 ## Lifetimes, and the cycle to avoid
 
 An object a script holds stays alive while the script holds it, and goes when neither side
@@ -528,6 +532,23 @@ Expect(found.Count == 2 && found[0].Name == "TypeError" && found[0].Line == 2)
 
 Each `LuauDiagnostic` has its module, line and column, its severity, Luau's code and name for
 it, and its message, as luau-analyze gives them.
+
+The definitions have a registered type's Methods by their parameters' names, with each `///`
+doc of the type's, its members', and a record's, which a mod's editor shows. A FutureBlitz
+function's parameters have no names reflection gives, so a global or a library's function is
+`a1`, `a2`, and so on, with no doc, until `lua.Describe` gives it them, after it's set:
+
+```vb
+Import std.test
+Import std.text
+Import luau
+
+Local lua = LuauState()
+Try lua.SetFunction("Doors.Near", Function(x: Float64, radius: Float64): Int => 0)
+lua.Describe("Doors.Near", "How many doors are within `radius` of `x`.", ["x", "radius"])
+Expect(lua.Definitions().Contains("    --- How many doors are within `radius` of `x`.\n" +
+                                  "    Near: (x: number, radius: number) -> number,\n"))
+```
 
 A mod sets its own checking, as luau-analyze lets any module: `--!nocheck` and `--!nolint`
 lines, and a `.luaurc` in its folder that turns its mode down, its lint off, or its unknown

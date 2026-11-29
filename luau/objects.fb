@@ -252,7 +252,7 @@ Public Class LuauTypeBuilder<T: LuauObject>
         // One member taken again, as a Method with a default parameter is at two arities, is
         // itself.
         If other != Null && other != member
-            Panic("{Name}'s {other} and {member} are both '{name}' in Luau")
+            Panic("{TypeName<T>()}'s {other} and {member} are both '{name}' in Luau")
         End If
         Select kind
             Case 0
@@ -311,7 +311,7 @@ Public Class LuauTypeBuilder<T: LuauObject>
             Case "LuauSet"
                 shape = "a Method of one LuauType argument that gives nothing"
         End Select
-        Panic("{Name}.{member} is marked @{attribute}, but isn't {shape}, throwing one kind of " +
+        Panic("{TypeName<T>()}.{member} is marked @{attribute}, but isn't {shape}, throwing one kind of " +
               "error or none, and not Static")
     End Method
 

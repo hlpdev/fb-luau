@@ -44,6 +44,10 @@ Class Shadowed Implements LuauObject
                                     h: Int): Int => 1
 End Class
 
+/// A door by another name in Luau.
+Class Portal Implements LuauObject
+End Class
+
 Class Twice Implements LuauObject
     @LuauExpose("hurt") Method Damage(amount: Int): Int => amount
     @LuauExpose Method hurt(amount: Int): Int => amount
@@ -192,6 +196,38 @@ Function Run(name: String) Throws LuauError
             Local _second = lua.Start()
         Case "two-names"
             Try LuauState().Register<Twice>()
+        // A registered type's Luau name that can't be one, or is another's.
+        Case "type-name-not-luaus"
+            Try LuauState().Register<Door>("front door")
+        Case "type-named-as-luaus"
+            Try LuauState().Register<Door>("number")
+        Case "type-renamed"
+            Local lua = LuauState()
+            Try lua.Register<Door>("Gate")
+            Try lua.Register<Door>("Hatch")
+        Case "type-names-clash"
+            Local lua = LuauState()
+            Try lua.Register<Door>("Portal")
+            Try lua.Register<Portal>()
+        Case "record-named-as-a-renamed-type"
+            Local lua = LuauState()
+            Try lua.Register<Portal>("Door")
+            Try lua.SetFunction("measure", Function(door: onedoor.Door): Int => 1)
+        // A description of what isn't set, or of parameters that can't be.
+        Case "describe-unset"
+            LuauState().Describe("lights", "The lights.")
+        Case "describe-value"
+            Local lua = LuauState()
+            Try lua.Set("lights", 3)
+            lua.Describe("lights", "The lights.", ["on"])
+        Case "describe-count"
+            Local lua = LuauState()
+            Try lua.SetFunction("double", Function(n: Int) => n * 2)
+            lua.Describe("double", "Twice n.", ["n", "m"])
+        Case "describe-self"
+            Local lua = LuauState()
+            Try lua.SetFunction("double", Function(n: Int) => n * 2)
+            lua.Describe("double", "Twice n.", ["self"])
         // A registration used once its State is closed.
         Case "closed-builder"
             Local lua = LuauState()
