@@ -5,7 +5,7 @@ game's mods, sandboxed, with a typed API where Luau's stack is never seen.
 
 ```toml
 [dependencies]
-luau = "0.3"
+luau = "0.4"
 ```
 
 ```vb
