@@ -536,7 +536,8 @@ it, and its message, as luau-analyze gives them.
 The definitions have a registered type's Methods by their parameters' names, with each `///`
 doc of the type's, its members', and a record's, which a mod's editor shows. A FutureBlitz
 function's parameters have no names reflection gives, so a global or a library's function is
-`a1`, `a2`, and so on, with no doc, until `lua.Describe` gives it them, after it's set:
+`a1`, `a2`, and so on, with no doc, until `lua.Describe` gives it them, after it's set; a
+library, or any global the program set, takes a doc from it too:
 
 ```vb
 Import std.test

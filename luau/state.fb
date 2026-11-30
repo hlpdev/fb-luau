@@ -232,6 +232,8 @@ Public Class LuauState
     Package Field DeclaredTypes: Map<String, Map<String, LuauDeclared>>
     /// Each registered type's Luau name, by its FutureBlitz one, its TypeName.
     Package Field TypeNames: Map<String, String>
+    /// Each doc Describe gave a library the package made, by the library's name.
+    Package Field LibraryDocs: Map<String, String>
     Package Field DeclaredGlobals: Map<String, LuauDeclared>
     /// The records its types and globals name, by their names, each its fields' keys and types'
     /// names, which Definitions declares as types of their own.
@@ -272,6 +274,7 @@ Public Class LuauState
         Waits = {}
         DeclaredTypes = {}
         TypeNames = {}
+        LibraryDocs = {}
         DeclaredGlobals = {}
         DeclaredRecords = {}
         DeclaredDocs = {}
@@ -327,6 +330,7 @@ Public Class LuauState
         Waits = {}
         DeclaredTypes = {}
         TypeNames = {}
+        LibraryDocs = {}
         DeclaredGlobals = {}
         DeclaredRecords = {}
         DeclaredDocs = {}
@@ -401,6 +405,7 @@ Public Class LuauState
         Waits.Clear()
         DeclaredTypes.Clear()
         TypeNames.Clear()
+        LibraryDocs.Clear()
         DeclaredGlobals.Clear()
         DeclaredRecords.Clear()
         DeclaredDocs.Clear()
@@ -1095,10 +1100,30 @@ Public Class LuauState
                   "declare as one")
         End If
         nextType++
+        Local type = LuauTypeBuilder<T>(Self, nextType, name)
+        // What it adds, which Unregistered takes back.
+        type.NamedHere = named == Null
+        type.DeclaredHere = !DeclaredTypes.Contains(name)
+        type.DocBefore = DeclaredDocs.Get(name)
         TypeNames[own] = name
-        If !DeclaredTypes.Contains(name) Then DeclaredTypes[name] = {}
+        If type.DeclaredHere Then DeclaredTypes[name] = {}
         If T.Doc != "" Then DeclaredDocs[name] = T.Doc
-        Return LuauTypeBuilder<T>(Self, nextType, name)
+        Return type
+    End Method
+
+    /// Takes back what NewType, and the declarations after it, added for `type`, whose registration
+    /// failed before it was kept, so T can be registered again, by any name, and Definitions
+    /// doesn't declare it. A type of its Luau name from another module keeps what it declared.
+    Package Method Unregistered<T: LuauObject>(type: LuauTypeBuilder<T>)
+        If KeptType<T>() != Null Then Return
+        If type.NamedHere Then TypeNames.Remove(TypeName<T>())
+        If type.DeclaredHere Then DeclaredTypes.Remove(type.Name)
+        Local doc = type.DocBefore
+        If doc == Null
+            DeclaredDocs.Remove(type.Name)
+        Else
+            DeclaredDocs[type.Name] = doc
+        End If
     End Method
 
     /// T's name in Luau, as it's registered, or its own, as it's said before.

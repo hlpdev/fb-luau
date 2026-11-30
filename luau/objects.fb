@@ -180,6 +180,11 @@ Public Class LuauTypeBuilder<T: LuauObject>
     Package ReadOnly Field Number: Int32
     /// Its name, as typeof() gives it.
     Package ReadOnly Field Name: String
+    /// Whether its registration named its Class in Luau, and declared its Luau name, first, and its
+    /// Luau name's doc before, which a failed registration takes back.
+    Package Field NamedHere: Bool = False
+    Package Field DeclaredHere: Bool = False
+    Package Field DocBefore: String? = Null
     /// What a script reads, calls, and sets, by name, each given the object first.
     Package Field Getters: Map<String, Func(LuauSlots, T): Int32>
     Package Field Setters: Map<String, Func(LuauSlots, T): Int32>

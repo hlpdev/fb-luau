@@ -45,7 +45,12 @@ Function ARegisteredTypeIsKnownByItsLuauName() Throws LuauError
     Local error = ExpectThrows<LuauError>(lua.Run("meet(ann, 5)"))?.Message ?? ""
     Expect(error.Contains("Person") && !error.Contains("KitPerson"), error)
     Local missing = ExpectThrows<LuauError>(lua.Run("return ann.age"))?.Message ?? ""
-    Expect(missing.Contains("Person has no member named 'age'"), missing)
+    Expect(missing.Contains("Person has no member named 'age'") && !missing.Contains("KitPerson"),
+           missing)
+    // So does a Map's, of the type.
+    Try lua.SetFunction("count", Function(people: Map<String, KitPerson>): Int => people.Count)
+    Local map = ExpectThrows<LuauError>(lua.Run("count(5)"))?.Message ?? ""
+    Expect(map.Contains("expected Map<String, Person>, got number"), map)
     // Definitions declares it, and each type that names it, by its Luau name.
     Local text = lua.Definitions()
     Expect(!text.Contains("KitPerson"), text)
@@ -55,6 +60,7 @@ Function ARegisteredTypeIsKnownByItsLuauName() Throws LuauError
     Expect(text.Contains("    function Greet(self, other: Person): string\n"), text)
     Expect(text.Contains("declare ann: Person\n"), text)
     Expect(text.Contains("declare function meet(a1: Person, a2: Person): string\n"), text)
+    Expect(text.Contains("declare function count(a1: {{ [string]: Person }}): number\n"), text)
     // And Luau's checker takes it, and checks a mod by it.
     Local checker = Checking("--!strict\nlocal friend: Person = ann:Friend()\n" +
                              "return friend.name + 1\n")
@@ -73,12 +79,19 @@ Function AFunctionIsDescribedByItsDocAndParameters() Throws LuauError
     Try lua.Set("floors", 4)
     lua.Describe("Doors.Near", "How many doors are within `radius` of `x`.\n\nNone is 0.",
                  ["x", "radius"])
-    lua.Describe("double", "Twice `n`.", ["n"])
-    // A doc alone keeps its arguments' names as they were.
+    lua.Describe("double", "Two `n`s.", ["n"])
+    // A doc alone keeps the arguments' names it had.
+    lua.Describe("double", "Twice `n`.")
     lua.Describe("Doors.Count", "How many doors there are.")
+    // A library, the package's or a table the program set, has a doc too.
+    lua.Describe("Doors", "The facility's doors.")
+    Try lua.Set("Lights", Try lua.NewTable())
+    Try lua.SetFunction("Lights.On", Function(): Bool => True)
+    lua.Describe("Lights", "The facility's lights.")
     lua.Describe("floors", "The facility's floors.")
     Local text = lua.Definitions()
-    Expect(text.Contains("declare Doors: {{\n" +
+    Expect(text.Contains("\n--- The facility's lights.\ndeclare Lights: {{\n"), text)
+    Expect(text.Contains("\n--- The facility's doors.\ndeclare Doors: {{\n" +
                          "    --- How many doors there are.\n" +
                          "    Count: () -> number,\n" +
                          "    --- How many doors are within `radius` of `x`.\n" +
@@ -93,7 +106,34 @@ Function AFunctionIsDescribedByItsDocAndParameters() Throws LuauError
     Expect((Try checker.Check("mod")).Count == 0)
     // Set again, it's what it is now: undescribed.
     Try lua.SetFunction("double", Function(n: Int): Int => n + n)
+    // So is a library, set again as a table.
+    Try lua.Set("Doors", Try lua.NewTable())
+    Try lua.SetFunction("Doors.Near", Function(x: Float64): Int => 1)
     Local again = lua.Definitions()
     Expect(again.Contains("\ndeclare function double(a1: number): number\n") &&
-           !again.Contains("Twice"), again)
+           !again.Contains("Twice") && !again.Contains("doors"), again)
+End Function
+
+@Test
+Function ARegistrationThatRunsOutOfMemoryIsTakenBack() Throws LuauError
+    Local options = LuauOptions()
+    options.MemoryLimit = 1024 * 1024
+    Local lua = Try LuauState(options)
+    // Memory full to the limit, by what a script holds: a list of small tables, which grows by
+    // one at a time, so no more than one is left room for.
+    Try lua.Run(r"pcall(function() while true do hoard = { hoard, 1, 2, 3 } end end)")
+    Local error = ExpectThrows<LuauError>(lua.Register<KitPerson>("Person"))
+    Expect(error != Null && error.Kind == LuauErrorKind.MEMORY)
+    // Nothing of it is declared, not its doc, its Luau name, or its members.
+    Expect(!lua.Definitions().Contains("Person") && !lua.Definitions().Contains("Greet"),
+           lua.Definitions())
+    // With room again, it's registered by another name, as if it never was.
+    Try lua.Run("hoard = nil")
+    lua.Collect()
+    Try lua.Register<KitPerson>("Human")
+    Try lua.Set("ann", KitPerson("Ann"))
+    Expect(Try lua.Evaluate<String>("return typeof(ann)") == "Human")
+    Local text = lua.Definitions()
+    Expect(text.Contains("which scripts know as a Person.\ndeclare extern type Human with\n") &&
+           !text.Contains("type Person"), text)
 End Function

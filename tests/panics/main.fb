@@ -213,6 +213,24 @@ Function Run(name: String) Throws LuauError
             Local lua = LuauState()
             Try lua.Register<Portal>("Door")
             Try lua.SetFunction("measure", Function(door: onedoor.Door): Int => 1)
+        Case "type-named-typeof"
+            Try LuauState().Register<Door>("typeof")
+        Case "record-named-as-a-types-own-name"
+            Local lua = LuauState()
+            Try lua.Register<Door>("Portal")
+            Try lua.SetFunction("measure", Function(door: onedoor.Door): Int => 1)
+        Case "renamed-type-named-as-a-record"
+            Local lua = LuauState()
+            Try lua.SetFunction("measure", Function(door: onedoor.Door): Int => 1)
+            Try lua.Register<Portal>("Door")
+        Case "type-named-as-anothers-own"
+            Local lua = LuauState()
+            Try lua.Register<Door>("Gate")
+            Try lua.Register<Portal>("Door")
+        Case "type-named-over-anothers-name"
+            Local lua = LuauState()
+            Try lua.Register<Door>("Portal")
+            Try lua.Register<Portal>("Hatch")
         // A description of what isn't set, or of parameters that can't be.
         Case "describe-unset"
             LuauState().Describe("lights", "The lights.")
@@ -224,6 +242,22 @@ Function Run(name: String) Throws LuauError
             Local lua = LuauState()
             Try lua.SetFunction("double", Function(n: Int) => n * 2)
             lua.Describe("double", "Twice n.", ["n", "m"])
+        Case "describe-repeated"
+            Local lua = LuauState()
+            Try lua.SetFunction("add", Function(a: Int, b: Int) => a + b)
+            lua.Describe("add", "a and b.", ["n", "n"])
+        Case "describe-keyword"
+            Local lua = LuauState()
+            Try lua.SetFunction("add", Function(a: Int, b: Int) => a + b)
+            lua.Describe("add", "a and b.", ["end", "b"])
+        Case "describe-library-parameters"
+            Local lua = LuauState()
+            Try lua.SetFunction("Doors.Near", Function(x: Float64): Int => 1)
+            lua.Describe("Doors", "The doors.", ["x"])
+        Case "describe-nul"
+            Local lua = LuauState()
+            Try lua.SetFunction("Doors.Near", Function(x: Float64): Int => 1)
+            lua.Describe("Doors.Near", "Near\0 x.")
         Case "describe-self"
             Local lua = LuauState()
             Try lua.SetFunction("double", Function(n: Int) => n * 2)

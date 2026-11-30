@@ -5,6 +5,7 @@ Import std.core
 Import "./c/fbl_frame"
 Import "./c/fbl_ref"
 Import "./c/fbl_table"
+Import "./definitions"
 Import "./errors"
 Import "./library"
 Import "./state"
@@ -455,8 +456,9 @@ Extend Map<K, V> Implements LuauType
 
     /// A table slot's entries, raw, as a new Map.
     Public Static Method FromLuau(slots: LuauSlots, index: Int32): Map<K, V> Throws LuauError
-        If slots.TypeAt(index) != FBL_TYPE_TABLE Then Throw slots.Wrong(TypeName<Map<K, V>>(),
-                                                                        index)
+        If slots.TypeAt(index) != FBL_TYPE_TABLE
+            Throw slots.Wrong(slots.Owner.ScriptName(TypeName<Map<K, V>>()), index)
+        End If
         Local handle = slots.Owner.Live()
         Local top = slots.Count()
         Local map = Map<K, V>()

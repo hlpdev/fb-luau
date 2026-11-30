@@ -1082,6 +1082,20 @@ hand-written `.d.luau`.
   a parameter that isn't a Luau name, is `self`, or repeats. Setting the global again forgets
   it, as Redeclared does a library's functions. A global's doc is written over its `declare` now
   too, as a library member's was.
+- **The review's eight, before landing:** a library's doc, which Describe took and Definitions
+  didn't write, is written over its `declare`, a library the package made taking one too, kept
+  apart, as it has no global of its own, and forgotten when its global is set again. A Map's
+  conversion error names a registered type by its Luau name, `Map<String, Person>`, by the
+  State's `ScriptName`; the other conversions name no registered type (there's no array or `T?`
+  LuauType). `typeof`, which a type reads as `typeof(...)`, and the new solver's type functions,
+  `keyof`, `rawkeyof`, `index`, `rawget`, `setmetatable`, and `getmetatable`, can't be a type's
+  Luau name. A doc that holds a NUL, which would end Luau's comment and cut the definitions,
+  panics in Describe; a `///` can't hold one. A Register that fails, as for memory, takes back
+  what it recorded, its Luau name, declarations, and doc, by `Unregistered`, so it can be
+  registered again by any name and Definitions doesn't declare an empty type; the loops stay in
+  Register, in a `Try`, as fb doesn't pass `For Method`'s `Where`s through another generic
+  Method. A type of one Luau name from another module keeps what the failed one declared in it.
+  The tests the review found weak are tightened, and its untested branches tested.
 - **An options record that accepts nil (`{ epitaph: string? }?`) waits on fb:** it needs
   `Extend T? Implements LuauType`, finding 140, which fb 1.5.0 still refuses. Until then an
   options argument is a `LuauValue`, `any` to the checker.

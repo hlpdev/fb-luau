@@ -334,7 +334,9 @@ def expose_members():
               "            End If",
               "            Return kept",
               "        End If",
-              "        Local type = NewType<T>(luauName)"]
+              "        Local type = NewType<T>(luauName)",
+              "        // What fails, as for memory, leaves T as if it weren't registered, to register again.",
+              "        Try"]
     body = []
     for count in range(MOST):
         names = arguments(count)
@@ -381,8 +383,14 @@ def expose_members():
                     body += [f"        type.Unexposed(m.Name, \"{attribute}\", {kind}, "
                              f"MemberName(m.Attribute({attribute})?.Name, m.Name))",
                              "    End For"]
-    lines += ["    " + line for line in body]
-    lines += ["        Try Finished(type)", "        Return type", "    End Method"]
+    lines += ["        " + line for line in body]
+    lines += ["            Try Finished(type)",
+              "        Catch error As LuauError",
+              "            Unregistered(type)",
+              "            Throw error",
+              "        End Try",
+              "        Return type",
+              "    End Method"]
     return lines
 
 

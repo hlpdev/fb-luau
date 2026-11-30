@@ -63,10 +63,12 @@ Const LuauOwnGlobals: String[] = ["assert", "error", "gcinfo", "getfenv", "getme
                                   "debug", "utf8", "bit32", "buffer", "vector", "integer", "task",
                                   "loadstring", "collectgarbage", "require", "_G", "_VERSION"]
 
-/// Luau's own types, which no registered type can be named.
+/// Luau's own types, and the names a type means more by, which no registered type can be named:
+/// `typeof`, which a type reads as `typeof(...)`, and the type functions of Luau's new solver.
 Package Const LuauOwnTypes: String[] = ["any", "boolean", "buffer", "integer", "never", "number",
                                         "string", "table", "thread", "unknown", "userdata",
-                                        "vector"]
+                                        "vector", "typeof", "keyof", "rawkeyof", "index",
+                                        "rawget", "setmetatable", "getmetatable"]
 
 /// The `task` library, Roblox's, as the State has it.
 Const TaskDefinitions = "\ndeclare task: {{\n" +
@@ -271,6 +273,31 @@ Extend LuauState
         For key In stale
             DeclaredGlobals.Remove(key)
         End For
+        LibraryDocs.Remove(name)
+    End Method
+
+    /// What FutureBlitz names `name`, a type's name, as a script knows it: each registered type in
+    /// it by its Luau name, like `Map<String, Person>` for `Map<String, KitPerson>`.
+    Package Method ScriptName(name: String): String
+        If TypeNames.Count == 0 Then Return name
+        // Each name in it, between what isn't a letter, a digit, or `_`, like `<`, `,`, and `?`.
+        Local bytes = name.Bytes
+        Local text = ""
+        Local start = 0
+        For index = 0 Until bytes.Count + 1
+            If index < bytes.Count
+                Local byte = bytes[index]
+                If (byte >= 65 && byte <= 90) || (byte >= 97 && byte <= 122) ||
+                   (byte >= 48 && byte <= 57) || byte == 95
+                    Continue
+                End If
+            End If
+            Local word = name.Slice(start, index)
+            text += TypeNames.Get(word) ?? word
+            If index < bytes.Count Then text += name.Slice(index, index + 1)
+            start = index + 1
+        End For
+        Return text
     End Method
 
     /// Sets the global `name` to `function`, as SetFunction does: for a name of two parts, like
@@ -314,8 +341,9 @@ Extend LuauState
         End If
     End Method
 
-    /// Gives the global `name`, which the program set, by `Set`, `SetFunction`, or `SetAsync`, or a
-    /// library's function, like `Doors.Near`, a doc, `doc`, which Definitions writes over it, and a
+    /// Gives the global `name`, which the program set, by `Set`, `SetFunction`, or `SetAsync`, a
+    /// library, like `Doors`, or a library's function, like `Doors.Near`, a doc, `doc`, which
+    /// Definitions writes over it, and a
     /// function its arguments' names, `parameters`, in their order, which a FutureBlitz function
     /// doesn't say, as a registered type's Method does: Definitions names them `a1`, `a2`, and so
     /// on without. Setting the global again forgets it, as what it is now is all it is.
@@ -334,14 +362,24 @@ Extend LuauState
     ///
     /// # Panics
     ///
-    /// For a `name` the program didn't set, for `parameters` of a value, of a function of any
-    /// arguments, like a LuauFunction, or of another count than its arguments, and for a parameter
-    /// that isn't a Luau name, or is `self`, or is another's.
+    /// For a `name` the program didn't set, a `doc` that holds a NUL, which would end Luau's
+    /// comment, for `parameters` of a value or a library, of a function of any arguments, like a
+    /// LuauFunction, or of another count than its arguments, and for a parameter that isn't a Luau
+    /// name, or is `self`, or is another's.
     @PanicsAtCaller
     Public Method Describe(name: String, doc: String, parameters: String[] = [])
+        If doc.Bytes.Contains(0) Then Panic("a doc can't hold a NUL, which ends Luau's comment")
         Local declared = DeclaredGlobals.Get(name)
+        If declared == Null && IsLibrary(name)
+            If parameters.Count > 0
+                Panic("'{name}' is a library, not a function, so it has no parameters to name")
+            End If
+            LibraryDocs[name] = doc
+            Return
+        End If
         If declared == Null
-            Panic("'{name}' isn't a global or a library's function the program set, to describe")
+            Panic("'{name}' isn't a global, a library, or a library's function the program set, " +
+                  "to describe")
         End If
         Local names: String[]? = declared.Names
         If parameters.Count > 0
@@ -365,6 +403,17 @@ Extend LuauState
         End If
         DeclaredGlobals[name] = LuauDeclared(declared.Kind, declared.Name, declared.Arguments,
                                              declared.Result, names, doc)
+    End Method
+
+    /// Whether `name` is a library the package made, a global of the program's functions.
+    Method IsLibrary(name: String): Bool
+        If !IsLuauName(name) Then Return False
+        For entry In DeclaredGlobals
+            If entry.1.Kind == LuauDeclaredKind.FUNCTION && entry.0.StartsWith(name + ".")
+                Return True
+            End If
+        End For
+        Return False
     End Method
 
     /// What it gives its scripts, as a Luau definitions file, Luau's `declare` syntax, which
@@ -520,7 +569,10 @@ Extend LuauState
             libraryNames.Add(entry.0)
         End For
         For library In Sorted(libraryNames)
-            text += "\ndeclare {library}: {{\n"
+            // Its doc, as a library the package made has it, or as a table the program set does.
+            Local doc = LibraryDocs.Get(library) ?? DeclaredGlobals.Get(library)?.Doc ?? ""
+            text += "\n" + DocLines(doc, "")
+            text += "declare {library}: {{\n"
             For key In Sorted(libraries[library])
                 Local declared = DeclaredGlobals[key]
                 Local member = key.Slice(library.Length + 1, key.Length)
