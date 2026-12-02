@@ -1099,3 +1099,15 @@ hand-written `.d.luau`.
 - **An options record that accepts nil (`{ epitaph: string? }?`) waits on fb:** it needs
   `Extend T? Implements LuauType`, finding 140, which fb 1.5.0 still refuses. Until then an
   options argument is a `LuauValue`, `any` to the checker.
+
+## A time budget set after the State's made (2026-12-02)
+
+- **`LuauState.TimeBudget` is a property, set while no call into the State runs**, for
+  scpcb-x's gap: one budget for every call, sized for a tick, cut short a mod's start, one call
+  that requires 266 modules, in a debug build. Setting it is what the game asked first, and the
+  smaller change: a start gets seconds, and each call after it milliseconds. A budget for each
+  call, an argument on Run, Evaluate, Call, and each of their shapes, was the other way asked,
+  for what one property does; the game can set the budget around any one call. Set inside a
+  call, or a driver's tick, which the shim refuses as it does holding the budget off, it panics,
+  as a budget below 0 does; a State made without a budget makes its watchdog's watch when it's
+  given one. The new budget is each call's from the next on, and a driver's tick's.

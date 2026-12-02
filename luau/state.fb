@@ -83,7 +83,8 @@ Public Struct LuauOptions
     /// that runs long, like a string pattern that backtracks, has it only once it returns. A
     /// thread of the process's watches every State's deadlines, so a budget costs a script
     /// nothing at its safe points, and the timeout comes within about a millisecond of the
-    /// deadline. A budget below 0 panics, where the State's made.
+    /// deadline. A budget below 0 panics, where the State's made. [LuauState.TimeBudget] sets it
+    /// again while no call into the State runs.
     Public Field TimeBudget: Duration
     /// How its code is compiled.
     Public Field Compile: LuauCompileOptions = LuauCompileOptions()
@@ -250,7 +251,8 @@ Public Class LuauState
     Package Field StateDriver: Int = 0
     Package Field Turning: Bool = False
     Package Field MostWaiting: Int = 10000
-    /// How long a driver's tick may resume threads for: the State's time budget, or none for 0.
+    /// How long a driver's tick may resume threads for, the State's time budget, or none for 0;
+    /// what TimeBudget gives.
     Package Field TickBudget: Duration
     /// The errors that ended threads nothing waits for, which go to ThreadError once no call runs.
     Package Field Failures: LuauError[]
@@ -423,6 +425,24 @@ Public Class LuauState
             If used < 0 Then Panic(LastError())
             Return used
         End Get
+    End Property
+
+    /// How long each call of the program's into it may run from now on, or 0 for no limit, as
+    /// LuauOptions' TimeBudget says, which it starts as; a driver's ticks have it too. Set only
+    /// while no call into it runs: a game can give a mod's start, which requires every module of
+    /// it, seconds, and then each call a tick makes milliseconds.
+    ///
+    /// # Panics
+    ///
+    /// Set below 0, or inside a call it runs, as from a function a script called, or a driver's
+    /// tick; or when it had no budget and the process has no memory or thread for its watchdog.
+    @PanicsAtCaller
+    Public Property TimeBudget: Duration
+        Get => TickBudget
+        Set(value)
+            If fbl_state_set_budget(Live(), Microseconds(value)) != FBL_OK Then Panic(LastError())
+            TickBudget = value
+        End Set
     End Property
 
     /// Collects its garbage now, all of it, as Luau's collector would in steps.

@@ -1134,6 +1134,32 @@ int32_t fbl_state_budget_held(uint64_t state, int32_t held) try {
     return fbl::escaped();
 }
 
+int32_t fbl_state_set_budget(uint64_t state, int64_t time_budget) try {
+    fbl::state_t* found = fbl::find_state(state);
+    if (found == nullptr) {
+        return FBL_MISUSE;
+    }
+    if (time_budget < 0) {
+        return fbl::misuse(
+            fbl::formatted("a time budget of {} microseconds is below 0", time_budget));
+    }
+    if (found->depth != 0) {
+        return fbl::misuse("a time budget is set only when no call runs");
+    }
+    if (time_budget > 0 && found->watch == nullptr) {
+        try {
+            found->watch = fbl::new_watch();
+        } catch (const std::exception&) {
+            fbl::fail("not enough memory, or no thread, for a State's time budget");
+            return FBL_MEMORY;
+        }
+    }
+    found->time_budget = std::chrono::microseconds(time_budget);
+    return FBL_OK;
+} catch (...) {
+    return fbl::escaped();
+}
+
 int64_t fbl_state_count(int32_t here) try {
     const std::thread::id caller = std::this_thread::get_id();
     const std::scoped_lock lock(slots_mutex);

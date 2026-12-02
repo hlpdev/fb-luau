@@ -177,6 +177,39 @@ Function AStatesOwnSetupIsntUnderItsTimeBudget() Throws LuauError
 End Function
 
 @Test
+Function ATimeBudgetSetAfterTheStateIsMadeIsEachCallsFromThen() Throws LuauError
+    // A mod's start, which requires modules that take a while all told, though none is slow.
+    Local options = LuauOptions.Sandbox()
+    options.TimeBudget = 20.Milliseconds
+    options.Modules = Function(path: String): String?
+        If !path.StartsWith("part") || !path.EndsWith(".luau") || path.Contains("/") Then Return Null
+        Return "local started = os.clock() while os.clock() - started < 0.002 do end return 1"
+    End Function
+    Local start = "local n = 0 for i = 1, 40 do n += require('./part' .. i) end return n"
+    Local lua = Try LuauState(options)
+    Expect(lua.TimeBudget == 20.Milliseconds)
+    Local cut = ExpectThrows<LuauError>((Try lua.NewScript("=start")).Evaluate<Int>(start))
+    Expect(cut?.Kind == LuauErrorKind.TIMEOUT)
+    // Seconds for the start, and then milliseconds for each call after.
+    lua.TimeBudget = 10.Seconds
+    Expect(lua.TimeBudget == 10.Seconds && lua.TickBudget == 10.Seconds)
+    Try lua.ForgetModules()
+    Expect(Try (Try lua.NewScript("=start")).Evaluate<Int>(start) == 40)
+    lua.TimeBudget = 20.Milliseconds
+    Expect(lua.TickBudget == 20.Milliseconds)
+    Expect(ExpectThrows<LuauError>(lua.Run("while true do end"))?.Kind == LuauErrorKind.TIMEOUT)
+    // None, and then one again, as a State made with none has none to start with.
+    lua.TimeBudget = Duration.Zero()
+    Try lua.Run("local started = os.clock() while os.clock() - started < 0.05 do end")
+    Local none = LuauOptions()
+    none.TimeBudget = Duration.Zero()
+    Local untimed = Try LuauState(none)
+    untimed.TimeBudget = 20.Milliseconds
+    Expect(ExpectThrows<LuauError>(untimed.Run("while true do end"))?.Kind ==
+           LuauErrorKind.TIMEOUT)
+End Function
+
+@Test
 Function LoadstringNamesAChunkByItsSourceAsLuauDoes() Throws LuauError
     Local options = LuauOptions()
     options.LoadString = True

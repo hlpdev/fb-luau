@@ -371,6 +371,45 @@ TEST_CASE("a compile past the time budget is a timeout once it returns") {
     CHECK(lua.run("assert(loaded == false)") == FBL_OK);
 }
 
+TEST_CASE("a time budget is set while no call runs, from the next call on") {
+    fbl_state_options_t options = default_options();
+    options.time_budget = 0;
+    const test_state_t lua(options);
+    CHECK(fbl_state_set_budget(0, 1000) == FBL_MISUSE);
+    CHECK(fbl_state_set_budget(lua.handle, -1) == FBL_MISUSE);
+    CHECK(std::string_view(fbl_core_error()).contains("time budget of -1 microseconds is below 0"));
+    // Made with none, it has no watch, which a budget makes.
+    const fbl::state_t* state = fbl::find_state(lua.handle);
+    REQUIRE(state != nullptr);
+    CHECK(state->watch == nullptr);
+    REQUIRE(fbl_state_set_budget(lua.handle, 20000) == FBL_OK);
+    CHECK(state->watch != nullptr);
+    CHECK(lua.run("while true do end") == FBL_TIMEOUT);
+    CHECK(lua.error_message().contains("time budget of 20000 microseconds"));
+    // A driver's turn has it too, and while one is open it can't be set.
+    REQUIRE(fbl_state_turn(lua.handle, 1) == FBL_OK);
+    CHECK(fbl_state_set_budget(lua.handle, 0) == FBL_MISUSE);
+    CHECK(waited_for([&lua] { return fbl_state_turn(lua.handle, 2) == 1; }));
+    REQUIRE(fbl_state_turn(lua.handle, 0) == FBL_OK);
+    // None again: what would pass 20 ms runs.
+    REQUIRE(fbl_state_set_budget(lua.handle, 0) == FBL_OK);
+    CHECK(lua.run("local started = os.clock() while os.clock() - started < 0.05 do end") == FBL_OK);
+}
+
+TEST_CASE("a time budget can't be set inside a call") {
+    fbl_state_options_t options = default_options();
+    options.time_budget = 1000000;
+    const test_state_t lua(options);
+    // As inside a call, where the State's depth isn't 0.
+    fbl::state_t* state = fbl::find_state(lua.handle);
+    REQUIRE(state != nullptr);
+    state->depth++;
+    CHECK(fbl_state_set_budget(lua.handle, 1000) == FBL_MISUSE);
+    CHECK(std::string_view(fbl_core_error()).contains("only when no call runs"));
+    state->depth--;
+    CHECK(state->time_budget == std::chrono::microseconds(1000000));
+}
+
 TEST_CASE("a call times out while the watchdog waits for another State's later deadline") {
     // The watchdog waits for the first State's deadline, a minute away, as its turn is open; the
     // second's, sooner, wakes it.

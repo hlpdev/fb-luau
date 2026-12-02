@@ -100,6 +100,8 @@ Print(Try lua.Get<Int>("lives"))           // 3
   its State is closed, or gone, panics, saying so, at the call.
 - `lua.MemoryUsed`, `lua.Collect()` (a full collection), and `lua.Step(kilobytes)` look at and
   drive Luau's collector.
+- `lua.TimeBudget` is each call's budget, which starts as the options', and is set again while
+  no call into the State runs: a mod's start gets seconds, and each tick's call milliseconds.
 
 ### Running and compiling code
 
@@ -476,6 +478,7 @@ Local options = LuauOptions()
 options.MemoryLimit = 64 * 1024 * 1024          // bytes, for the whole State
 options.TimeBudget = 50.Milliseconds            // each call into the State, or a driver's tick
 Local lua = Try LuauState(options)
+lua.TimeBudget = 10.Seconds                     // set again while no call runs, as for a start
 
 Try lua.SetFunction("spawn_item", SpawnItem)    // what mods are given
 Try lua.Register<Door>()

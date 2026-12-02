@@ -411,6 +411,25 @@ Expect(hog != Null && hog.Kind == LuauErrorKind.MEMORY)
 Expect(Try second.Evaluate<Int>("return say('still here')") == 10)
 ```
 
+The budget is the State's `TimeBudget` too, which the program sets again while no call into it
+runs. A mod's start is one call, which may require hundreds of modules, none slow but all told
+far more than a tick's call takes; so a game gives the start seconds, and each call after it
+milliseconds:
+
+```vb
+Import std.test
+Import std.time
+Import luau
+
+Local options = LuauOptions.Sandbox()
+options.TimeBudget = 10.Seconds
+Local lua = Try LuauState(options)
+Local mod = Try lua.NewScript("=mod")
+Try mod.Run("local started = os.clock() while os.clock() - started < 0.1 do end")
+lua.TimeBudget = 50.Milliseconds
+Expect(ExpectThrows<LuauError>(mod.Run("while true do end"))?.Kind == LuauErrorKind.TIMEOUT)
+```
+
 The libraries a State opens are Luau's safe ones; `loadstring`, `getfenv`, `setfenv`, and all
 of `collectgarbage` are off unless the options turn them on. Nothing reaches a file or the OS
 unless the program gives a function that does.

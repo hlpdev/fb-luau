@@ -162,6 +162,17 @@ Function Run(name: String) Throws LuauError
             Local options = LuauOptions()
             options.TimeBudget = Duration.FromNanoseconds(-5)
             Local _lua = Try LuauState(options)
+        // A time budget set below 0.
+        Case "negative-budget-set"
+            Local lua = LuauState()
+            lua.TimeBudget = Duration.FromNanoseconds(-5)
+        // A time budget set inside a call into the State, from a function a script called.
+        Case "budget-set-in-a-call"
+            Local lua = LuauState()
+            Try lua.SetFunction("hurry", Function()
+                lua.TimeBudget = 1.Milliseconds
+            End Function)
+            Try lua.Run("hurry()")
         // A native code cap below 0.
         Case "negative-native-memory"
             Local options = LuauOptions()

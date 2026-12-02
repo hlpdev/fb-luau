@@ -103,6 +103,12 @@ FBL_API int32_t fbl_state_turn(uint64_t state, int32_t what);
 // status. It's refused while a call into the State runs.
 FBL_API int32_t fbl_state_budget_held(uint64_t state, int32_t held);
 
+// Sets how long, in microseconds, each call of the program's into the State may run from now on,
+// or 0 for no limit, as fbl_state_options_t's time_budget: a status. It's refused while a call
+// into the State runs, or a driver's turn is open, and for a budget below 0; FBL_MEMORY when the
+// State had no budget and the watchdog's watch can't be made.
+FBL_API int32_t fbl_state_set_budget(uint64_t state, int64_t time_budget);
+
 // How many States the process has open, on every thread, or, when `here` isn't 0, those of the
 // calling thread: what a program's tests and soaks watch come back to what it was, the second
 // where tests run side by side on a pool of threads.
