@@ -3,6 +3,7 @@
 
 Import std.collections
 Import std.core
+Import std.text
 Import "./c/fbl_udata"
 Import "./definitions"
 Import "./errors"
@@ -27,6 +28,29 @@ Public Attribute LuauGet(Name: String = "")
 /// Marks a Method that takes one value as what a script's `object.Name = value` calls, by the
 /// Method's name or `Name`.
 Public Attribute LuauSet(Name: String = "")
+
+/// Names the Luau types of a marked Method's parameters that Luau knows only loosely, for
+/// Definitions, as `"opts: KillOptions?, id: SoundId"`, Luau's own words: a type the program's own
+/// definitions declare, which a mod's editor then shows, where it would show `opts: any`. A
+/// LuauValue, a LuauTable, or a LuauFunction parameter, or one of them Null, takes one; it changes
+/// only what Definitions says, not what the Method takes, so the type is the program's to keep
+/// true. Register panics for text that isn't a list of `name: type`, a name that isn't one of the
+/// Method's parameters, or is named twice, and a parameter of another type.
+///
+/// ```
+/// # Import std.text
+/// # Import luau
+/// Class Person Implements LuauObject
+///     /// Kills the person, as `opts` says.
+///     @LuauAction @LuauTypes("opts: KillOptions?") Method Kill(opts: LuauValue)
+///     End Method
+/// End Class
+///
+/// Local lua = LuauState()
+/// Try lua.Register<Person>()
+/// Expect(lua.Definitions().Contains("function Kill(self, opts: KillOptions?)"))
+/// ```
+Public Attribute LuauTypes(Parameters: String)
 
 /// The ids types are given, from 1, on any thread.
 Global nextTypeId = Atomic<Int64>(0)
@@ -290,6 +314,44 @@ Public Class LuauTypeBuilder<T: LuauObject>
             Default
         End Select
         members["{kind} {name}"] = LuauDeclared(kind, name, arguments, result, names, doc)
+    End Method
+
+    /// `arguments`, the FutureBlitz types of `member`'s parameters, `names`, with the Luau type of
+    /// each that `typed`, a LuauTypes', names, for Definitions; `arguments` for Null.
+    @PanicsAtCaller
+    Package Method Typed(arguments: String[], names: String[], typed: String?,
+                         member: String): String[]
+        If typed == Null Then Return arguments
+        Local parts = TypedParameters(typed)
+        If parts == Null
+            Panic("{TypeName<T>()}'s {member} has LuauTypes(\"{typed}\"), which isn't a list of " +
+                  "`name: type` on one line")
+        End If
+        Local given = arguments.Clone()
+        Local seen: Map<String, Bool> = {}
+        For part In parts
+            Local index = -1
+            For at = 0 Until (names.Count < given.Count ? names.Count : given.Count)
+                If names[at] == part.0 Then index = at
+            End For
+            If index < 0
+                Panic("{TypeName<T>()}'s {member} has no parameter named {part.0} for LuauTypes")
+            End If
+            If seen.Contains(part.0)
+                Panic("{TypeName<T>()}'s {member} names the Luau type of {part.0} twice")
+            End If
+            seen[part.0] = True
+            Local loose = given[index]
+            If loose.EndsWith("?") Then loose = loose.Slice(0, loose.Length - 1)
+            If loose != "LuauValue" && loose != "LuauTable" && loose != "LuauFunction"
+                Panic(
+                    "{TypeName<T>()}'s {member}'s {part.0} is of type {given[index]}, whose Luau " +
+                    "type is known: only a LuauValue, LuauTable, or LuauFunction parameter " +
+                    "takes one")
+            End If
+            given[index] = TypedMark + part.1
+        End For
+        Return given
     End Method
 
     /// Panics at Register for a Method marked `attribute` that no shape exposes, saying why it

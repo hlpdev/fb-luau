@@ -97,6 +97,8 @@ End Function
 /// its elements, a registered type's or a record's Luau name, or `any` for what Luau has no type
 /// of.
 Package Function LuauTypeText(name: String, objects: Map<String, String>): String
+    // A type a LuauTypes named, which is Luau's already.
+    If name.StartsWith(TypedMark) Then Return name.Slice(TypedMark.Length, name.Length)
     If name.EndsWith("?")
         Local inner = LuauTypeText(name.Slice(0, name.Length - 1), objects)
         If inner == "any" Then Return inner
@@ -164,6 +166,51 @@ Package Function RecordTypeText(name: String, objects: Map<String, String>): Str
             Return "{{ x: number, y: number, z: number, w: number }}"
     End Select
     Return LuauTypeText(name, objects)
+End Function
+
+/// What starts an argument's type that a LuauTypes named, in Luau's words, where the others are
+/// FutureBlitz's: no FutureBlitz type's name starts with it.
+Package Const TypedMark = "="
+
+/// The parameters a LuauTypes names, `"opts: KillOptions?, id: SoundId"`, each one's name and
+/// Luau type, or Null for text that isn't a list of `name: type`: a part without its name, colon,
+/// or type, brackets that don't close, or a line's end or a NUL, which would end the declaration.
+Package Function TypedParameters(text: String): (String, String)[]?
+    If text.Contains("\n") || text.Contains("\r") || text.Bytes.Contains(0) Then Return Null
+    Local parts: (String, String)[] = []
+    Local depth = 0
+    Local start = 0
+    Local index = 0
+    Local previous = 0
+    For byte In text.Bytes
+        If byte == 40 || byte == 60 || byte == 91 || byte == 123 Then depth++
+        // A function type's `->` closes nothing.
+        If byte == 41 || byte == 93 || byte == 125 || (byte == 62 && previous != 45) Then depth--
+        If depth < 0 Then Return Null
+        If byte == 44 && depth == 0
+            Local part = TypedParameter(text.Slice(start, index))
+            If part == Null Then Return Null
+            parts.Add(part)
+            start = index + 1
+        End If
+        previous = byte
+        index++
+    End For
+    If depth != 0 Then Return Null
+    Local last = TypedParameter(text.Slice(start, index))
+    If last == Null Then Return Null
+    parts.Add(last)
+    Return parts
+End Function
+
+/// One `name: type` of a LuauTypes, trimmed, or Null without its name, colon, or type.
+Function TypedParameter(part: String): (String, String)?
+    Local pieces = part.Split(":")
+    If pieces.Count < 2 Then Return Null
+    Local name = pieces[0].Trim()
+    Local type = part.Slice(pieces[0].Length + 1, part.Length).Trim()
+    If name == "" || type == "" Then Return Null
+    Return (name, type)
 End Function
 
 /// A Map's key's and value's type names, outside any type's own < and >, or Null.

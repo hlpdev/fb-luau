@@ -570,6 +570,33 @@ Expect(lua.Definitions().Contains("    --- How many doors are within `radius` of
                                   "    Near: (x: number, radius: number) -> number,\n"))
 ```
 
+A parameter that takes a `LuauValue`, a `LuauTable`, or a `LuauFunction` is `any`, a table, or
+a function to the checker, as Luau knows no more of it. `@LuauTypes` on the Method names its Luau
+type, in Luau's words, a type the game's own definitions declare, which a mod's editor then
+shows and the checker holds a mod to; it's the program's to keep true, as the Method still takes
+what it did:
+
+```vb
+Import std.test
+Import std.text
+Import luau
+
+Class Guard Implements LuauObject
+    /// Kills the guard, as `opts` says.
+    @LuauAction @LuauTypes("opts: KillOptions?") Method Kill(opts: LuauValue)
+    End Method
+End Class
+
+Local lua = LuauState()
+Try lua.Register<Guard>()
+Try lua.Set("guard", Guard())
+Local checker = LuauChecker(Function(path: String): String? =>
+                                path == "mod.luau" ? "--!strict\nguard:Kill({{ reason = 5 }})\n" : Null)
+Try checker.AddDefinitions([("game", lua.Definitions()),
+                            ("types", "export type KillOptions = {{ reason: string }}\n")])
+Expect((Try checker.Check("mod")).Count == 1)
+```
+
 A mod sets its own checking, as luau-analyze lets any module: `--!nocheck` and `--!nolint`
 lines, and a `.luaurc` in its folder that turns its mode down, its lint off, or its unknown
 globals into `any`. A game's mod checker wants its own rules to stand, so `LuauCheckerOptions`

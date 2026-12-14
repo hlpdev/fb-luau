@@ -40,7 +40,9 @@ Print(Try lua.Evaluate<Int>("return add(2, 3)"))      // 5
   f)`; and the definitions a State writes declare its libraries, its records as their tables'
   types, and load from several files at once, with each registered Method's argument names and
   each `///` doc of a registered type's and a record's; `Register<KitPerson>("Person")` gives a
-  type the name a mod knows, and `lua.Describe` a function its doc and argument names.
+  type the name a mod knows, `lua.Describe` a function its doc and argument names, and
+  `@LuauTypes("opts: KillOptions?")` a `LuauValue` parameter the type the game's definitions
+  declare.
 
 [The guide](https://github.com/hlpdev/fb-luau/blob/master/docs/guide.md) goes through each part
 with a program that runs.

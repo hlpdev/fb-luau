@@ -27,6 +27,31 @@ Class Unset Implements LuauObject
     End Method
 End Class
 
+Class Untyped Implements LuauObject
+    @LuauAction @LuauTypes("opts KillOptions") Method Kill(opts: LuauValue)
+    End Method
+End Class
+
+Class Unclosed Implements LuauObject
+    @LuauAction @LuauTypes(r"opts: { reason: string") Method Kill(opts: LuauValue)
+    End Method
+End Class
+
+Class Misnamed Implements LuauObject
+    @LuauAction @LuauTypes("options: KillOptions") Method Kill(opts: LuauValue)
+    End Method
+End Class
+
+Class TypedTwice Implements LuauObject
+    @LuauAction @LuauTypes("opts: KillOptions, opts: Other") Method Kill(opts: LuauValue)
+    End Method
+End Class
+
+Class Exact Implements LuauObject
+    @LuauAction @LuauTypes("count: Amount") Method Kill(count: Int)
+    End Method
+End Class
+
 Class Acting Implements LuauObject
     @LuauAction Method Count(): Int => 1
 End Class
@@ -163,6 +188,18 @@ Function Run(name: String) Throws LuauError
             options.TimeBudget = Duration.FromNanoseconds(-5)
             Local _lua = Try LuauState(options)
         // A time budget set below 0.
+        // A LuauTypes that isn't `name: type`, doesn't close, names no parameter, names one twice,
+        // or names one Luau knows the type of.
+        Case "types-without-colon"
+            Try LuauState().Register<Untyped>()
+        Case "types-unclosed"
+            Try LuauState().Register<Unclosed>()
+        Case "types-misnamed"
+            Try LuauState().Register<Misnamed>()
+        Case "types-twice"
+            Try LuauState().Register<TypedTwice>()
+        Case "types-exact"
+            Try LuauState().Register<Exact>()
         Case "negative-budget-set"
             Local lua = LuauState()
             lua.TimeBudget = Duration.FromNanoseconds(-5)

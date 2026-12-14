@@ -1111,3 +1111,25 @@ hand-written `.d.luau`.
   call, or a driver's tick, which the shim refuses as it does holding the budget off, it panics,
   as a budget below 0 does; a State made without a budget makes its watchdog's watch when it's
   given one. The new budget is each call's from the next on, and a driver's tick's.
+
+## A loose parameter's Luau type (2026-12-14)
+
+- **`@LuauTypes("opts: KillOptions?, id: SoundId")` on a marked Method**, for scpcb-x's 68
+  bound methods whose `LuauValue` options show `opts: any` in a modder's editor. One attribute on
+  the Method, as fb has no attributes on parameters and a declaration has each attribute once,
+  so its text lists each parameter it names, as Luau's own parameters read; Register parses it at
+  the parameters' top-level commas, a function type's `->` closing nothing. A builder call, as
+  `Describe` is for globals, was the other way; the attribute keeps the type beside the Method
+  it's true of, as `@LuauExpose`'s name is.
+- **Only a `LuauValue`, `LuauTable`, or `LuauFunction` parameter, or one of them Null, takes
+  one:** they're what Luau knows loosely, and a type named for one narrows it; another's type
+  Luau knows exactly, and a name over it could only say what the Method doesn't take. The type is
+  Luau's text, unchecked by the package, as the game's own definitions declare it; Luau's
+  checker checks it with them. The Method takes what it did: the name changes only what the
+  definitions say, so a script that passes another value still reaches the Method, which is the
+  program's to check.
+- Register panics for text that isn't a list of `name: type` on one line (a part without its
+  colon, name, or type; brackets that don't close; a line's end or NUL, which would end the
+  declaration), a name that isn't the Method's parameter, one named twice, and a parameter of
+  another type. A global's or a library function's parameter takes no Luau type yet: Describe
+  names them, and the game asked only for bound Methods.

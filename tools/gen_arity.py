@@ -292,8 +292,11 @@ def loop(attribute, func, type_names, throws):
     lines.append(f"        type.Claim({kind}, name, m.Name)")
     # Its types, for Definitions.
     taken = [name for name in type_names if name not in ("R",)]
+    # The Luau types its LuauTypes names, over what its parameters' types say.
+    typed = "        types = type.Typed(types, m.ParameterNames, m.Attribute(LuauTypes)?.Parameters, m.Name)"
     if attribute == "LuauSet":
         lines.append("        Local types: String[] = [TypeName<V>()]")
+        lines.append(typed)
         lines.append("        type.Declare(LuauDeclaredKind.SETTER, name, types, Null, m.ParameterNames, m.Doc)")
     elif attribute == "LuauGet":
         lines.append("        Local types: String[] = []")
@@ -301,6 +304,7 @@ def loop(attribute, func, type_names, throws):
     else:
         listed = ", ".join(f"TypeName<{name}>()" for name in taken)
         lines.append(f"        Local types: String[] = [{listed}]")
+        lines.append(typed)
         result = "TypeName<R>()" if "R" in type_names else "Null"
         lines.append(f"        type.Declare(LuauDeclaredKind.METHOD, name, types, {result}, m.ParameterNames, m.Doc)")
     # The records its types are, for Definitions.
