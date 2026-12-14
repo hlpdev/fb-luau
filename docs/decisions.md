@@ -1121,8 +1121,7 @@ hand-written `.d.luau`.
   the parameters' top-level commas, a function type's `->` closing nothing. A builder call, as
   `Describe` is for globals, was the other way; the attribute keeps the type beside the Method
   it's true of, as `@LuauExpose`'s name is.
-- **Only a `LuauValue`, `LuauTable`, or `LuauFunction` parameter, or one of them Null, takes
-  one:** they're what Luau knows loosely, and a type named for one narrows it; another's type
+- **Only a `LuauValue`, `LuauTable`, or `LuauFunction` parameter takes one:** they're what Luau knows loosely, and a type named for one narrows it; another's type
   Luau knows exactly, and a name over it could only say what the Method doesn't take. The type is
   Luau's text, unchecked by the package, as the game's own definitions declare it; Luau's
   checker checks it with them. The Method takes what it did: the name changes only what the
@@ -1131,5 +1130,7 @@ hand-written `.d.luau`.
 - Register panics for text that isn't a list of `name: type` on one line (a part without its
   colon, name, or type; brackets that don't close; a line's end or NUL, which would end the
   declaration), a name that isn't the Method's parameter, one named twice, and a parameter of
-  another type. A global's or a library function's parameter takes no Luau type yet: Describe
+  another type. One of them Null, `LuauValue?`, isn't a LuauType while fb's finding 140 stands,
+  so no Method of one registers; it takes a type with a test once fb fixes it. A global's or a
+  library function's parameter takes no Luau type yet: Describe
   names them, and the game asked only for bound Methods.

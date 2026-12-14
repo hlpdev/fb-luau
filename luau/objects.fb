@@ -3,7 +3,6 @@
 
 Import std.collections
 Import std.core
-Import std.text
 Import "./c/fbl_udata"
 Import "./definitions"
 Import "./errors"
@@ -32,9 +31,8 @@ Public Attribute LuauSet(Name: String = "")
 /// Names the Luau types of a marked Method's parameters that Luau knows only loosely, for
 /// Definitions, as `"opts: KillOptions?, id: SoundId"`, Luau's own words: a type the program's own
 /// definitions declare, which a mod's editor then shows, where it would show `opts: any`. A
-/// LuauValue, a LuauTable, or a LuauFunction parameter, or one of them Null, takes one; it changes
-/// only what Definitions says, not what the Method takes, so the type is the program's to keep
-/// true. Register panics for text that isn't a list of `name: type`, a name that isn't one of the
+/// LuauValue, a LuauTable, or a LuauFunction parameter takes one; it changes only what Definitions
+/// says, not what the Method takes, so the type is the program's to keep true. Register panics for text that isn't a list of `name: type`, a name that isn't one of the
 /// Method's parameters, or is named twice, and a parameter of another type.
 ///
 /// ```
@@ -342,7 +340,6 @@ Public Class LuauTypeBuilder<T: LuauObject>
             End If
             seen[part.0] = True
             Local loose = given[index]
-            If loose.EndsWith("?") Then loose = loose.Slice(0, loose.Length - 1)
             If loose != "LuauValue" && loose != "LuauTable" && loose != "LuauFunction"
                 Panic(
                     "{TypeName<T>()}'s {member}'s {part.0} is of type {given[index]}, whose Luau " +
