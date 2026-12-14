@@ -32,8 +32,9 @@ Public Attribute LuauSet(Name: String = "")
 /// Definitions, as `"opts: KillOptions?, id: SoundId"`, Luau's own words: a type the program's own
 /// definitions declare, which a mod's editor then shows, where it would show `opts: any`. A
 /// LuauValue, a LuauTable, or a LuauFunction parameter takes one; it changes only what Definitions
-/// says, not what the Method takes, so the type is the program's to keep true. Register panics for text that isn't a list of `name: type`, a name that isn't one of the
-/// Method's parameters, or is named twice, and a parameter of another type.
+/// says, not what the Method takes, so the type is the program's to keep true. Register panics
+/// for text that isn't a list of `name: type`, a name that isn't one of the Method's parameters,
+/// or is named twice, and a parameter of another type.
 ///
 /// ```
 /// # Import std.text
