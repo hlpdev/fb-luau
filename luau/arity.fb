@@ -4570,8 +4570,8 @@ Extend LuauState
                 Local types: String[] = []
                 types = type.Typed(types, m.ParameterNames, m.Attribute(LuauTypes)?.Parameters,
                                    m.Name)
-                type.Declare(LuauDeclaredKind.METHOD, name, types, TypeName<R>(), m.ParameterNames,
-                             m.Doc)
+                Local result = type.Returned(TypeName<R>(), m.Attribute(LuauTypes)?.Returns, m.Name)
+                type.Declare(LuauDeclaredKind.METHOD, name, types, result, m.ParameterNames, m.Doc)
                 R.LuauDeclare(Self, False)
                 type.Methods[name] = Function(slots: LuauSlots, object: T): Int32
                     Try
@@ -4591,8 +4591,8 @@ Extend LuauState
                 Local types: String[] = []
                 types = type.Typed(types, m.ParameterNames, m.Attribute(LuauTypes)?.Parameters,
                                    m.Name)
-                type.Declare(LuauDeclaredKind.METHOD, name, types, TypeName<R>(), m.ParameterNames,
-                             m.Doc)
+                Local result = type.Returned(TypeName<R>(), m.Attribute(LuauTypes)?.Returns, m.Name)
+                type.Declare(LuauDeclaredKind.METHOD, name, types, result, m.ParameterNames, m.Doc)
                 R.LuauDeclare(Self, False)
                 type.Methods[name] = Function(slots: LuauSlots, object: T): Int32
                     Try
@@ -4610,7 +4610,8 @@ Extend LuauState
                 Local types: String[] = []
                 types = type.Typed(types, m.ParameterNames, m.Attribute(LuauTypes)?.Parameters,
                                    m.Name)
-                type.Declare(LuauDeclaredKind.METHOD, name, types, Null, m.ParameterNames, m.Doc)
+                Local result = type.Returned(Null, m.Attribute(LuauTypes)?.Returns, m.Name)
+                type.Declare(LuauDeclaredKind.METHOD, name, types, result, m.ParameterNames, m.Doc)
                 type.Methods[name] = Function(slots: LuauSlots, object: T): Int32
                     m.Call(object)
                     Return slots.NoResult()
@@ -4625,7 +4626,8 @@ Extend LuauState
                 Local types: String[] = []
                 types = type.Typed(types, m.ParameterNames, m.Attribute(LuauTypes)?.Parameters,
                                    m.Name)
-                type.Declare(LuauDeclaredKind.METHOD, name, types, Null, m.ParameterNames, m.Doc)
+                Local result = type.Returned(Null, m.Attribute(LuauTypes)?.Returns, m.Name)
+                type.Declare(LuauDeclaredKind.METHOD, name, types, result, m.ParameterNames, m.Doc)
                 type.Methods[name] = Function(slots: LuauSlots, object: T): Int32
                     Try
                         Try m.Call(object)
@@ -4645,8 +4647,8 @@ Extend LuauState
                 Local types: String[] = [TypeName<A1>()]
                 types = type.Typed(types, m.ParameterNames, m.Attribute(LuauTypes)?.Parameters,
                                    m.Name)
-                type.Declare(LuauDeclaredKind.METHOD, name, types, TypeName<R>(), m.ParameterNames,
-                             m.Doc)
+                Local result = type.Returned(TypeName<R>(), m.Attribute(LuauTypes)?.Returns, m.Name)
+                type.Declare(LuauDeclaredKind.METHOD, name, types, result, m.ParameterNames, m.Doc)
                 A1.LuauDeclare(Self, True)
                 R.LuauDeclare(Self, False)
                 type.Methods[name] = Function(slots: LuauSlots, object: T): Int32
@@ -4669,8 +4671,8 @@ Extend LuauState
                 Local types: String[] = [TypeName<A1>()]
                 types = type.Typed(types, m.ParameterNames, m.Attribute(LuauTypes)?.Parameters,
                                    m.Name)
-                type.Declare(LuauDeclaredKind.METHOD, name, types, TypeName<R>(), m.ParameterNames,
-                             m.Doc)
+                Local result = type.Returned(TypeName<R>(), m.Attribute(LuauTypes)?.Returns, m.Name)
+                type.Declare(LuauDeclaredKind.METHOD, name, types, result, m.ParameterNames, m.Doc)
                 A1.LuauDeclare(Self, True)
                 R.LuauDeclare(Self, False)
                 type.Methods[name] = Function(slots: LuauSlots, object: T): Int32
@@ -4691,7 +4693,8 @@ Extend LuauState
                 Local types: String[] = [TypeName<A1>()]
                 types = type.Typed(types, m.ParameterNames, m.Attribute(LuauTypes)?.Parameters,
                                    m.Name)
-                type.Declare(LuauDeclaredKind.METHOD, name, types, Null, m.ParameterNames, m.Doc)
+                Local result = type.Returned(Null, m.Attribute(LuauTypes)?.Returns, m.Name)
+                type.Declare(LuauDeclaredKind.METHOD, name, types, result, m.ParameterNames, m.Doc)
                 A1.LuauDeclare(Self, True)
                 type.Methods[name] = Function(slots: LuauSlots, object: T): Int32
                     Try
@@ -4713,7 +4716,8 @@ Extend LuauState
                 Local types: String[] = [TypeName<A1>()]
                 types = type.Typed(types, m.ParameterNames, m.Attribute(LuauTypes)?.Parameters,
                                    m.Name)
-                type.Declare(LuauDeclaredKind.METHOD, name, types, Null, m.ParameterNames, m.Doc)
+                Local result = type.Returned(Null, m.Attribute(LuauTypes)?.Returns, m.Name)
+                type.Declare(LuauDeclaredKind.METHOD, name, types, result, m.ParameterNames, m.Doc)
                 A1.LuauDeclare(Self, True)
                 type.Methods[name] = Function(slots: LuauSlots, object: T): Int32
                     Try
@@ -4736,8 +4740,8 @@ Extend LuauState
                 Local types: String[] = [TypeName<A1>(), TypeName<A2>()]
                 types = type.Typed(types, m.ParameterNames, m.Attribute(LuauTypes)?.Parameters,
                                    m.Name)
-                type.Declare(LuauDeclaredKind.METHOD, name, types, TypeName<R>(), m.ParameterNames,
-                             m.Doc)
+                Local result = type.Returned(TypeName<R>(), m.Attribute(LuauTypes)?.Returns, m.Name)
+                type.Declare(LuauDeclaredKind.METHOD, name, types, result, m.ParameterNames, m.Doc)
                 A1.LuauDeclare(Self, True)
                 A2.LuauDeclare(Self, True)
                 R.LuauDeclare(Self, False)
@@ -4763,8 +4767,8 @@ Extend LuauState
                 Local types: String[] = [TypeName<A1>(), TypeName<A2>()]
                 types = type.Typed(types, m.ParameterNames, m.Attribute(LuauTypes)?.Parameters,
                                    m.Name)
-                type.Declare(LuauDeclaredKind.METHOD, name, types, TypeName<R>(), m.ParameterNames,
-                             m.Doc)
+                Local result = type.Returned(TypeName<R>(), m.Attribute(LuauTypes)?.Returns, m.Name)
+                type.Declare(LuauDeclaredKind.METHOD, name, types, result, m.ParameterNames, m.Doc)
                 A1.LuauDeclare(Self, True)
                 A2.LuauDeclare(Self, True)
                 R.LuauDeclare(Self, False)
@@ -4788,7 +4792,8 @@ Extend LuauState
                 Local types: String[] = [TypeName<A1>(), TypeName<A2>()]
                 types = type.Typed(types, m.ParameterNames, m.Attribute(LuauTypes)?.Parameters,
                                    m.Name)
-                type.Declare(LuauDeclaredKind.METHOD, name, types, Null, m.ParameterNames, m.Doc)
+                Local result = type.Returned(Null, m.Attribute(LuauTypes)?.Returns, m.Name)
+                type.Declare(LuauDeclaredKind.METHOD, name, types, result, m.ParameterNames, m.Doc)
                 A1.LuauDeclare(Self, True)
                 A2.LuauDeclare(Self, True)
                 type.Methods[name] = Function(slots: LuauSlots, object: T): Int32
@@ -4813,7 +4818,8 @@ Extend LuauState
                 Local types: String[] = [TypeName<A1>(), TypeName<A2>()]
                 types = type.Typed(types, m.ParameterNames, m.Attribute(LuauTypes)?.Parameters,
                                    m.Name)
-                type.Declare(LuauDeclaredKind.METHOD, name, types, Null, m.ParameterNames, m.Doc)
+                Local result = type.Returned(Null, m.Attribute(LuauTypes)?.Returns, m.Name)
+                type.Declare(LuauDeclaredKind.METHOD, name, types, result, m.ParameterNames, m.Doc)
                 A1.LuauDeclare(Self, True)
                 A2.LuauDeclare(Self, True)
                 type.Methods[name] = Function(slots: LuauSlots, object: T): Int32
@@ -4839,8 +4845,8 @@ Extend LuauState
                 Local types: String[] = [TypeName<A1>(), TypeName<A2>(), TypeName<A3>()]
                 types = type.Typed(types, m.ParameterNames, m.Attribute(LuauTypes)?.Parameters,
                                    m.Name)
-                type.Declare(LuauDeclaredKind.METHOD, name, types, TypeName<R>(), m.ParameterNames,
-                             m.Doc)
+                Local result = type.Returned(TypeName<R>(), m.Attribute(LuauTypes)?.Returns, m.Name)
+                type.Declare(LuauDeclaredKind.METHOD, name, types, result, m.ParameterNames, m.Doc)
                 A1.LuauDeclare(Self, True)
                 A2.LuauDeclare(Self, True)
                 A3.LuauDeclare(Self, True)
@@ -4869,8 +4875,8 @@ Extend LuauState
                 Local types: String[] = [TypeName<A1>(), TypeName<A2>(), TypeName<A3>()]
                 types = type.Typed(types, m.ParameterNames, m.Attribute(LuauTypes)?.Parameters,
                                    m.Name)
-                type.Declare(LuauDeclaredKind.METHOD, name, types, TypeName<R>(), m.ParameterNames,
-                             m.Doc)
+                Local result = type.Returned(TypeName<R>(), m.Attribute(LuauTypes)?.Returns, m.Name)
+                type.Declare(LuauDeclaredKind.METHOD, name, types, result, m.ParameterNames, m.Doc)
                 A1.LuauDeclare(Self, True)
                 A2.LuauDeclare(Self, True)
                 A3.LuauDeclare(Self, True)
@@ -4897,7 +4903,8 @@ Extend LuauState
                 Local types: String[] = [TypeName<A1>(), TypeName<A2>(), TypeName<A3>()]
                 types = type.Typed(types, m.ParameterNames, m.Attribute(LuauTypes)?.Parameters,
                                    m.Name)
-                type.Declare(LuauDeclaredKind.METHOD, name, types, Null, m.ParameterNames, m.Doc)
+                Local result = type.Returned(Null, m.Attribute(LuauTypes)?.Returns, m.Name)
+                type.Declare(LuauDeclaredKind.METHOD, name, types, result, m.ParameterNames, m.Doc)
                 A1.LuauDeclare(Self, True)
                 A2.LuauDeclare(Self, True)
                 A3.LuauDeclare(Self, True)
@@ -4925,7 +4932,8 @@ Extend LuauState
                 Local types: String[] = [TypeName<A1>(), TypeName<A2>(), TypeName<A3>()]
                 types = type.Typed(types, m.ParameterNames, m.Attribute(LuauTypes)?.Parameters,
                                    m.Name)
-                type.Declare(LuauDeclaredKind.METHOD, name, types, Null, m.ParameterNames, m.Doc)
+                Local result = type.Returned(Null, m.Attribute(LuauTypes)?.Returns, m.Name)
+                type.Declare(LuauDeclaredKind.METHOD, name, types, result, m.ParameterNames, m.Doc)
                 A1.LuauDeclare(Self, True)
                 A2.LuauDeclare(Self, True)
                 A3.LuauDeclare(Self, True)
@@ -4955,8 +4963,8 @@ Extend LuauState
                                          TypeName<A4>()]
                 types = type.Typed(types, m.ParameterNames, m.Attribute(LuauTypes)?.Parameters,
                                    m.Name)
-                type.Declare(LuauDeclaredKind.METHOD, name, types, TypeName<R>(), m.ParameterNames,
-                             m.Doc)
+                Local result = type.Returned(TypeName<R>(), m.Attribute(LuauTypes)?.Returns, m.Name)
+                type.Declare(LuauDeclaredKind.METHOD, name, types, result, m.ParameterNames, m.Doc)
                 A1.LuauDeclare(Self, True)
                 A2.LuauDeclare(Self, True)
                 A3.LuauDeclare(Self, True)
@@ -4989,8 +4997,8 @@ Extend LuauState
                                          TypeName<A4>()]
                 types = type.Typed(types, m.ParameterNames, m.Attribute(LuauTypes)?.Parameters,
                                    m.Name)
-                type.Declare(LuauDeclaredKind.METHOD, name, types, TypeName<R>(), m.ParameterNames,
-                             m.Doc)
+                Local result = type.Returned(TypeName<R>(), m.Attribute(LuauTypes)?.Returns, m.Name)
+                type.Declare(LuauDeclaredKind.METHOD, name, types, result, m.ParameterNames, m.Doc)
                 A1.LuauDeclare(Self, True)
                 A2.LuauDeclare(Self, True)
                 A3.LuauDeclare(Self, True)
@@ -5021,7 +5029,8 @@ Extend LuauState
                                          TypeName<A4>()]
                 types = type.Typed(types, m.ParameterNames, m.Attribute(LuauTypes)?.Parameters,
                                    m.Name)
-                type.Declare(LuauDeclaredKind.METHOD, name, types, Null, m.ParameterNames, m.Doc)
+                Local result = type.Returned(Null, m.Attribute(LuauTypes)?.Returns, m.Name)
+                type.Declare(LuauDeclaredKind.METHOD, name, types, result, m.ParameterNames, m.Doc)
                 A1.LuauDeclare(Self, True)
                 A2.LuauDeclare(Self, True)
                 A3.LuauDeclare(Self, True)
@@ -5053,7 +5062,8 @@ Extend LuauState
                                          TypeName<A4>()]
                 types = type.Typed(types, m.ParameterNames, m.Attribute(LuauTypes)?.Parameters,
                                    m.Name)
-                type.Declare(LuauDeclaredKind.METHOD, name, types, Null, m.ParameterNames, m.Doc)
+                Local result = type.Returned(Null, m.Attribute(LuauTypes)?.Returns, m.Name)
+                type.Declare(LuauDeclaredKind.METHOD, name, types, result, m.ParameterNames, m.Doc)
                 A1.LuauDeclare(Self, True)
                 A2.LuauDeclare(Self, True)
                 A3.LuauDeclare(Self, True)
@@ -5086,8 +5096,8 @@ Extend LuauState
                                          TypeName<A4>(), TypeName<A5>()]
                 types = type.Typed(types, m.ParameterNames, m.Attribute(LuauTypes)?.Parameters,
                                    m.Name)
-                type.Declare(LuauDeclaredKind.METHOD, name, types, TypeName<R>(), m.ParameterNames,
-                             m.Doc)
+                Local result = type.Returned(TypeName<R>(), m.Attribute(LuauTypes)?.Returns, m.Name)
+                type.Declare(LuauDeclaredKind.METHOD, name, types, result, m.ParameterNames, m.Doc)
                 A1.LuauDeclare(Self, True)
                 A2.LuauDeclare(Self, True)
                 A3.LuauDeclare(Self, True)
@@ -5123,8 +5133,8 @@ Extend LuauState
                                          TypeName<A4>(), TypeName<A5>()]
                 types = type.Typed(types, m.ParameterNames, m.Attribute(LuauTypes)?.Parameters,
                                    m.Name)
-                type.Declare(LuauDeclaredKind.METHOD, name, types, TypeName<R>(), m.ParameterNames,
-                             m.Doc)
+                Local result = type.Returned(TypeName<R>(), m.Attribute(LuauTypes)?.Returns, m.Name)
+                type.Declare(LuauDeclaredKind.METHOD, name, types, result, m.ParameterNames, m.Doc)
                 A1.LuauDeclare(Self, True)
                 A2.LuauDeclare(Self, True)
                 A3.LuauDeclare(Self, True)
@@ -5158,7 +5168,8 @@ Extend LuauState
                                          TypeName<A4>(), TypeName<A5>()]
                 types = type.Typed(types, m.ParameterNames, m.Attribute(LuauTypes)?.Parameters,
                                    m.Name)
-                type.Declare(LuauDeclaredKind.METHOD, name, types, Null, m.ParameterNames, m.Doc)
+                Local result = type.Returned(Null, m.Attribute(LuauTypes)?.Returns, m.Name)
+                type.Declare(LuauDeclaredKind.METHOD, name, types, result, m.ParameterNames, m.Doc)
                 A1.LuauDeclare(Self, True)
                 A2.LuauDeclare(Self, True)
                 A3.LuauDeclare(Self, True)
@@ -5193,7 +5204,8 @@ Extend LuauState
                                          TypeName<A4>(), TypeName<A5>()]
                 types = type.Typed(types, m.ParameterNames, m.Attribute(LuauTypes)?.Parameters,
                                    m.Name)
-                type.Declare(LuauDeclaredKind.METHOD, name, types, Null, m.ParameterNames, m.Doc)
+                Local result = type.Returned(Null, m.Attribute(LuauTypes)?.Returns, m.Name)
+                type.Declare(LuauDeclaredKind.METHOD, name, types, result, m.ParameterNames, m.Doc)
                 A1.LuauDeclare(Self, True)
                 A2.LuauDeclare(Self, True)
                 A3.LuauDeclare(Self, True)
@@ -5229,8 +5241,8 @@ Extend LuauState
                                          TypeName<A4>(), TypeName<A5>(), TypeName<A6>()]
                 types = type.Typed(types, m.ParameterNames, m.Attribute(LuauTypes)?.Parameters,
                                    m.Name)
-                type.Declare(LuauDeclaredKind.METHOD, name, types, TypeName<R>(), m.ParameterNames,
-                             m.Doc)
+                Local result = type.Returned(TypeName<R>(), m.Attribute(LuauTypes)?.Returns, m.Name)
+                type.Declare(LuauDeclaredKind.METHOD, name, types, result, m.ParameterNames, m.Doc)
                 A1.LuauDeclare(Self, True)
                 A2.LuauDeclare(Self, True)
                 A3.LuauDeclare(Self, True)
@@ -5269,8 +5281,8 @@ Extend LuauState
                                          TypeName<A4>(), TypeName<A5>(), TypeName<A6>()]
                 types = type.Typed(types, m.ParameterNames, m.Attribute(LuauTypes)?.Parameters,
                                    m.Name)
-                type.Declare(LuauDeclaredKind.METHOD, name, types, TypeName<R>(), m.ParameterNames,
-                             m.Doc)
+                Local result = type.Returned(TypeName<R>(), m.Attribute(LuauTypes)?.Returns, m.Name)
+                type.Declare(LuauDeclaredKind.METHOD, name, types, result, m.ParameterNames, m.Doc)
                 A1.LuauDeclare(Self, True)
                 A2.LuauDeclare(Self, True)
                 A3.LuauDeclare(Self, True)
@@ -5307,7 +5319,8 @@ Extend LuauState
                                          TypeName<A4>(), TypeName<A5>(), TypeName<A6>()]
                 types = type.Typed(types, m.ParameterNames, m.Attribute(LuauTypes)?.Parameters,
                                    m.Name)
-                type.Declare(LuauDeclaredKind.METHOD, name, types, Null, m.ParameterNames, m.Doc)
+                Local result = type.Returned(Null, m.Attribute(LuauTypes)?.Returns, m.Name)
+                type.Declare(LuauDeclaredKind.METHOD, name, types, result, m.ParameterNames, m.Doc)
                 A1.LuauDeclare(Self, True)
                 A2.LuauDeclare(Self, True)
                 A3.LuauDeclare(Self, True)
@@ -5345,7 +5358,8 @@ Extend LuauState
                                          TypeName<A4>(), TypeName<A5>(), TypeName<A6>()]
                 types = type.Typed(types, m.ParameterNames, m.Attribute(LuauTypes)?.Parameters,
                                    m.Name)
-                type.Declare(LuauDeclaredKind.METHOD, name, types, Null, m.ParameterNames, m.Doc)
+                Local result = type.Returned(Null, m.Attribute(LuauTypes)?.Returns, m.Name)
+                type.Declare(LuauDeclaredKind.METHOD, name, types, result, m.ParameterNames, m.Doc)
                 A1.LuauDeclare(Self, True)
                 A2.LuauDeclare(Self, True)
                 A3.LuauDeclare(Self, True)
@@ -5385,8 +5399,8 @@ Extend LuauState
                                          TypeName<A7>()]
                 types = type.Typed(types, m.ParameterNames, m.Attribute(LuauTypes)?.Parameters,
                                    m.Name)
-                type.Declare(LuauDeclaredKind.METHOD, name, types, TypeName<R>(), m.ParameterNames,
-                             m.Doc)
+                Local result = type.Returned(TypeName<R>(), m.Attribute(LuauTypes)?.Returns, m.Name)
+                type.Declare(LuauDeclaredKind.METHOD, name, types, result, m.ParameterNames, m.Doc)
                 A1.LuauDeclare(Self, True)
                 A2.LuauDeclare(Self, True)
                 A3.LuauDeclare(Self, True)
@@ -5429,8 +5443,8 @@ Extend LuauState
                                          TypeName<A7>()]
                 types = type.Typed(types, m.ParameterNames, m.Attribute(LuauTypes)?.Parameters,
                                    m.Name)
-                type.Declare(LuauDeclaredKind.METHOD, name, types, TypeName<R>(), m.ParameterNames,
-                             m.Doc)
+                Local result = type.Returned(TypeName<R>(), m.Attribute(LuauTypes)?.Returns, m.Name)
+                type.Declare(LuauDeclaredKind.METHOD, name, types, result, m.ParameterNames, m.Doc)
                 A1.LuauDeclare(Self, True)
                 A2.LuauDeclare(Self, True)
                 A3.LuauDeclare(Self, True)
@@ -5471,7 +5485,8 @@ Extend LuauState
                                          TypeName<A7>()]
                 types = type.Typed(types, m.ParameterNames, m.Attribute(LuauTypes)?.Parameters,
                                    m.Name)
-                type.Declare(LuauDeclaredKind.METHOD, name, types, Null, m.ParameterNames, m.Doc)
+                Local result = type.Returned(Null, m.Attribute(LuauTypes)?.Returns, m.Name)
+                type.Declare(LuauDeclaredKind.METHOD, name, types, result, m.ParameterNames, m.Doc)
                 A1.LuauDeclare(Self, True)
                 A2.LuauDeclare(Self, True)
                 A3.LuauDeclare(Self, True)
@@ -5513,7 +5528,8 @@ Extend LuauState
                                          TypeName<A7>()]
                 types = type.Typed(types, m.ParameterNames, m.Attribute(LuauTypes)?.Parameters,
                                    m.Name)
-                type.Declare(LuauDeclaredKind.METHOD, name, types, Null, m.ParameterNames, m.Doc)
+                Local result = type.Returned(Null, m.Attribute(LuauTypes)?.Returns, m.Name)
+                type.Declare(LuauDeclaredKind.METHOD, name, types, result, m.ParameterNames, m.Doc)
                 A1.LuauDeclare(Self, True)
                 A2.LuauDeclare(Self, True)
                 A3.LuauDeclare(Self, True)
@@ -5544,8 +5560,10 @@ Extend LuauState
                 Local name = MemberName(m.Attribute(LuauGet)?.Name, m.Name)
                 type.Claim(1, name, m.Name)
                 Local types: String[] = []
-                type.Declare(LuauDeclaredKind.GETTER, name, types, TypeName<R>(), m.ParameterNames,
-                             m.Doc)
+                types = type.Typed(types, m.ParameterNames, m.Attribute(LuauTypes)?.Parameters,
+                                   m.Name)
+                Local result = type.Returned(TypeName<R>(), m.Attribute(LuauTypes)?.Returns, m.Name)
+                type.Declare(LuauDeclaredKind.GETTER, name, types, result, m.ParameterNames, m.Doc)
                 R.LuauDeclare(Self, False)
                 type.Getters[name] = Function(slots: LuauSlots, object: T): Int32
                     Try
@@ -5564,7 +5582,8 @@ Extend LuauState
                 Local types: String[] = [TypeName<V>()]
                 types = type.Typed(types, m.ParameterNames, m.Attribute(LuauTypes)?.Parameters,
                                    m.Name)
-                type.Declare(LuauDeclaredKind.SETTER, name, types, Null, m.ParameterNames, m.Doc)
+                Local result = type.Returned(Null, m.Attribute(LuauTypes)?.Returns, m.Name)
+                type.Declare(LuauDeclaredKind.SETTER, name, types, result, m.ParameterNames, m.Doc)
                 V.LuauDeclare(Self, True)
                 type.Setters[name] = Function(slots: LuauSlots, object: T): Int32
                     Try
@@ -5584,8 +5603,10 @@ Extend LuauState
                 Local name = MemberName(m.Attribute(LuauGet)?.Name, m.Name)
                 type.Claim(1, name, m.Name)
                 Local types: String[] = []
-                type.Declare(LuauDeclaredKind.GETTER, name, types, TypeName<R>(), m.ParameterNames,
-                             m.Doc)
+                types = type.Typed(types, m.ParameterNames, m.Attribute(LuauTypes)?.Parameters,
+                                   m.Name)
+                Local result = type.Returned(TypeName<R>(), m.Attribute(LuauTypes)?.Returns, m.Name)
+                type.Declare(LuauDeclaredKind.GETTER, name, types, result, m.ParameterNames, m.Doc)
                 R.LuauDeclare(Self, False)
                 type.Getters[name] = Function(slots: LuauSlots, object: T): Int32
                     Try
@@ -5605,7 +5626,8 @@ Extend LuauState
                 Local types: String[] = [TypeName<V>()]
                 types = type.Typed(types, m.ParameterNames, m.Attribute(LuauTypes)?.Parameters,
                                    m.Name)
-                type.Declare(LuauDeclaredKind.SETTER, name, types, Null, m.ParameterNames, m.Doc)
+                Local result = type.Returned(Null, m.Attribute(LuauTypes)?.Returns, m.Name)
+                type.Declare(LuauDeclaredKind.SETTER, name, types, result, m.ParameterNames, m.Doc)
                 V.LuauDeclare(Self, True)
                 type.Setters[name] = Function(slots: LuauSlots, object: T): Int32
                     Try

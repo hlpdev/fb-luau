@@ -28,13 +28,16 @@ Public Attribute LuauGet(Name: String = "")
 /// Method's name or `Name`.
 Public Attribute LuauSet(Name: String = "")
 
-/// Names the Luau types of a marked Method's parameters that Luau knows only loosely, for
-/// Definitions, as `"opts: KillOptions?, id: SoundId"`, Luau's own words: a type the program's own
-/// definitions declare, which a mod's editor then shows, where it would show `opts: any`. A
-/// LuauValue, a LuauTable, or a LuauFunction parameter takes one; it changes only what Definitions
-/// says, not what the Method takes, so the type is the program's to keep true. Register panics
-/// for text that isn't a list of `name: type`, a name that isn't one of the Method's parameters,
-/// or is named twice, and a parameter of another type.
+/// Names the Luau types of what a marked Method takes and gives that Luau knows only loosely, for
+/// Definitions, in Luau's own words: its parameters', as `"opts: KillOptions?, id: SoundId"`, and
+/// its result's, or a getter's, as `Returns: "Door?"`, a type the program's own definitions
+/// declare, which a mod's editor then shows, where it would show `any`. A LuauValue, a LuauTable,
+/// or a LuauFunction parameter or result takes one; it changes only what Definitions says, not
+/// what the Method takes or gives, so the type is the program's to keep true. A setter's type is
+/// its parameter's, and a property's two Methods each name theirs. Register panics for parameters
+/// that aren't a list of `name: type`, a name that isn't one of the Method's parameters, or is
+/// named twice, a Returns that isn't one type on one line, or one of a Method that gives nothing,
+/// and a parameter or result of another type.
 ///
 /// ```
 /// # Import std.text
@@ -43,13 +46,26 @@ Public Attribute LuauSet(Name: String = "")
 ///     /// Kills the person, as `opts` says.
 ///     @LuauAction @LuauTypes("opts: KillOptions?") Method Kill(opts: LuauValue)
 ///     End Method
+///
+///     /// The door of name `name` the person is near, or nil.
+///     @LuauExpose @LuauTypes(Returns: "Door?") Method NearDoor(name: String): LuauValue
+///         Return LuauValue.Nil()
+///     End Method
+///
+///     /// The room the person is in.
+///     @LuauGet("Room") @LuauTypes(Returns: "Room") Method CurrentRoom(): LuauValue
+///         Return LuauValue.Nil()
+///     End Method
 /// End Class
 ///
 /// Local lua = LuauState()
 /// Try lua.Register<Person>()
-/// Expect(lua.Definitions().Contains("function Kill(self, opts: KillOptions?)"))
+/// Local text = lua.Definitions()
+/// Expect(text.Contains("function Kill(self, opts: KillOptions?)"))
+/// Expect(text.Contains("function NearDoor(self, name: string): Door?"))
+/// Expect(text.Contains("read Room: Room"))
 /// ```
-Public Attribute LuauTypes(Parameters: String)
+Public Attribute LuauTypes(Parameters: String = "", Returns: String = "")
 
 /// The ids types are given, from 1, on any thread.
 Global nextTypeId = Atomic<Int64>(0)
@@ -113,6 +129,12 @@ Package Function LuauObjectKey<T: LuauObject>(value: T): Identity<Object>
     Local object = value As? Object
     If object == Null Then Panic("a LuauObject is a Class's object, and {TypeName<T>()} isn't a Class")
     Return Identity(object)
+End Function
+
+/// Whether a FutureBlitz type of name `name` is one whose Luau type is known only loosely, so a
+/// LuauTypes can name it.
+Function IsLoose(name: String): Bool
+    Return name == "LuauValue" || name == "LuauTable" || name == "LuauFunction"
 End Function
 
 /// A Class whose objects cross as themselves, as userdata that hold them: what a script holds is
@@ -320,7 +342,7 @@ Public Class LuauTypeBuilder<T: LuauObject>
     @PanicsAtCaller
     Package Method Typed(arguments: String[], names: String[], typed: String?,
                          member: String): String[]
-        If typed == Null Then Return arguments
+        If typed == Null || typed == "" Then Return arguments
         Local parts = TypedParameters(typed)
         If parts == Null
             Panic("{TypeName<T>()}'s {member} has LuauTypes(\"{typed}\"), which isn't a list of " +
@@ -340,8 +362,7 @@ Public Class LuauTypeBuilder<T: LuauObject>
                 Panic("{TypeName<T>()}'s {member} names the Luau type of {part.0} twice")
             End If
             seen[part.0] = True
-            Local loose = given[index]
-            If loose != "LuauValue" && loose != "LuauTable" && loose != "LuauFunction"
+            If !IsLoose(given[index])
                 Panic(
                     "{TypeName<T>()}'s {member}'s {part.0} is of type {given[index]}, whose Luau " +
                     "type is known: only a LuauValue, LuauTable, or LuauFunction parameter " +
@@ -350,6 +371,26 @@ Public Class LuauTypeBuilder<T: LuauObject>
             given[index] = TypedMark + part.1
         End For
         Return given
+    End Method
+
+    /// `result`, the FutureBlitz type of what `member` gives, Null for nothing, or the Luau type
+    /// `returns`, a LuauTypes' Returns, names, for Definitions; `result` for Null or "".
+    @PanicsAtCaller
+    Package Method Returned(result: String?, returns: String?, member: String): String?
+        If returns == Null || returns == "" Then Return result
+        If result == Null
+            Panic("{TypeName<T>()}'s {member} gives nothing, so it has no result for LuauTypes' Returns")
+        End If
+        Local type = TypedResult(returns)
+        If type == Null
+            Panic("{TypeName<T>()}'s {member} has LuauTypes(Returns: \"{returns}\"), which isn't one " +
+                  "Luau type on one line")
+        End If
+        If !IsLoose(result)
+            Panic("{TypeName<T>()}'s {member} gives {result}, whose Luau type is known: only a " +
+                  "LuauValue, LuauTable, or LuauFunction result takes one")
+        End If
+        Return TypedMark + type
     End Method
 
     /// Panics at Register for a Method marked `attribute` that no shape exposes, saying why it

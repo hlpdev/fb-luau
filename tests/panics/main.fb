@@ -52,6 +52,28 @@ Class Exact Implements LuauObject
     End Method
 End Class
 
+Class Packed Implements LuauObject
+    @LuauExpose @LuauTypes(Returns: "Door, string") Method Find(): LuauValue => LuauValue.Nil()
+End Class
+
+Class Unreturned Implements LuauObject
+    @LuauAction @LuauTypes(Returns: "Door") Method Open(door: LuauValue)
+    End Method
+End Class
+
+Class SetReturned Implements LuauObject
+    @LuauSet @LuauTypes(Returns: "Zone") Method Zone(value: LuauValue)
+    End Method
+End Class
+
+Class ExactResult Implements LuauObject
+    @LuauGet @LuauTypes(Returns: "Amount") Method Count(): Int => 1
+End Class
+
+Class GetterTyped Implements LuauObject
+    @LuauGet @LuauTypes("zone: Zone") Method Zone(): LuauValue => LuauValue.Nil()
+End Class
+
 Class Acting Implements LuauObject
     @LuauAction Method Count(): Int => 1
 End Class
@@ -200,6 +222,18 @@ Function Run(name: String) Throws LuauError
             Try LuauState().Register<TypedTwice>()
         Case "types-exact"
             Try LuauState().Register<Exact>()
+        // A LuauTypes' Returns that isn't one type, of a Method or setter that gives nothing, or of
+        // a result Luau knows the type of, and a getter's parameter it names.
+        Case "returns-pack"
+            Try LuauState().Register<Packed>()
+        Case "returns-nothing"
+            Try LuauState().Register<Unreturned>()
+        Case "returns-setter"
+            Try LuauState().Register<SetReturned>()
+        Case "returns-exact"
+            Try LuauState().Register<ExactResult>()
+        Case "getter-typed"
+            Try LuauState().Register<GetterTyped>()
         Case "negative-budget-set"
             Local lua = LuauState()
             lua.TimeBudget = Duration.FromNanoseconds(-5)

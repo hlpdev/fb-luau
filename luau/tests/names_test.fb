@@ -25,6 +25,7 @@ End Class
 /// A guard the kit's mods order about, whose loose parameters the game names the types of.
 Class KitGuard Implements LuauObject
     Field killed: String = ""
+    Field zone: LuauValue? = Null
 
     /// Kills the guard, as `opts` says.
     @LuauAction @LuauTypes("opts: KillOptions?") Method Kill(opts: LuauValue)
@@ -42,6 +43,23 @@ Class KitGuard Implements LuauObject
 
     /// What it was killed with.
     @LuauGet("Killed") Method Killed(): String => killed
+
+    /// The door of name `name`, or nil.
+    @LuauExpose @LuauTypes("name: string", Returns: " Door? ")
+    Method FindDoor(name: LuauValue): LuauValue => LuauValue.Nil()
+
+    /// What the guard holds.
+    @LuauGet("Held") @LuauTypes(Returns: "Item?") Method Held(): LuauValue => LuauValue.Nil()
+
+    /// The guard's zone.
+    @LuauGet("Zone") @LuauTypes(Returns: "Zone") Method GetZone(): LuauValue
+        Return zone ?? LuauValue.Nil()
+    End Method
+
+    /// Moves the guard to zone `value`.
+    @LuauSet("Zone") @LuauTypes("value: Zone") Method SetZone(value: LuauValue)
+        zone = value
+    End Method
 End Class
 
 /// A checker over one mod, `mod`, of the text `source`, in strict mode.
@@ -169,22 +187,38 @@ Function AMethodsLooseParametersHaveTheLuauTypesItNames() Throws LuauError
     // What it takes is as it was.
     Try lua.Run("guard:Kill(nil)")
     Expect(Try lua.Evaluate<String>("return guard.Killed") == "nothing")
-    Try lua.Run(r"guard:Kill({ reason = 'fell' }) guard.Says = 'halt'")
+    Try lua.Run(r"guard:Kill({ reason = 'fell' }) guard.Says = 'halt' guard.Zone = 'light'")
     Expect(guard.killed == "something")
+    Expect(Try lua.Evaluate<String>("return guard.Zone") == "light")
+    Expect(Try lua.Evaluate<Bool>("return guard:FindDoor('a') == nil and guard.Held == nil"))
     // What Definitions says is the types it names, in Luau's words, and the rest as before.
     Local text = lua.Definitions()
     Expect(text.Contains("    function Kill(self, opts: KillOptions?)\n"), text)
     Expect(text.Contains("    function EmitSound(self, id: number, opts: {{ volume: number?, " +
                          "tags: {{ string }} }}, done: (seconds: number) -> ()): number\n"), text)
     Expect(text.Contains("    write Says: Speech\n"), text)
+    // What it gives, and a property's type, both ways.
+    Expect(text.Contains("    function FindDoor(self, name: string): Door?\n"), text)
+    Expect(text.Contains("    read Held: Item?\n"), text)
+    Expect(text.Contains("    Zone: Zone\n"), text)
     // Luau's checker takes it with the game's own types, and checks a mod by them.
     Local checker = Checking("--!strict\nguard:Kill({{ reason = 'fell' }})\nguard:Kill(nil)\n" +
                              "guard:Kill({{ reason = 5 }})\nguard.Says = 3\n" +
+                             "local _s: string = guard:FindDoor('a')\n" +
+                             "local _n: number = guard.Held\nguard.Zone = 5\n" +
+                             "local _z: string = guard.Zone\n" +
                              "return guard:EmitSound(3, {{ volume = 1, tags = {{ 'loud' }} }}, " +
                              "function(seconds: number) end) + 1\n")
     Try checker.AddDefinitions([("game", text),
                                 ("types", "export type KillOptions = {{ reason: string }}\n" +
-                                 "export type Speech = string\n")])
+                                 "export type Speech = string\n" +
+                                 "export type Door = {{ open: boolean }}\n" +
+                                 "export type Item = {{ name: string }}\n" +
+                                 "export type Zone = string\n")])
     Local found = Try checker.Check("mod")
-    Expect(found.Count == 2 && found[0].Line == 4 && found[1].Line == 5, "{found.Count}")
+    // Lines 4 to 8 each have one.
+    Expect(found.Count == 5, "{found.Count}")
+    For at = 0 Until found.Count
+        Expect(found[at].Line == at + 4, "{found[at].Line}: {found[at].Message}")
+    End For
 End Function

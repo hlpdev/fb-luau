@@ -1134,3 +1134,20 @@ hand-written `.d.luau`.
   so no Method of one registers; it takes a type with a test once fb fixes it. A global's or a
   library function's parameter takes no Luau type yet: Describe
   names them, and the game asked only for bound Methods.
+
+## A loose result's and property's Luau type (2026-12-14)
+
+- **`Returns` on `@LuauTypes`, `@LuauTypes("name: string", Returns: "Door?")`**, for scpcb-x's
+  30 bound Methods that give a `LuauValue` and 55 getters of one, which a modder's editor shows
+  as `any`. One attribute for every Luau type a Method names, its parameters' positional as
+  before, so 0.6.0's spelling stands; a getter's field type is its result's, `@LuauTypes(Returns:
+  "Zone")`, and a setter's its parameter's, `@LuauTypes("value: Zone")`, as each is its Method's,
+  rather than a type on `@LuauGet` and `@LuauSet` that would be a second way to say one thing.
+  A property whose two Methods name one type is that type; two types, `read` and `write`, as a
+  property of two FutureBlitz types is.
+- **The same rule as a parameter's:** only a `LuauValue`, `LuauTable`, or `LuauFunction` result
+  takes one; the text is Luau's, unchecked but for its shape. Register panics for a `Returns`
+  that isn't one type on one line (empty, a line's end or NUL, brackets that don't close, or a
+  comma outside them, as `Door, string` would be two results where a Method gives one), one on a
+  Method or setter that gives nothing, a result of another type, and a getter's `LuauTypes` that
+  names a parameter, as it has none. An empty `Parameters` or `Returns` names nothing.

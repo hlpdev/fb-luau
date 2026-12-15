@@ -660,8 +660,8 @@ End For
   `Register<T>("Person")` gives; a FutureBlitz function's arguments named `a1`, `a2`, and so on,
   as reflection doesn't give a function's parameters' names, unless `lua.Describe(name, doc,
   parameters)` gives them, and its doc; a `LuauValue`, `LuauTable`, or `LuauFunction`
-  parameter by the Luau type `@LuauTypes("opts: KillOptions?")` names, one the game's own
-  definitions declare; each library, a table of functions `SetFunction("Doors.Near", f)` set, as
+  parameter, result, or getter by the Luau type `@LuauTypes("opts: KillOptions?", Returns:
+  "Door?")` names, one the game's own definitions declare; each library, a table of functions `SetFunction("Doors.Near", f)` set, as
   `declare Doors: { Near: (a1: number) -> boolean }`; each record a member or global takes or
   gives, as `export type Spawn = { name: string, count: number? }`, by the keys std's Save gives
   its fields (`@Rename`, `@RenameAll`, `@Skip`, and `@Flatten`'s fields in its place); each global
