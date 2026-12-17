@@ -131,8 +131,11 @@ struct state_t {
     std::chrono::steady_clock::time_point deadline;
     std::shared_ptr<watch_t> watch;
     int64_t armed = watch_t::none;
-    // With a CPU budget, the thread's thread_cpu_ticks as the call began, and the thread.
+    // With a CPU budget, the thread's thread_cpu_ticks when the call first passed the clock's
+    // deadline, once cpu_counting; for the tests, how many times the budget has read a thread's
+    // processor time; and the thread that cpu_start is of.
     int64_t cpu_start = 0;
+    int64_t cpu_reads = 0;
     std::thread::id budget_thread;
     // What it was made with, and whether its globals are frozen.
     uint32_t libraries = 0;
@@ -190,6 +193,8 @@ struct state_t {
     uint64_t next_thread_id = 0;
     // Whether the program's driver has a turn open, with the time budget for all it resumes.
     bool turn_open = false;
+    // With a CPU budget, whether cpu_start is read for the running call.
+    bool cpu_counting = false;
     // require's: whether the State has it, the registry's reference to the program's reader of its
     // files, or none; how many modules are loading; and the walk of the require running.
     bool require_open = false;

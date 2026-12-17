@@ -387,14 +387,27 @@ bool budget_spent(state_t& state) noexcept {
     if (now < state.deadline) {
         return false;
     }
-    // Another thread's processor time says nothing of this one's, so there the clock's is it.
-    if (!state.cpu_budget || state.budget_thread != std::this_thread::get_id()) {
+    if (!state.cpu_budget) {
+        return true;
+    }
+    // Reading the thread's processor time is a system call, so a call doesn't read it as it
+    // begins, only here, once the clock's deadline passes. The call has had no more of the
+    // processor than of the clock, its budget, and it's given its whole budget again from here:
+    // it's never stopped short of its budget, and has at most twice it.
+    const int64_t ticks = thread_cpu_ticks();
+    state.cpu_reads++;
+    if (!state.cpu_counting) {
+        state.cpu_start = ticks;
+        state.budget_thread = std::this_thread::get_id();
+        state.cpu_counting = true;
+    } else if (state.budget_thread != std::this_thread::get_id()) {
+        // Another thread's processor time says nothing of this one's, so there the clock's is it.
         return true;
     }
     // In microseconds, as the budget is, which a budget near the clock's end overflows in
     // nanoseconds.
     const auto used = std::chrono::duration_cast<std::chrono::microseconds>(
-        std::chrono::nanoseconds(thread_cpu_nanoseconds(thread_cpu_ticks() - state.cpu_start)));
+        std::chrono::nanoseconds(thread_cpu_nanoseconds(ticks - state.cpu_start)));
     if (used >= state.time_budget) {
         return true;
     }
@@ -663,10 +676,7 @@ void arm_deadline(state_t& state) noexcept {
     const auto budget = std::chrono::duration_cast<std::chrono::steady_clock::duration>(
         std::min(state.time_budget, std::chrono::duration_cast<std::chrono::microseconds>(left)));
     state.deadline = now + budget;
-    if (state.cpu_budget) {
-        state.cpu_start = thread_cpu_ticks();
-        state.budget_thread = std::this_thread::get_id();
-    }
+    state.cpu_counting = false;
     if (state.watch != nullptr) {
         state.armed = watch_ticks(state.deadline);
         arm_watch(*state.watch, state.armed);

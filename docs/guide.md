@@ -435,7 +435,10 @@ time of the thread that makes the call. On a PC that's paging, or whose processo
 programs have, a call that does a few milliseconds' work can wait seconds, and the clock's
 budget stops it though the script did nothing wrong; the processor's doesn't count the wait, so a
 tick's budget can be milliseconds. A function of the program's that waits on another thread
-counts nothing while it does, so the program bounds its own waits:
+counts nothing while it does, so the program bounds its own waits. It costs a call nothing until
+the clock passes its budget, when the thread's time is first read; from then the call has its
+whole budget again, so it can have up to twice it, which is no matter for a guard against a
+script that never returns:
 
 ```vb
 Import std.test

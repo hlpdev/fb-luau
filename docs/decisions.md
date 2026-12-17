@@ -1179,3 +1179,17 @@ hand-written `.d.luau`.
   nothing while it does; the program bounds its own waits. A check on another thread than the
   one that began the call, which a State doesn't do, counts the clock's time, as one thread's
   processor time says nothing of another's.
+
+## A CPU budget's thread time read at the deadline, not at each call (2026-12-17)
+
+- **0.8.0 read the thread's processor time as each call began**, and QueryThreadCycleTime is a
+  system call, about 250 ns on Windows, which doubled a small call's cost: scpcb-x's tick of a
+  few hundred calls went from 0.35 to 0.58 ms with `CPU`, so it couldn't turn it on.
+- **Now a call reads nothing as it begins:** the thread's time is first read when the clock's
+  deadline passes, which a call of its budget's work never reaches. The call can't have had more
+  of the processor than of the clock, its budget, and it's given its whole budget again from
+  there, so it's never stopped short of its budget, and has at most twice it. That's loose, and
+  fine: the budget is a guard against a script that never returns, not a meter. A `CPU` call
+  costs what a `WALL` one does.
+- Guessing the call's time before the deadline, as a share of the clock's, would be tighter, and
+  could stop a call short of its budget, which is what `CPU` is for not doing.

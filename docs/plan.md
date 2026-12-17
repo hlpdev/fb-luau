@@ -533,8 +533,10 @@ Try doors.Run(source, "@mods/doors/init.luau")
   millisecond of the deadline: Windows' timed waits end at the system timer's 15.6 ms ticks, so
   there the watchdog waits on a high-resolution waitable timer.
 - A budget of the thread's processor time, `LuauBudgetClock.CPU`, keeps the watchdog: the
-  thread's time can't pass the clock's, so the watchdog still wakes at the clock's deadline, and
-  then the interrupt reads the thread's time, QueryThreadCycleTime's cycles on Windows, at the rate
+  thread's time can't pass the clock's, so the watchdog still wakes at the clock's deadline. A
+  call reads nothing as it begins, as reading a thread's time is a system call, about 250 ns on
+  Windows: at the clock's deadline the interrupt first reads it, and gives the call its whole
+  budget again from there, so it has at most twice its budget, and after reads the thread's time, QueryThreadCycleTime's cycles on Windows, at the rate
   the invariant time stamp counter runs against QueryPerformanceCounter, and
   CLOCK_THREAD_CPUTIME_ID elsewhere. Short of the budget, the deadline moves on by what's left, at
   least a millisecond, and the watchdog's woken for it. A processor without an invariant counter

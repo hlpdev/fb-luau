@@ -71,12 +71,14 @@ typedef struct fbl_state_options_t {
     // Whether time_budget counts the processor time of the thread that makes each call, user and
     // kernel, not the clock's: a call whose thread waits, as on a page the system reads back from
     // disk, or for a processor that other programs have, isn't cut short for it; a call whose
-    // thread waits on another thread, though, counts nothing while it does. The watchdog still
-    // wakes at the clock's deadline, which the thread's time can't pass first; then the State's
-    // safe point reads the thread's time and, when it's had less of the processor than that, its
-    // deadline moves on by what's left. On Windows the cycles QueryThreadCycleTime counts are
-    // time where the processor's counter is invariant, as on every x64 processor of the last 15
-    // years; on others, the system counts the time at its timer's ticks, 15.6 ms by default.
+    // thread waits on another thread, though, counts nothing while it does. A call reads nothing
+    // as it begins: the watchdog still wakes at the clock's deadline, which the thread's time
+    // can't pass first, and there the State's safe point first reads the thread's time, and gives
+    // the call its whole budget again from then, so a call is never stopped short of its budget,
+    // and has at most twice it; after, its deadline moves on by what's left. On Windows the cycles
+    // QueryThreadCycleTime counts are time where the processor's counter is invariant, as on every
+    // x64 processor of the last 15 years; on others, the system counts the time at its timer's
+    // ticks, 15.6 ms by default.
     bool cpu_budget;
     // The most bytes its native code may take, when it has any, which isn't the VM's and doesn't
     // count to its memory limit: past it, what's compiled from there runs in Luau's interpreter.

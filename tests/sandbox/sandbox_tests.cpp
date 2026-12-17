@@ -622,6 +622,34 @@ TEST_CASE("a CPU time budget is set while no call runs, and a driver's turn coun
     REQUIRE(fbl_state_turn(lua.handle, 0) == FBL_OK);
 }
 
+TEST_CASE("a CPU time budget reads the thread's time only past the clock's deadline") {
+    fbl_state_options_t options = default_options();
+    options.time_budget = 20000;
+    options.cpu_budget = true;
+    const test_state_t lua(options);
+    const fbl::state_t* state = fbl::find_state(lua.handle);
+    REQUIRE(state != nullptr);
+    // Calls inside their budget read nothing.
+    for (int i = 0; i < 1000; i++) {
+        REQUIRE(lua.run("local n = 0 for i = 1, 100 do n += i end") == FBL_OK);
+    }
+    REQUIRE(fbl_state_turn(lua.handle, 1) == FBL_OK);
+    CHECK(fbl_state_turn(lua.handle, 2) == 0);
+    REQUIRE(fbl_state_turn(lua.handle, 0) == FBL_OK);
+    CHECK(state->cpu_reads == 0);
+    // A call that works on has its budget again from the clock's deadline, and no more: at least
+    // its budget, and at most twice it, with the watchdog's lateness each time.
+    const int64_t started = fbl::thread_cpu_ticks();
+    CHECK(lua.run("while true do end") == FBL_TIMEOUT);
+    const auto used = cpu_since(started);
+    CHECK(used >= std::chrono::milliseconds(15));
+    CHECK(used < std::chrono::milliseconds(100));
+    CHECK(state->cpu_reads > 0);
+    // The next call counts from its own deadline, not the last's.
+    give_nap(lua);
+    CHECK(lua.run("nap() for i = 1, 100000 do end") == FBL_OK);
+}
+
 TEST_CASE("a CPU time budget past what the clock holds is no overflow") {
     fbl_state_options_t options = default_options();
     options.time_budget = INT64_MAX;

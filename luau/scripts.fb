@@ -74,7 +74,10 @@ Public Enum LuauBudgetClock
     /// waits, as on a page the system reads back from disk, or for a processor other programs
     /// have, isn't cut short for it, so a busy PC doesn't stop a script that does nothing wrong.
     /// A call whose thread waits on another thread counts nothing while it does, so a function
-    /// of the program's that waits long is the program's to bound. On Windows it's as exact as
+    /// of the program's that waits long is the program's to bound. It costs a call nothing until
+    /// the clock's time passes the budget, as the thread's time is first read then: from then the
+    /// call has its whole budget again, so it's never stopped short of it, and has at most twice
+    /// it. On Windows it's as exact as
     /// the clock where the processor's time stamp counter is invariant, as on every x64
     /// processor of the last 15 years; on others, the system counts it at its timer's ticks,
     /// 15.6 ms by default.
