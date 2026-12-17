@@ -34,7 +34,8 @@ Print(Try lua.Evaluate<Int>("return add(2, 3)"))      // 5
   its method in about 50; the program calls a script's function in about 100, reads a set of a
   table's fields at once in about 40 ns a field, and writes a buffer's number in 19; and a time
   budget costs a script's loops nothing, a watchdog thread stopping a runaway call within about a
-  millisecond of it.
+  millisecond of it; `LuauBudgetClock.CPU` counts the thread's processor time, so a paging PC's
+  waits don't stop a script.
 - For mods that change each other's pieces, `LuauOptions.WritableModules` leaves a required
   module's table as its script made it; a library of the program's is `SetFunction("Doors.Near",
   f)`; and the definitions a State writes declare its libraries, its records as their tables'

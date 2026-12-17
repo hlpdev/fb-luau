@@ -237,6 +237,13 @@ Function Run(name: String) Throws LuauError
         Case "negative-budget-set"
             Local lua = LuauState()
             lua.TimeBudget = Duration.FromNanoseconds(-5)
+        // A time budget's clock set inside a call into the State.
+        Case "clock-set-in-a-call"
+            Local lua = LuauState()
+            Try lua.SetFunction("hurry", Function()
+                lua.BudgetClock = LuauBudgetClock.CPU
+            End Function)
+            Try lua.Run("hurry()")
         // A time budget set inside a call into the State, from a function a script called.
         Case "budget-set-in-a-call"
             Local lua = LuauState()

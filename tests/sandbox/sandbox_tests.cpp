@@ -40,6 +40,34 @@ int32_t probe_callback(uint64_t state, int32_t frame, int64_t /*function*/, int3
     return FBL_OK;
 }
 
+// The nap function: sleeps 100 ms, using no processor time.
+int32_t nap_callback(uint64_t state, int32_t frame, int64_t /*function*/, int32_t /*count*/) {
+    std::this_thread::sleep_for(std::chrono::milliseconds(100));
+    fbl_frame_truncate(state, frame, 0);
+    return FBL_OK;
+}
+
+// Gives the State the global `nap`, which nap_callback runs.
+void give_nap(const test_state_t& lua) {
+    REQUIRE(fbl_callback_set(nap_callback));
+    const int32_t frame = fbl_frame_open(lua.handle);
+    REQUIRE(fbl_callback_function(lua.handle, frame, 1, "nap") == FBL_OK);
+    REQUIRE(fbl_frame_set_global(lua.handle, frame, bytes_of("nap"), 3, 0) == FBL_OK);
+    REQUIRE(fbl_frame_close(lua.handle, frame));
+}
+
+// The calling thread's processor time from `start`, a thread_cpu_ticks, to now.
+std::chrono::nanoseconds cpu_since(int64_t start) {
+    return std::chrono::nanoseconds(fbl::thread_cpu_nanoseconds(fbl::thread_cpu_ticks() - start));
+}
+
+// Keeps the processor busy until the thread's had `time` of it, or 5 seconds of the clock's pass.
+void spin(std::chrono::milliseconds time) {
+    const int64_t started = fbl::thread_cpu_ticks();
+    const auto until = std::chrono::steady_clock::now() + std::chrono::seconds(5);
+    while (cpu_since(started) < time && std::chrono::steady_clock::now() < until) {}
+}
+
 // Gives the State the global `probe`, which probe_callback runs.
 void give_probe(const test_state_t& lua) {
     REQUIRE(fbl_callback_set(probe_callback));
@@ -532,4 +560,75 @@ TEST_CASE("a held time budget times nothing out, and given back, it does") {
     REQUIRE(fbl_state_budget_held(lua.handle, 0) == FBL_OK);
     CHECK(lua.run("while true do end") == FBL_TIMEOUT);
     CHECK(fbl_state_budget_held(0, 1) == FBL_MISUSE);
+}
+
+TEST_CASE("a thread's processor time counts its work, not its waits") {
+    // Busy for 40 ms of the clock's, it's had some of the processor, and no more than the clock's.
+    const int64_t started = fbl::thread_cpu_ticks();
+    const auto began = std::chrono::steady_clock::now();
+    const auto until = began + std::chrono::milliseconds(40);
+    while (std::chrono::steady_clock::now() < until) {}
+    const auto busy = cpu_since(started);
+    const auto passed = std::chrono::steady_clock::now() - began;
+    CHECK(busy > std::chrono::nanoseconds(0));
+    CHECK(busy <= passed + std::chrono::milliseconds(16));
+    const int64_t rested = fbl::thread_cpu_ticks();
+    std::this_thread::sleep_for(std::chrono::milliseconds(100));
+    CHECK(cpu_since(rested) < std::chrono::milliseconds(20));
+}
+
+TEST_CASE("a CPU time budget doesn't count what its thread waits, and stops its work") {
+    fbl_state_options_t options = default_options();
+    options.time_budget = 20000;
+    options.cpu_budget = true;
+    const test_state_t lua(options);
+    give_nap(lua);
+    // 200 ms of the clock's, but none of the processor's.
+    CHECK(lua.run("nap() nap()") == FBL_OK);
+    // Work is stopped, after a wait as before one, by the thread's time.
+    const int64_t started = fbl::thread_cpu_ticks();
+    CHECK(lua.run("nap() while true do end") == FBL_TIMEOUT);
+    CHECK(lua.error_message().contains("time budget of 20000 microseconds"));
+    CHECK(cpu_since(started) >= std::chrono::milliseconds(15));
+    CHECK(lua.run("while true do pcall(function() while true do end end) end") == FBL_TIMEOUT);
+    // The clock's budget, set again, counts the waits.
+    REQUIRE(fbl_state_set_cpu_budget(lua.handle, 0) == FBL_OK);
+    CHECK(lua.run("nap() nap()") == FBL_TIMEOUT);
+}
+
+TEST_CASE("a CPU time budget is set while no call runs, and a driver's turn counts it") {
+    fbl_state_options_t options = default_options();
+    options.time_budget = 20000;
+    const test_state_t lua(options);
+    CHECK(fbl_state_set_cpu_budget(0, 1) == FBL_MISUSE);
+    fbl::state_t* state = fbl::find_state(lua.handle);
+    REQUIRE(state != nullptr);
+    state->depth++;
+    CHECK(fbl_state_set_cpu_budget(lua.handle, 1) == FBL_MISUSE);
+    CHECK(std::string_view(fbl_core_error()).contains("only when no call runs"));
+    state->depth--;
+    CHECK(!state->cpu_budget);
+    REQUIRE(fbl_state_set_cpu_budget(lua.handle, 1) == FBL_OK);
+    CHECK(state->cpu_budget);
+    // A turn whose thread waits past the clock's deadline hasn't spent it, and its deadline moves
+    // on; one whose thread works past it has.
+    REQUIRE(fbl_state_turn(lua.handle, 1) == FBL_OK);
+    const auto first = state->deadline;
+    std::this_thread::sleep_for(std::chrono::milliseconds(100));
+    CHECK(fbl_state_turn(lua.handle, 2) == 0);
+    CHECK(state->deadline > first);
+    spin(std::chrono::milliseconds(40));
+    CHECK(fbl_state_turn(lua.handle, 2) == 1);
+    REQUIRE(fbl_state_turn(lua.handle, 0) == FBL_OK);
+}
+
+TEST_CASE("a CPU time budget past what the clock holds is no overflow") {
+    fbl_state_options_t options = default_options();
+    options.time_budget = INT64_MAX;
+    options.cpu_budget = true;
+    const test_state_t lua(options);
+    CHECK(lua.run("local n = 0 for i = 1, 1000 do n += i end") == FBL_OK);
+    REQUIRE(fbl_state_turn(lua.handle, 1) == FBL_OK);
+    CHECK(fbl_state_turn(lua.handle, 2) == 0);
+    REQUIRE(fbl_state_turn(lua.handle, 0) == FBL_OK);
 }

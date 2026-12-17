@@ -68,7 +68,16 @@ typedef struct fbl_state_options_t {
     // Whether a module's table is left as its script made it, not frozen through its fields as
     // it's first required.
     bool writable_modules;
-    bool unused;
+    // Whether time_budget counts the processor time of the thread that makes each call, user and
+    // kernel, not the clock's: a call whose thread waits, as on a page the system reads back from
+    // disk, or for a processor that other programs have, isn't cut short for it; a call whose
+    // thread waits on another thread, though, counts nothing while it does. The watchdog still
+    // wakes at the clock's deadline, which the thread's time can't pass first; then the State's
+    // safe point reads the thread's time and, when it's had less of the processor than that, its
+    // deadline moves on by what's left. On Windows the cycles QueryThreadCycleTime counts are
+    // time where the processor's counter is invariant, as on every x64 processor of the last 15
+    // years; on others, the system counts the time at its timer's ticks, 15.6 ms by default.
+    bool cpu_budget;
     // The most bytes its native code may take, when it has any, which isn't the VM's and doesn't
     // count to its memory limit: past it, what's compiled from there runs in Luau's interpreter.
     // 0 for Luau's own cap.
@@ -108,6 +117,11 @@ FBL_API int32_t fbl_state_budget_held(uint64_t state, int32_t held);
 // into the State runs, or a driver's turn is open, and for a budget below 0; FBL_MEMORY when the
 // State had no budget and the watchdog's watch can't be made.
 FBL_API int32_t fbl_state_set_budget(uint64_t state, int64_t time_budget);
+
+// Sets whether the State's time budget counts the calling thread's processor time from now on,
+// when `cpu` isn't 0, or the clock's, as fbl_state_options_t's cpu_budget: a status. It's refused
+// while a call into the State runs, or a driver's turn is open.
+FBL_API int32_t fbl_state_set_cpu_budget(uint64_t state, int32_t cpu);
 
 // How many States the process has open, on every thread, or, when `here` isn't 0, those of the
 // calling thread: what a program's tests and soaks watch come back to what it was, the second

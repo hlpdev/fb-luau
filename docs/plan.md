@@ -102,6 +102,8 @@ Print(Try lua.Get<Int>("lives"))           // 3
   drive Luau's collector.
 - `lua.TimeBudget` is each call's budget, which starts as the options', and is set again while
   no call into the State runs: a mod's start gets seconds, and each tick's call milliseconds.
+  `lua.BudgetClock`, `WALL` or `CPU`, which starts as the options', says whether it counts the
+  clock's time or the calling thread's processor time, and is set again the same way.
 
 ### Running and compiling code
 
@@ -530,6 +532,13 @@ Try doors.Run(source, "@mods/doors/init.luau")
   marked. A budget costs a script nothing at its safe points, and the timeout comes within about a
   millisecond of the deadline: Windows' timed waits end at the system timer's 15.6 ms ticks, so
   there the watchdog waits on a high-resolution waitable timer.
+- A budget of the thread's processor time, `LuauBudgetClock.CPU`, keeps the watchdog: the
+  thread's time can't pass the clock's, so the watchdog still wakes at the clock's deadline, and
+  then the interrupt reads the thread's time, QueryThreadCycleTime's cycles on Windows, at the rate
+  the invariant time stamp counter runs against QueryPerformanceCounter, and
+  CLOCK_THREAD_CPUTIME_ID elsewhere. Short of the budget, the deadline moves on by what's left, at
+  least a millisecond, and the watchdog's woken for it. A processor without an invariant counter
+  has GetThreadTimes, which Windows counts at its timer's ticks.
 - Deep recursion: Luau stops its own at 200 C calls; the package stops a call that goes from
   FutureBlitz into Luau and back more than 64 times deep, with `RUNTIME`, before the native
   stack runs out.

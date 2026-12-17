@@ -178,7 +178,9 @@ void* allocate(void* data, void* block, size_t old_size, size_t new_size) {
     }
     const auto wants = static_cast<int64_t>(new_size);
     if (state->failing_allocation >= 0 && wants > had) {
-        if (state->failing_allocation-- == 0) {
+        const bool fails = state->failing_allocation == 0;
+        state->failing_allocation--;
+        if (fails) {
             return nullptr;
         }
     }
@@ -377,10 +379,42 @@ int set_environment(lua_State* stack) {
 
 namespace fbl {
 
+bool budget_spent(state_t& state) noexcept {
+    if (state.deadline == std::chrono::steady_clock::time_point{}) {
+        return false;
+    }
+    const auto now = budget_now();
+    if (now < state.deadline) {
+        return false;
+    }
+    // Another thread's processor time says nothing of this one's, so there the clock's is it.
+    if (!state.cpu_budget || state.budget_thread != std::this_thread::get_id()) {
+        return true;
+    }
+    // In microseconds, as the budget is, which a budget near the clock's end overflows in
+    // nanoseconds.
+    const auto used = std::chrono::duration_cast<std::chrono::microseconds>(
+        std::chrono::nanoseconds(thread_cpu_nanoseconds(thread_cpu_ticks() - state.cpu_start)));
+    if (used >= state.time_budget) {
+        return true;
+    }
+    constexpr std::chrono::microseconds least = std::chrono::milliseconds(1);
+    const std::chrono::microseconds left = std::max(state.time_budget - used, least);
+    if (std::chrono::duration_cast<std::chrono::microseconds>(
+            std::chrono::steady_clock::time_point::max() - now) <= left) {
+        return false;
+    }
+    state.deadline = now + std::chrono::duration_cast<std::chrono::steady_clock::duration>(left);
+    if (state.watch != nullptr) {
+        state.armed = watch_ticks(state.deadline);
+        arm_watch(*state.watch, state.armed);
+    }
+    return false;
+}
+
 void check_deadline(lua_State* stack) {
     auto* state = static_cast<fbl::state_t*>(lua_callbacks(stack)->userdata);
-    if (state == nullptr || state->deadline == std::chrono::steady_clock::time_point{} ||
-        budget_now() < state->deadline) {
+    if (state == nullptr || !budget_spent(*state)) {
         return;
     }
     state->timed_out = true;
@@ -629,6 +663,10 @@ void arm_deadline(state_t& state) noexcept {
     const auto budget = std::chrono::duration_cast<std::chrono::steady_clock::duration>(
         std::min(state.time_budget, std::chrono::duration_cast<std::chrono::microseconds>(left)));
     state.deadline = now + budget;
+    if (state.cpu_budget) {
+        state.cpu_start = thread_cpu_ticks();
+        state.budget_thread = std::this_thread::get_id();
+    }
     if (state.watch != nullptr) {
         state.armed = watch_ticks(state.deadline);
         arm_watch(*state.watch, state.armed);
@@ -923,6 +961,7 @@ uint64_t fbl_state_new(const fbl_state_options_t* options, int32_t* status) try 
         state->thread_floor = fbl::stack_floor(fbl::native_stack_reserve);
         state->memory_limit = options->memory_limit;
         state->time_budget = std::chrono::microseconds(options->time_budget);
+        state->cpu_budget = options->cpu_budget;
         state->libraries = static_cast<uint32_t>(options->libraries);
         state->collect_garbage = options->collect_garbage;
         state->native_code = options->native_code;
@@ -1109,10 +1148,7 @@ int32_t fbl_state_turn(uint64_t state, int32_t what) try {
     case 3:
         return found->depth != 0 ? 1 : 0;
     case 2:
-        return found->turn_open && found->deadline != std::chrono::steady_clock::time_point{} &&
-                       fbl::budget_now() >= found->deadline
-                   ? 1
-                   : 0;
+        return found->turn_open && fbl::budget_spent(*found) ? 1 : 0;
     default:
         return fbl::misuse(fbl::formatted("{} isn't a turn's step", what));
     }
@@ -1129,6 +1165,20 @@ int32_t fbl_state_budget_held(uint64_t state, int32_t held) try {
         return fbl::misuse("a time budget is held off only when no call runs");
     }
     found->budget_held = held != 0;
+    return FBL_OK;
+} catch (...) {
+    return fbl::escaped();
+}
+
+int32_t fbl_state_set_cpu_budget(uint64_t state, int32_t cpu) try {
+    fbl::state_t* found = fbl::find_state(state);
+    if (found == nullptr) {
+        return FBL_MISUSE;
+    }
+    if (found->depth != 0) {
+        return fbl::misuse("a time budget's clock is set only when no call runs");
+    }
+    found->cpu_budget = cpu != 0;
     return FBL_OK;
 } catch (...) {
     return fbl::escaped();

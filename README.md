@@ -32,7 +32,8 @@ Print(Try lua.Evaluate<Int>("return add(2, 3)"))      // 5
   what a State gives.
 - Fast where a game crosses most: an object's field read by a script in about 45 ns, a script's
   function called by the program in about 100, a set of a table's fields read at once, a
-  buffer's bytes reached directly, and a time budget that costs a script's loops nothing.
+  buffer's bytes reached directly, and a time budget that costs a script's loops nothing, of the
+  clock's time or the thread's processor time.
 - Writable modules, for mods that change each other's pieces, libraries of the program's by a
   two-part name, and definitions of libraries, records, and several files at once, with a
   registered type's argument names and the program's `///` docs, a type's Luau name, and a

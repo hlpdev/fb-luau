@@ -167,6 +167,7 @@ if(FBL_FB_TESTS)
       "returns-exact=ExactResult's Count gives Int32, whose Luau type is known: only a LuauValue, LuauTable, or LuauFunction result takes one"
       "getter-typed=GetterTyped's Zone has no parameter named zone for LuauTypes"
       "budget-set-in-a-call=a time budget is set only when no call runs"
+      "clock-set-in-a-call=a time budget's clock is set only when no call runs"
       "negative-native-memory=a native code cap of -1 bytes is below 0"
       "optimization=a compile option of 3 isn't from 0 to 2"
       "state-started-twice=the Luau State's driver runs already"

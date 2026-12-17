@@ -1151,3 +1151,31 @@ hand-written `.d.luau`.
   comma outside them, as `Door, string` would be two results where a Method gives one), one on a
   Method or setter that gives nothing, a result of another type, and a getter's `LuauTypes` that
   names a parameter, as it has none. An empty `Parameters` or `Returns` names nothing.
+
+## A time budget of the thread's processor time (2026-12-17)
+
+- **`LuauOptions.BudgetClock` and `LuauState.BudgetClock`, `WALL` or `CPU`**, for scpcb-x: on a
+  PC that was paging, a call of 130 ms of work went past a 5 second budget twelve times in a
+  minute, each stopped half-way though its script did nothing wrong. `CPU` counts the processor
+  time of the thread that makes the call, user and kernel, so a wait for the disk or for a
+  processor isn't counted, and a tick's budget can be milliseconds. `WALL` stays the default, and
+  `Sandbox()`'s, so no program's budget changes under it; set again while no call runs, as
+  `TimeBudget` is.
+- **The watchdog stays, and the clock's deadline is when to look:** a thread's processor time
+  can't pass the clock's, so the budget can't be spent before the clock's deadline; there the
+  interrupt reads the thread's time, and short of the budget moves the deadline on by what's
+  left, at least a millisecond, so the watchdog is woken at most about once a millisecond. A
+  safe point still reads only a flag. A thread that waits runs no safe point, so its wait costs
+  nothing. Polling the thread's time from the watchdog was the other way, and can't be done
+  for another thread cheaply on every system.
+- **Windows counts QueryThreadCycleTime's cycles, as time**, at the rate the time stamp counter
+  has run against QueryPerformanceCounter since the library loaded, where the counter is
+  invariant, as on every x64 processor of the last 15 years (Chromium's ThreadTicks does the
+  same). GetThreadTimes, the other way, is counted at the system timer's ticks, 15.6 ms by
+  default, and charges a whole tick to a thread that runs at one, so a 2 ms call could read as
+  15.6: a false timeout of the kind this is for. It's left only for a processor without an
+  invariant counter, and said. Linux and macOS have CLOCK_THREAD_CPUTIME_ID.
+- A call whose thread waits on another thread, as a function of the program's might, counts
+  nothing while it does; the program bounds its own waits. A check on another thread than the
+  one that began the call, which a State doesn't do, counts the clock's time, as one thread's
+  processor time says nothing of another's.

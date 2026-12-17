@@ -24,7 +24,7 @@ inline fbl_state_options_t default_options() {
         .load_string = false,
         .environments = false,
         .writable_modules = false,
-        .unused = false,
+        .cpu_budget = false,
         .native_memory = 0,
     };
 }

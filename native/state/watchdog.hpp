@@ -26,6 +26,18 @@ struct watch_t {
 // this takes 15; elsewhere steady_clock's.
 std::chrono::steady_clock::time_point budget_now() noexcept;
 
+// The calling thread's processor time so far, user and kernel, as a CPU time budget counts it, in
+// the clock's own ticks: on Windows, the processor's cycles, by QueryThreadCycleTime, where its
+// time stamp counter is invariant, as on every x64 processor of the last 15 years, or else
+// GetThreadTimes' 100 ns, which the system counts at its timer's ticks, 15.6 ms by default;
+// elsewhere, CLOCK_THREAD_CPUTIME_ID's nanoseconds.
+int64_t thread_cpu_ticks() noexcept;
+
+// `ticks` of thread_cpu_ticks, the difference of two readings, in nanoseconds: Windows' cycles at
+// the rate the time stamp counter has run against QueryPerformanceCounter since the library
+// loaded.
+int64_t thread_cpu_nanoseconds(int64_t ticks) noexcept;
+
 // A deadline's nanoseconds of the steady clock, as a watch keeps it; the clock's last time point
 // is none, a deadline that never comes.
 int64_t watch_ticks(std::chrono::steady_clock::time_point deadline) noexcept;

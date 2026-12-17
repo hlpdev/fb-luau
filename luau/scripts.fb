@@ -66,6 +66,21 @@ Public Enum LuauNativeCode
     ALL
 End Enum
 
+/// What a State's time budget counts.
+Public Enum LuauBudgetClock
+    /// The clock's time, from the call's start to now: the default.
+    WALL
+    /// The processor time of the thread that makes the call, user and kernel: a call whose thread
+    /// waits, as on a page the system reads back from disk, or for a processor other programs
+    /// have, isn't cut short for it, so a busy PC doesn't stop a script that does nothing wrong.
+    /// A call whose thread waits on another thread counts nothing while it does, so a function
+    /// of the program's that waits long is the program's to bound. On Windows it's as exact as
+    /// the clock where the processor's time stamp counter is invariant, as on every x64
+    /// processor of the last 15 years; on others, the system counts it at its timer's ticks,
+    /// 15.6 ms by default.
+    CPU
+End Enum
+
 /// A script of a State's, with globals of its own: what it sets is its own, and what it reads
 /// that it hasn't set is the State's, which are frozen once the State has a script, so no script
 /// changes what another sees. Its code runs in it, and calls into the State's functions as any

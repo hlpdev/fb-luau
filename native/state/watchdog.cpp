@@ -3,6 +3,7 @@
 #include <algorithm>
 #include <array>
 #include <atomic>
+#include <bit>
 #include <chrono>
 #include <condition_variable>
 #include <cstdint>
@@ -14,6 +15,10 @@
 #include <vector>
 
 #ifdef _WIN32
+#if defined(__x86_64__) || defined(_M_X64)
+#include <intrin.h>
+#define FBL_CYCLES 1
+#endif
 #ifndef WIN32_LEAN_AND_MEAN
 #define WIN32_LEAN_AND_MEAN
 #endif
@@ -25,6 +30,7 @@
 #include <dlfcn.h>
 #include <pthread.h>
 #include <sched.h>
+#include <time.h>
 #endif
 
 namespace {
@@ -53,6 +59,59 @@ struct waiter_t {
         }
     }
 };
+#endif
+
+#ifdef _WIN32
+// QueryPerformanceCounter's reading.
+int64_t performance_counter() noexcept {
+    LARGE_INTEGER counter{};
+    QueryPerformanceCounter(&counter);
+    return counter.QuadPart;
+}
+
+int64_t performance_frequency() noexcept {
+    static const int64_t frequency = [] {
+        LARGE_INTEGER counts{};
+        QueryPerformanceFrequency(&counts);
+        return counts.QuadPart;
+    }();
+    return frequency;
+}
+#endif
+
+#ifdef FBL_CYCLES
+// Whether the processor's time stamp counter runs at one rate, whatever its cores' speeds and
+// sleeps, so the cycles QueryThreadCycleTime counts in it are time.
+bool invariant_tsc() noexcept {
+    std::array<int, 4> registers{};
+    constexpr unsigned int extended = 0x80000000U;
+    constexpr unsigned int power_management = 0x80000007U;
+    __cpuid(registers.data(), static_cast<int>(extended));
+    if (std::bit_cast<unsigned int>(registers[0]) < power_management) {
+        return false;
+    }
+    __cpuid(registers.data(), static_cast<int>(power_management));
+    constexpr unsigned int invariant = 1U << 8U;
+    return (std::bit_cast<unsigned int>(registers[3]) & invariant) != 0;
+}
+
+const bool counts_cycles = invariant_tsc();
+
+// The time stamp counter's and QueryPerformanceCounter's readings as the library loads, which the
+// counter's rate is measured from, more closely the longer the process runs.
+struct tsc_origin_t {
+    int64_t cycles = 0;
+    int64_t counter = 0;
+};
+
+tsc_origin_t tsc_now() noexcept {
+    return {
+        .cycles = static_cast<int64_t>(__rdtsc()),
+        .counter = performance_counter(),
+    };
+}
+
+const tsc_origin_t tsc_origin = tsc_now();
 #endif
 
 // The watchdog: the watches, which its States own, and the deadline it waits for, or none. Its
@@ -206,26 +265,71 @@ namespace fbl {
 
 std::chrono::steady_clock::time_point budget_now() noexcept {
 #ifdef _WIN32
-    static const int64_t frequency = [] {
-        LARGE_INTEGER counts{};
-        QueryPerformanceFrequency(&counts);
-        return counts.QuadPart;
-    }();
-    LARGE_INTEGER counter{};
-    QueryPerformanceCounter(&counter);
+    const int64_t frequency = performance_frequency();
+    const int64_t counter = performance_counter();
     constexpr int64_t billion = 1000000000;
     int64_t nanoseconds = 0;
     if (frequency == 10000000) {
-        nanoseconds = counter.QuadPart * 100;
+        nanoseconds = counter * 100;
     } else {
-        nanoseconds = ((counter.QuadPart / frequency) * billion) +
-                      ((counter.QuadPart % frequency) * billion / frequency);
+        nanoseconds =
+            ((counter / frequency) * billion) + ((counter % frequency) * billion / frequency);
     }
     return std::chrono::steady_clock::time_point(
         std::chrono::duration_cast<std::chrono::steady_clock::duration>(
             std::chrono::nanoseconds(nanoseconds)));
 #else
     return std::chrono::steady_clock::now();
+#endif
+}
+
+int64_t thread_cpu_ticks() noexcept {
+#ifdef _WIN32
+#ifdef FBL_CYCLES
+    if (counts_cycles) {
+        ULONG64 cycles = 0;
+        QueryThreadCycleTime(GetCurrentThread(), &cycles);
+        return static_cast<int64_t>(cycles);
+    }
+#endif
+    FILETIME created{};
+    FILETIME exited{};
+    FILETIME kernel{};
+    FILETIME user{};
+    GetThreadTimes(GetCurrentThread(), &created, &exited, &kernel, &user);
+    const auto ticks = [](const FILETIME& time) {
+        return static_cast<int64_t>((static_cast<uint64_t>(time.dwHighDateTime) << 32U) |
+                                    time.dwLowDateTime);
+    };
+    return ticks(kernel) + ticks(user);
+#else
+    timespec now{};
+    clock_gettime(CLOCK_THREAD_CPUTIME_ID, &now);
+    constexpr int64_t billion = 1000000000;
+    return (static_cast<int64_t>(now.tv_sec) * billion) + now.tv_nsec;
+#endif
+}
+
+int64_t thread_cpu_nanoseconds(int64_t ticks) noexcept {
+#ifdef _WIN32
+#ifdef FBL_CYCLES
+    if (counts_cycles) {
+        const int64_t counted = performance_counter() - tsc_origin.counter;
+        const auto cycled = static_cast<int64_t>(__rdtsc()) - tsc_origin.cycles;
+        if (counted <= 0 || cycled <= 0) {
+            return ticks;
+        }
+        // Cycles a second: what the counter's run in the time QueryPerformanceCounter has.
+        const double rate = static_cast<double>(cycled) *
+                            static_cast<double>(performance_frequency()) /
+                            static_cast<double>(counted);
+        return static_cast<int64_t>(static_cast<double>(ticks) * 1e9 / rate);
+    }
+#endif
+    constexpr int64_t hundreds = 100;
+    return ticks * hundreds;
+#else
+    return ticks;
 #endif
 }
 

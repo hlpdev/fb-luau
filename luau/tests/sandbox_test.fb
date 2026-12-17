@@ -177,6 +177,27 @@ Function AStatesOwnSetupIsntUnderItsTimeBudget() Throws LuauError
 End Function
 
 @Test
+Function ACpuTimeBudgetDoesntCountWhatItsThreadWaits() Throws LuauError
+    Local options = LuauOptions.Sandbox()
+    options.TimeBudget = 20.Milliseconds
+    options.BudgetClock = LuauBudgetClock.CPU
+    Local lua = Try LuauState(options)
+    Expect(lua.BudgetClock == LuauBudgetClock.CPU)
+    // A function of the program's that waits, as a busy disk would have a call wait.
+    Try lua.SetFunction("nap", Function()
+        Sleep(100.Milliseconds)
+    End Function)
+    Try lua.Run("nap() nap()")
+    Expect(ExpectThrows<LuauError>(lua.Run("nap() while true do end"))?.Kind ==
+           LuauErrorKind.TIMEOUT)
+    // The clock's again, which counts the waits.
+    lua.BudgetClock = LuauBudgetClock.WALL
+    Expect(lua.BudgetClock == LuauBudgetClock.WALL)
+    Expect(ExpectThrows<LuauError>(lua.Run("nap() nap()"))?.Kind == LuauErrorKind.TIMEOUT)
+    Expect(LuauOptions().BudgetClock == LuauBudgetClock.WALL)
+End Function
+
+@Test
 Function ATimeBudgetSetAfterTheStateIsMadeIsEachCallsFromThen() Throws LuauError
     // A mod's start, which requires modules that take a while all told, though none is slow.
     Local options = LuauOptions.Sandbox()

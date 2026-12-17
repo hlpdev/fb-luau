@@ -131,6 +131,9 @@ struct state_t {
     std::chrono::steady_clock::time_point deadline;
     std::shared_ptr<watch_t> watch;
     int64_t armed = watch_t::none;
+    // With a CPU budget, the thread's thread_cpu_ticks as the call began, and the thread.
+    int64_t cpu_start = 0;
+    std::thread::id budget_thread;
     // What it was made with, and whether its globals are frozen.
     uint32_t libraries = 0;
     int32_t collect_garbage = 0;
@@ -146,6 +149,8 @@ struct state_t {
     bool timed_out = false;
     // Whether fbl_state_budget_held holds the budget off.
     bool budget_held = false;
+    // Whether the budget counts the calling thread's processor time, not the clock's.
+    bool cpu_budget = false;
     lua_CompileOptions compile_options{};
     // The registry's reference to the C function protect() runs work in, made with the State, and
     // the work it runs next, which only protect() sets, and which that function takes and clears
@@ -371,7 +376,13 @@ int32_t load_chunk(state_t& state, lua_State* thread, int environment, std::stri
 // raises or throws.
 void native_compile(state_t& state, lua_State* stack, int index) noexcept;
 
-// Raises the timeout when the running call is past its deadline.
+// Whether the running call, or driver's turn, has spent its time budget: past its deadline, and
+// with a CPU budget, past it in the thread's processor time too. When the thread's had less of the
+// processor than the clock's run, its deadline moves on by what's left of the budget, at least a
+// millisecond, as the thread can't spend that sooner, and the watchdog's woken for it.
+bool budget_spent(state_t& state) noexcept;
+
+// Raises the timeout when the running call has spent its time budget.
 void check_deadline(lua_State* stack);
 
 // Freezes the table at `index` on `stack`, and every table reachable from it through tables'

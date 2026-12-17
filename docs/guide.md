@@ -430,6 +430,29 @@ lua.TimeBudget = 50.Milliseconds
 Expect(ExpectThrows<LuauError>(mod.Run("while true do end"))?.Kind == LuauErrorKind.TIMEOUT)
 ```
 
+A budget counts the clock's time unless `BudgetClock` says `CPU`, when it counts the processor
+time of the thread that makes the call. On a PC that's paging, or whose processors other
+programs have, a call that does a few milliseconds' work can wait seconds, and the clock's
+budget stops it though the script did nothing wrong; the processor's doesn't count the wait, so a
+tick's budget can be milliseconds. A function of the program's that waits on another thread
+counts nothing while it does, so the program bounds its own waits:
+
+```vb
+Import std.test
+Import std.time
+Import luau
+
+Local options = LuauOptions.Sandbox()
+options.TimeBudget = 20.Milliseconds
+options.BudgetClock = LuauBudgetClock.CPU
+Local lua = Try LuauState(options)
+Try lua.SetFunction("nap", Function()
+    Sleep(100.Milliseconds)
+End Function)
+Try lua.Run("nap()")
+Expect(ExpectThrows<LuauError>(lua.Run("while true do end"))?.Kind == LuauErrorKind.TIMEOUT)
+```
+
 The libraries a State opens are Luau's safe ones; `loadstring`, `getfenv`, `setfenv`, and all
 of `collectgarbage` are off unless the options turn them on. Nothing reaches a file or the OS
 unless the program gives a function that does.
